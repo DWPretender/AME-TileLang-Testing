@@ -1,0 +1,26 @@
+# Build products and large binaries are never committed (spec §7.1 item 6).
+# Their hashes are recorded in results/*/manifest instead.
+*.o
+*.elf
+*.a
+*.so
+*.opt
+*.zst
+*.tar.gz
+*.pdf
+*.xlsx
+
+# gem5 output: huge trace files are hash-only
+m5out/
+results/**/m5out/
+results/**/*.exec.log
+
+# Never commit secrets or machine-local credentials
+.env
+*.token
+*.pem
+*credentials*
+
+# Python
+__pycache__/
+*.pyc

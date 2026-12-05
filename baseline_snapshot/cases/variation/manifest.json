@@ -1,0 +1,107 @@
+[
+ {
+  "file": "v01_mcolgather.rev.json",
+  "instruction": "mcolgather.ew",
+  "variant": "gather：每列含反序段与重复索引，源含负数，u32 索引"
+ },
+ {
+  "file": "v02_mrowgather.rev.json",
+  "instruction": "mrowgather.ew",
+  "variant": "rowgather：行索引反序+重复，验证行轴语义"
+ },
+ {
+  "file": "v03_mcolid.sentinel.json",
+  "instruction": "mcolid.ew",
+  "variant": "colid：目的预填非零 888，验证全写"
+ },
+ {
+  "file": "v04_mrowid.sentinel.json",
+  "instruction": "mrowid.ew",
+  "variant": "rowid：目的预填非零 888，验证全写"
+ },
+ {
+  "file": "v05_mcolshift.zero.json",
+  "instruction": "mcolshift.ew.x",
+  "variant": "colshift：位移 0 边界 → 原样复制，源不动"
+ },
+ {
+  "file": "v06_mcolshift.three.json",
+  "instruction": "mcolshift.ew.x",
+  "variant": "colshift：位移 3 边界，末列补零"
+ },
+ {
+  "file": "v07_mrowshift.three.json",
+  "instruction": "mrowshift.ew.x",
+  "variant": "rowshift：位移 3 边界，末行补零"
+ },
+ {
+  "file": "v08_mcolzip.bands.json",
+  "instruction": "mcolzip.ew",
+  "variant": "colzip：100s/500s 区间区分来源（列对交错）"
+ },
+ {
+  "file": "v09_mrowzip.bands.json",
+  "instruction": "mrowzip.ew",
+  "variant": "rowzip：行对交错，区分列/行语义"
+ },
+ {
+  "file": "v10_mcolunzip.roundtrip.json",
+  "instruction": "mcolunzip.ew",
+  "variant": "colunzip：输入=colzip 输出，往返还原 A/B"
+ },
+ {
+  "file": "v11_mrowunzip.roundtrip.json",
+  "instruction": "mrowunzip.ew",
+  "variant": "rowunzip：输入=rowzip 输出，往返还原 A/B"
+ },
+ {
+  "file": "v12_mreduceadd.col.point.json",
+  "instruction": "mreduceadd.col",
+  "variant": "reduceadd.col：单点(1,2) 3→100，仅第 2 列和变化(26→123)"
+ },
+ {
+  "file": "v13_mreduceadd.row.point.json",
+  "instruction": "mreduceadd.row",
+  "variant": "reduceadd.row：同矩阵，仅第 1 行和变化(18→115)"
+ },
+ {
+  "file": "v14_mreducemax.col.point.json",
+  "instruction": "mreducemax.col",
+  "variant": "reducemax.col：单点后第 2 列 max 12→100，负数矩阵"
+ },
+ {
+  "file": "v15_mreducemax.row.point.json",
+  "instruction": "mreducemax.row",
+  "variant": "reducemax.row：第 1 行 max 11→100"
+ },
+ {
+  "file": "v16_mreducemin.col.neg.json",
+  "instruction": "mreducemin.col",
+  "variant": "reducemin.col：负数矩阵，验证带符号比较"
+ },
+ {
+  "file": "v17_mreducemin.row.neg.json",
+  "instruction": "mreducemin.row",
+  "variant": "reducemin.row：负数矩阵，验证带符号比较"
+ },
+ {
+  "file": "v18_mrowscatadd.staged.json",
+  "instruction": "mrowscatadd.ew",
+  "variant": "scatadd：列内 3 次命中同一行（staged 累加，规范 §6.113 顺序语义）"
+ },
+ {
+  "file": "v19_mrowscatmax.staged.json",
+  "instruction": "mrowscatmax.ew",
+  "variant": "scatmax：负初值 + 同位置多值（staged max，规范 §6.115）"
+ },
+ {
+  "file": "v20_mcolscatadd.staged.json",
+  "instruction": "mcolscatadd.ew",
+  "variant": "colscatadd：列方向重复索引累加"
+ },
+ {
+  "file": "v21_mcolscatmax.staged.json",
+  "instruction": "mcolscatmax.ew",
+  "variant": "colscatmax：负初值+正索引值，列方向重复命中（staged max，修正版）"
+ }
+]
