@@ -1,0 +1,211 @@
+{
+  "schema": "ame-r7-verification/environment_snapshot/v1",
+  "captured_at": "2026-12-05",
+  "phase": "0",
+  "capture_mode": "read-only (pwd/which/--version/sha256sum/git status/git rev-parse/cat/ls); nothing installed, upgraded, rebuilt or modified",
+  "host": {
+    "os": "Ubuntu 26.04.1 LTS",
+    "kernel": "7.0.0-43-generic",
+    "arch": "x86_64",
+    "cpu": "Hygon C86-4G (OPN)",
+    "nproc": 32
+  },
+  "python": {
+    "interpreter": "/home/dw/anaconda3/envs/TileLang/bin/python3",
+    "realpath": "/home/dw/anaconda3/envs/TileLang/bin/python3.12",
+    "version": "3.12.14",
+    "numpy": "2.1.2",
+    "conda_default_env": "TileLang",
+    "conda_prefix": "/home/dw/anaconda3/envs/TileLang"
+  },
+  "git": {
+    "version": "2.55.0"
+  },
+  "environment_variables": {
+    "BUDDY_BIN": "/home/dw/AME_Dialect_env/buddy-v0.1.9/bin",
+    "RUYI_CLANG": null,
+    "AME_GEM5": "/home/dw/AME_gem5-ztt",
+    "GEM5_BIN": null,
+    "LLVM_ROOT": "/home/dw/AME_gem5-ztt/toolchain/install",
+    "RISCV_PREFIX": "/home/dw/toolchains/riscv-gcc/bin/riscv-none-elf-",
+    "RUYI_XAME_BIN": null
+  },
+  "path_note": "PATH contains /home/dw/compiler/sources/buddy-mlir-v0.1.2/llvm/build/bin (an unrelated old Buddy-MLIR v0.1.2 LLVM build). New scripts in this workspace MUST NOT resolve tools via PATH; every tool path is passed explicitly.",
+  "toolchains": {
+    "new_ruyi_xame": {
+      "role": "comparison backend B (Ruyi-LLVM XAME); NOT the official baseline until the administrator confirms (OFFICIAL_BASELINE_PENDING)",
+      "bin_dir": "/home/dw/AME_Dialect_env/ruyi-xame/build/bin",
+      "clang_version": "clang version 24.0.0git (no VCS suffix in --version; source tree is a tarball snapshot, not a git checkout)",
+      "lld_version": "LLD 24.0.0 (compatible with GNU linkers)",
+      "llvm_objdump_version": "LLVM 24.0.0git (optimized build)",
+      "source_claimed": "RuyiAI-Stack/llvm-project @ 542365c9 ('[RISCV][XAME] Add ZTT v0.6 matrix backend support (#36)', 2026-11-17)",
+      "source_evidence": {
+        "tarball": "/home/dw/AME_Dialect_env/ruyi-xame/ruyi-xame-542365c9.tar.gz",
+        "tarball_name_encodes_commit": true,
+        "source_tree_git": false,
+        "git_commit_verifiable_locally": false,
+        "xame_backend_files_present": [
+          "llvm/lib/Target/RISCV/RISCVInstrInfoXAME.td",
+          "llvm/lib/Target/RISCV/RISCVXAMEState.cpp"
+        ],
+        "xame_absent_in_4c96d4cc_tree": true,
+        "cmake_cache": {
+          "CMAKE_HOME_DIRECTORY": "/home/dw/AME_Dialect_env/ruyi-xame/llvm-project/llvm",
+          "CMAKE_BUILD_TYPE": "Release",
+          "LLVM_ENABLE_PROJECTS": "clang;lld",
+          "LLVM_TARGETS_TO_BUILD": "RISCV"
+        },
+        "build_log": "/home/dw/AME_Dialect_env/ruyi-xame/build.log (4705 steps)"
+      },
+      "sha256": {
+        "clang": "56a6ef881bd84536... (see records/environment_snapshot.sha256)",
+        "ld.lld": "89f2acceba8d4e42...",
+        "llvm-objdump": "2529b82bcc199edd...",
+        "llvm-mc": "a18be853fa2f96ec...",
+        "tarball": "28b7b6b5efeefb62..."
+      }
+    },
+    "old_ruyi_in_use": {
+      "role": "historical compile toolchain for the isa/ batches (old Ruyi)",
+      "bin_dir": "/home/dw/AME_gem5-ztt/toolchain/install/bin",
+      "clang_version": "clang version 24.0.0git (https://github.com/OpenXiangShan/AME_llvm.git d51ccae5a8430cf11c91f5c1a562307e8fd3faf1)",
+      "source": "OpenXiangShan/AME_llvm @ d51ccae5",
+      "git_commit_verifiable_locally": "yes, embedded in clang --version",
+      "sha256": {
+        "clang": "147c686e7f16df4f...",
+        "ld.lld": "a9500185dea478ac...",
+        "llvm-objdump": "9317cb20af954baf..."
+      }
+    },
+    "ruyi_4c96d4cc_build": {
+      "role": "the build described by pilot/环境准备.md (RuyiAI-Stack pinned commit); used as RUYI_CLANG harness assembler by ame/run.sh; has NO xame backend",
+      "bin_dir": "/home/dw/AME_Dialect_env/ruyi-build/bin",
+      "clang_version": "clang version 24.0.0git (https://github.com/RuyiAI-Stack/llvm-project.git 4c96d4ccc681202e1c845f5b65b73fc12c3e9d89)",
+      "source_tree": "/home/dw/AME_Dialect_env/ruyi-llvm (git, HEAD 4c96d4ccc681202e1c845f5b65b73fc12c3e9d89, '[RISCV] Add Ztt runtime examples', 2026-10-22)",
+      "sha256": {
+        "clang": "3a9b7e3ec1ac57aa..."
+      }
+    },
+    "buddy_mlir": {
+      "role": "front end + backend A (Buddy-LLVM) + dialect verifier/lowering",
+      "bin_dir": "/home/dw/AME_Dialect_env/buddy-v0.1.9/bin",
+      "version": "v0.1.9 (release tag release/v0.1.9 = 100cd561b3fd817044f33aa7d235dd7413d49f03 per earlier git ls-remote; op-introducing commit cited by isa/R7_结论登记.md: 20d3a10)",
+      "llvm_version": "24.0.0git",
+      "tools": [
+        "buddy-opt",
+        "buddy-translate",
+        "buddy-llc"
+      ],
+      "tarball": "/home/dw/AME_Dialect_env/downloads/buddy-0.1.9.tar.zst (sha256 e90bcab4085edd5d83cc8f049ba664b7d5cd20195917d9ae2fef62dbbbcac713)",
+      "sha256": {
+        "buddy-opt": "b13e9b148f80558d...",
+        "buddy-translate": "7eca2d405552c7ef...",
+        "buddy-llc": "37814e242994f651..."
+      },
+      "commit_evidence": {
+        "20d3a10": "cited by isa/R7_结论登记.md and spec §13.3 as the op-introducing commit; NOT verifiable locally (release tarball, no .git); not the release tag",
+        "release_tag_v0.1.9": "100cd561b3fd817044f33aa7d235dd7413d49f03 (from an earlier git ls-remote in the previous session; not re-queried in this phase)"
+      },
+      "version_evidence": "directory name buddy-v0.1.9 + tarball name buddy-0.1.9.tar.zst; binaries report only 'LLVM version 24.0.0git'"
+    },
+    "ame_gem5": {
+      "role": "simulator",
+      "binary": "/home/dw/AME_gem5-ztt/build/RISCV/gem5.opt",
+      "version": "25.1.1.1-dev",
+      "build_info": "compiled Nov 18 2026 03:44:44; BUILD_GPU=False BUILD_ISA=True",
+      "source_claimed": "OpenXiangShan/AME_gem5 @ 6677b2c8f6e76363050427009d47c5481f9e53bf (pilot/环境准备.md)",
+      "git_commit_verifiable_locally": false,
+      "config_script": "/home/dw/AME_gem5-ztt/example/ame_config.py",
+      "sha256": {
+        "gem5.opt": "230da6a00e70d15c...",
+        "ame_config.py": "8f7b55f8c97f2eb1..."
+      }
+    },
+    "riscv_gcc_newlib": {
+      "role": "RISCV_PREFIX used by isa/run-llvm*.sh for crt0/libc",
+      "gcc": "/home/dw/toolchains/riscv-gcc/bin/riscv-none-elf-gcc",
+      "version": "xPack GNU RISC-V Embedded GCC 15.2.0"
+    }
+  },
+  "test_profiles_recorded": {
+    "old_ruyi_isa_batches": {
+      "march": "rv64gcv_boscztt",
+      "profile_flag": "-mboscztt-profile=ame-gem5",
+      "mabi": "lp64d",
+      "opt": "-O2 -g",
+      "objdump_mattr": "+boscztt,+boscztt-ame-gem5",
+      "gem5": "ame_config.py --cpu minor --mem-size 128MiB --cmd <elf>"
+    },
+    "new_ruyi_xame_isa_batches": {
+      "march": "rv64gc_xame",
+      "profile_flag": "-Xclang -target-feature -Xclang +xame-gem5",
+      "mabi": "lp64d",
+      "opt": "-O2 -g",
+      "objdump_mattr": "+xame,+xame-gem5",
+      "gem5": "ame_config.py --cpu minor --mem-size 128MiB --cmd <elf>"
+    },
+    "buddy_llc_handwritten_route": {
+      "buddy-llc": "-mtriple=riscv64 -target-abi=lp64d -mattr=+m,+xame,+xame-gem5",
+      "lowering_passes": "--lower-ame --expand-strided-metadata --convert-arith-to-llvm --finalize-memref-to-llvm --convert-func-to-llvm=use-bare-ptr-memref-call-conv --reconcile-unrealized-casts",
+      "harness_assembler": "AME_llvm clang -march=rv64gcv_boscztt -mboscztt-profile=ame-gem5 -mabi=lp64d"
+    },
+    "backend_compare_sh": {
+      "gem5_profile": {
+        "buddy_mattr": "+m,+a,+f,+d,+c,+xame,+xame-gem5",
+        "ruyi": "-march=rv64gc_xame -Xclang -target-feature -Xclang +xame-gem5",
+        "objdump_mattr": "+xame,+xame-gem5"
+      },
+      "default_profile": {
+        "buddy_mattr": "+m,+a,+f,+d,+c,+xame",
+        "ruyi": "-march=rv64gc_xame",
+        "objdump_mattr": "+xame"
+      },
+      "opt_levels_run": [
+        "-O0",
+        "-O2",
+        "-O3"
+      ]
+    }
+  },
+  "git_state": {
+    "/home/dw/AME_Dialect_testing": "not a git repository",
+    "/home/dw/AME_Dialect_env/ruyi-llvm": "git, HEAD 4c96d4cc (clean at capture)",
+    "/home/dw/AME_Dialect_env/ruyi-xame/llvm-project": "not a git repository (tarball snapshot)",
+    "/home/dw/AME_gem5-ztt": "not a git repository",
+    "workspace": "/home/dw/AME_Dialect_verification_v2 (fresh git init -b main, this phase)"
+  },
+  "spec": {
+    "file": "/home/dw/AME_Dialect_testing/资料/Ztt-v0.6.pdf",
+    "sha256": "2314c35cbcbad11c0a846f5a4bedf8e345d40081fade17b12add9e38f1b81612",
+    "title": "Attached Matrix Extension (Ztt)",
+    "pages_approx": 203,
+    "instruction_list_xlsx": "/home/dw/AME_Dialect_testing/资料/Ztt_v0.6_Instructions_list.xlsx",
+    "status": "PRESENT — section 8 stop condition 'spec not found' does not trigger"
+  },
+  "github": {
+    "gh_cli": "/usr/bin/gh (installed)",
+    "gh_auth_status": "not logged into any GitHub hosts (rc=1)",
+    "GH_TOKEN": "unset",
+    "GITHUB_TOKEN": "unset",
+    "GITHUB_PAT": "unset",
+    "credential_helper": "unset",
+    "ssh_github": "Host key verification failed (BatchMode probe)",
+    "workspace_remotes": 0,
+    "conclusion": "NO_REMOTE_PERMISSION — remote repository NOT created; nothing faked"
+  },
+  "spec_doc": {
+    "path": "/home/dw/AME_Dialect_testing/OPENCODE_TASK_SPEC_AME_R7_MUTATION_TESTING_v1.1.md",
+    "sha256": "65fe7ac6a99e998d7282dd4f9c3c96d11e295a947c16d25b716a03b635172e84",
+    "bytes": 69566,
+    "lines": 1473,
+    "mtime": "2026-12-05 07:26:01",
+    "v1_0_file_present": false
+  },
+  "lean_performance_coding_skill": "SKILL_CONTENT_UNAVAILABLE (not among available skills: opencode, report)",
+  "snapshot": {
+    "old_project_files_hashed": 10525,
+    "old_project_total_bytes_approx": "680 MB",
+    "baseline_snapshot_files": 233,
+    "baseline_snapshot_manifest_verified": "233/233 copied sha256 == original sha256"
+  }
+}
