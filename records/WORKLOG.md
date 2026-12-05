@@ -247,3 +247,12 @@
 - 过程问题（自伤，如实记录）：我先假设 ownership 文件是 `mlir/` 的"尾部追加"，于是把行前缀/字节前缀检查报出的 106 个"非前缀"误判为**脚本 bug**，连续写了三个更复杂的脚本去"修复"一个并不存在的脚本错误；直到定位到首个不同字节（偏移 1095：`  }\n}\n` 对 `  }\n\n  func.func @ame_test_acquire`）才确认——**检查是对的，假设是错的**（是"插入在闭括号前"，不是"追加在末尾"；`diff` 之所以只显示追加，是因为 `}` 行在两边都有而被对齐）。教训与 D-024 同类：先定位第一个不同点，再下结论。
 - 修改的文件：`records/01_spec_and_dtype_review.md`（§6 文件清单、§7 溯源行）、`records/01_phase_report.md`（§4）。
 - 是否影响旧文件：否。
+
+## 2026-12-05 09:08 — Phase 1 — 提交与提交后复核
+
+- 执行命令：`git add -A`；`git diff --cached --check`；`git commit`；随后重跑全部哈希复核。
+- 提交：**`e4d2f9c`**（`e4d2f9ce2f23921abbb324b4fe77316008c91465`）——Phase 1 主提交，**7105** 个文件、+303862/−1 行，全部为文本；无 `.o/.elf/.pdf/xlsx/m5out`。
+- 提交前检查结果：暂存 7105（与 dry-run 一致）；索引中 `fulltext` 0 个；密钥 0；`diff --check` 仅两类非实质提示——(a) 两个 CSV 的 `\r\n` 行尾（Python `csv` 默认，RFC 4180），(b) `buddy-opt` 输出的 `lowered.mlir` 末尾空行（工具原样输出，证据文件不修剪）；无冲突标记；无 >1 MB 文件。
+- 提交后复核：旧项目 `sha256sum -c old_project_full.sha256` → **rc=0，10525/10525**，文件数 10525；工具链 `environment_snapshot.sha256` → **rc=0**；快照 manifest → **233/233**；`Ztt-v0.6.fulltext.txt` 仍在本地（只读，sha256 `7d66f377a1453129…`）、已被忽略、`git log --all` 中 **0 次**提交；`*.pdf` 历史 0 次；仓库 5 个提交、0 个 remote。
+- 是否影响旧文件：否。
+- 状态：**Phase 1 完成。停止。等待人工确认（B1–B5）后再进入 Phase 2。**
