@@ -3,7 +3,7 @@
 - 任务书：`/home/dw/AME_Dialect_testing/OPENCODE_TASK_SPEC_AME_R7_MUTATION_TESTING_v1.1.md`
   （sha256 `65fe7ac6a99e998d7282dd4f9c3c96d11e295a947c16d25b716a03b635172e84`，1473 行）
 - 历史项目（只读，不修改）：`/home/dw/AME_Dialect_testing`（非 git；全量 10525 文件哈希见 `baseline_snapshot/old_project_full.sha256`）
-- 本仓库：独立本地 Git（`main`），**无远程**（无 GitHub 权限，见 `records/decisions.md` D-014）。
+- 本仓库：独立本地 Git（`main`），**无远程**。远程由用户在另一台电脑创建/推送（D-019）；每个阶段结束本地提交。
 - 创建：2026-12-05，Phase 0。
 
 ## 绝对规则（任务书 §2）
@@ -15,13 +15,13 @@
 5. 每个 Phase 结束：`cd /home/dw && sha256sum -c AME_Dialect_verification_v2/baseline_snapshot/old_project_full.sha256 --quiet` 必须 rc=0。
 6. 无证据的结论写 `UNKNOWN` / `NOT_VERIFIED` / `INCONCLUSIVE` / `EVIDENCE_MISSING`，不得猜。
 
-## 三套 Ruyi 来源（不得混为一个版本；`OFFICIAL_BASELINE_PENDING`）
+## 三套 Ruyi 来源（不得混为一个版本；正式基线已确认：`OFFICIAL_BASELINE_CONFIRMED`）
 
 | 标识 | 来源 commit | 本机路径 | 角色 |
 |---|---|---|---|
 | RuyiAI-Stack（环境准备.md） | `4c96d4cc` | `/home/dw/AME_Dialect_env/ruyi-build/bin` | 旧 harness 汇编器；**无 xame 后端** |
 | 旧 Ruyi（在用） | `OpenXiangShan/AME_llvm @ d51ccae5` | `/home/dw/AME_gem5-ztt/toolchain/install/bin` | 历史批次编译器（`boscztt` 命名） |
-| 新 Ruyi XAME | `RuyiAI-Stack/llvm-project @ 542365c9`（tarball 快照，无 git） | `/home/dw/AME_Dialect_env/ruyi-xame/build/bin` | 仅作对比后端 B；**不得重建** |
+| **新 Ruyi XAME** | `RuyiAI-Stack/llvm-project @ 542365c9`（tarball 快照，无 git） | `/home/dw/AME_Dialect_env/ruyi-xame/build/bin` | **正式 Ruyi 基线**（用户 2026-12-05 确认，D-020）+ 对比后端 B；**不得重建** |
 
 ## 目录（任务书 §5 + §19）
 
@@ -31,5 +31,6 @@
 
 | Phase | 状态 | 记录 |
 |---|---|---|
-| 0 只读盘点与基线冻结 | **完成，等待人工确认** | `records/00_baseline_inventory.md`、`records/00_phase_report.md` |
-| 1–7 | 未开始（须人工确认后进入） | — |
+| 0 只读盘点与基线冻结 | 完成（用户已确认进入 Phase 1） | `records/00_baseline_inventory.md`、`records/00_phase_report.md` |
+| 1 规范语义与 dtype 矩阵 | 进行中 | `records/01_spec_and_dtype_review.md` |
+| 2–7 | 未开始（每阶段后停止等待确认） | — |

@@ -139,3 +139,30 @@
 - 决策：B。理由：Git 历史难以彻底清除；一旦未来加 remote，A 会把 ISA 文档带出去。快照目录本地保留，哈希可追溯。
 - 附带说明：`.gitignore` 同时排除 `*.o/*.elf/*.tar.gz/*.zst/*.opt`（构建产物/工具链二进制，§7.1 第 6 条）。**本机绝对路径**（`/home/dw/...`）在 `records/`、`README.md`、`AGENTS.md`、`environment_snapshot.json` 中大量出现——任务书 §20.1 第 6 条**要求**报告记录实际路径，与 §7.1"不推送绝对路径"并存：本地提交允许，**推送前须由管理员决定是否脱敏**。登记为推送前检查项。
 - 决策人：OpenCode。日期：2026-12-05。推送前检查：OPEN（待管理员）。
+
+## D-018 — 用户决定：只按 v1.1 执行（关闭 D-002）
+
+- 规范原文：§13.1 第 1 条"原 v1.0 文件保留"。
+- 用户决定（2026-12-05，本会话）："只用考虑任务书 V1.1，V1.0 版本在本机不存在因为存在一点问题"。
+- 决策：v1.1 为唯一任务书；不再等待 v1.0 原件。G7 关闭。
+- 决策人：**用户**。日期：2026-12-05。状态：CLOSED。
+
+## D-019 — 用户决定：GitHub 远程暂不处理（关闭 D-014 的"创建"项）
+
+- 用户决定："关于 Github 远程权限先不用管，后面我通过另一台电脑上传到 github 上面，现在你需要将所有的改动通过 git 保存"。
+- 决策：本机只做**本地 Git 提交**，每个阶段结束提交；不创建远程、不 `gh auth`。推送由用户在另一台电脑完成。
+- 遗留提醒（不阻塞，推送前由用户知悉）：`records/`、`README.md`、`AGENTS.md`、`environment_snapshot.json` 含本机绝对路径（任务书 §20.1 第 6 条要求记录实际路径）；规范 PDF/xlsx 已被 `.gitignore` 排除（D-017）。
+- 决策人：**用户**。日期：2026-12-05。状态：CLOSED（远程创建不再需要）。
+
+## D-020 — 用户决定：Ruyi 正式基线采用最新版本（关闭 D-008，解除 `OFFICIAL_BASELINE_PENDING`）
+
+- 规范原文：§13.3"管理员确认正式测试基线前……新 Ruyi 只作为独立对比后端使用……最终报告明确标记 `OFFICIAL_BASELINE_PENDING`"。
+- 用户决定："对于 Ruyi 正式基线采用最新版本即可"。
+- 解释："最新版本" = 本机三套 Ruyi 中最新的 **新 Ruyi XAME**：`/home/dw/AME_Dialect_env/ruyi-xame/build/bin/`，`clang 24.0.0git`，来源 `RuyiAI-Stack/llvm-project @ 542365c9`（tarball 快照 `ruyi-xame-542365c9.tar.gz`，2026-12-03 构建）。替代解释：`d51ccae5`（旧在用）——它是 `OpenXiangShan/AME_llvm`，日期与来源均早于新 Ruyi，不是"最新"；`4c96d4cc`——无 xame 后端，不可能为基线。
+- 决策：**正式 Ruyi 基线 = 新 Ruyi XAME @ 542365c9**。`OFFICIAL_BASELINE_PENDING` → **`OFFICIAL_BASELINE_CONFIRMED`**（确认人：用户，2026-12-05）。
+- 仍然保留的约束（不因确认而放松）：
+  1. 三套来源的记录**保留**，旧 Ruyi（`d51ccae5`）不替换、不删除，仍用于历史批次对照；
+  2. 新 Ruyi **不得重建/升级/覆盖**；二进制哈希以 `records/environment_snapshot.sha256` 为准，每次使用前复核；
+  3. `542365c9` 的 commit **本地仍无法用 git 验证**（tarball 无 `.git`）——这是事实记录，不是待确认项；最终报告写明"来源由 tarball 文件名与 xame 源文件支持，无 git 元数据"；
+  4. 双后端比较继续要求同一份 `.ll`、完整哈希记录、对比器自测；"基线确认"不等于"双后端一致即正确"。
+- 决策人：**用户**。日期：2026-12-05。状态：CLOSED。

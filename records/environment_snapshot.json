@@ -33,7 +33,7 @@
   "path_note": "PATH contains /home/dw/compiler/sources/buddy-mlir-v0.1.2/llvm/build/bin (an unrelated old Buddy-MLIR v0.1.2 LLVM build). New scripts in this workspace MUST NOT resolve tools via PATH; every tool path is passed explicitly.",
   "toolchains": {
     "new_ruyi_xame": {
-      "role": "comparison backend B (Ruyi-LLVM XAME); NOT the official baseline until the administrator confirms (OFFICIAL_BASELINE_PENDING)",
+      "role": "OFFICIAL Ruyi baseline (confirmed by user 2026-12-05, decisions.md D-020) AND comparison backend B (Ruyi-LLVM XAME)",
       "bin_dir": "/home/dw/AME_Dialect_env/ruyi-xame/build/bin",
       "clang_version": "clang version 24.0.0git (no VCS suffix in --version; source tree is a tarball snapshot, not a git checkout)",
       "lld_version": "LLD 24.0.0 (compatible with GNU linkers)",
@@ -207,5 +207,15 @@
     "old_project_total_bytes_approx": "680 MB",
     "baseline_snapshot_files": 233,
     "baseline_snapshot_manifest_verified": "233/233 copied sha256 == original sha256"
+  },
+  "ruyi_official_baseline": {
+    "status": "OFFICIAL_BASELINE_CONFIRMED",
+    "confirmed_by": "user",
+    "confirmed_on": "2026-12-05",
+    "decision": "records/decisions.md D-020",
+    "toolchain": "new Ruyi XAME",
+    "bin_dir": "/home/dw/AME_Dialect_env/ruyi-xame/build/bin",
+    "source_claimed": "RuyiAI-Stack/llvm-project @ 542365c9",
+    "caveat": "commit not verifiable via git locally (tarball snapshot without .git); binaries pinned by records/environment_snapshot.sha256"
   }
 }

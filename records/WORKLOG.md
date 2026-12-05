@@ -103,3 +103,11 @@
 - 远程：**未创建**（无 GitHub 权限，D-014）。本地 `main` 共 2 个提交，未 force push、无历史改写。
 - 是否影响旧文件：否。
 - 下一步：**停止。等待人工确认（A2）后进入 Phase 1。**
+
+## 2026-12-05 08:03 — Phase 0 → 1 — 登记用户决定并提交
+
+- 操作目的：记录用户对 Phase 0 待确认事项 A1/A3/A4 的决定。
+- 修改的文件（仅新工作区）：`records/decisions.md`（追加 D-018、D-019、D-020）、`records/environment_snapshot.json`（`ruyi_official_baseline` 节）、`README.md`、`AGENTS.md`（基线状态改为 `OFFICIAL_BASELINE_CONFIRMED`）。
+- 决定：只按 v1.1；远程由用户另机处理；**正式 Ruyi 基线 = 新 Ruyi XAME @ 542365c9**。
+- 是否影响旧文件：否。
+- 下一步：提交，然后开始 Phase 1（规范语义与 dtype 支持矩阵）。
