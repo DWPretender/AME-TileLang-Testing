@@ -84,8 +84,9 @@ baseline_snapshot/manifest.sha256 复核 → 233/233 copied == original；0 个�
 
 ## 7. Git
 
-- 本地仓库 `/home/dw/AME_Dialect_verification_v2`，分支 `main`。提交见 WORKLOG（commit SHA 在提交后追加）。
-- 提交前检查：`git status --short` 已审；`git diff --check` 待提交时执行；密钥扫描 0 命中；无 PDF/xlsx/二进制入库（`.gitignore`）；`git diff --check` 在提交时执行。
+- 本地仓库 `/home/dw/AME_Dialect_verification_v2`，分支 `main`，无远程。
+- 提交：`675337b` `chore: create isolated R7 verification workspace`（264 文件）；`a9efc80` `docs: record baseline and environment inventory`（7 文件）；其后一个小提交记录这两个 SHA 到 WORKLOG。完整 SHA 见 WORKLOG。
+- 提交前检查：`git status --short` 已审；`git diff --cached --check`：`records/` 与新写文件 **rc=0**，告警仅出现在 `baseline_snapshot/` 内的历史文件原样副本（有意不修改，保持哈希）；密钥扫描 0 命中；无 PDF/xlsx/ELF/`.o`/tarball 入库（`.gitignore`）。
 - **远程仓库未创建**（无 GitHub 权限）。管理员可执行（仓库须 private）：
 
 ```bash

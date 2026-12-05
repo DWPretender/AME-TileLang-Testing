@@ -92,3 +92,14 @@
 - 清理：移除自建的空目录 `baseline_snapshot/runtime_glue/`（从未有文件，非历史文件；目录只读保护生效，临时放开后移除并恢复 `dr-xr-xr-x`）。
 - 过程问题：首次 `rmdir` 因目录只读被拒，`&&` 链中断导致 WORKLOG 未追加（无重复写入）；确认尾部后重新追加本条与上一条。
 - 是否影响旧文件：否。
+
+## 2026-12-05 07:47 — Phase 0 — Git 初始提交
+
+- 操作目的：§7.1 第 5 条"每个 Phase 结束做一次小提交"、§7.2 提交节奏。
+- 提交前检查：`git status --short` 已审（271 文件）；`git diff --cached --check` 的空白告警**全部位于 `baseline_snapshot/`**（历史文件原样副本，有意不修改以保持哈希），`records/` 与新文件 rc=0；密钥扫描 0 命中；无 PDF/xlsx/ELF/`.o`/tarball 入库。
+- commit SHA：
+  - `675337be24de587dad2e329c94f31972e503b4a5` — `chore: create isolated R7 verification workspace`（264 文件：快照 230 + 骨架 + README/AGENTS/.gitignore/bugs）
+  - `a9efc800e4863c3cb916a3f4e7a7e06a48ab13c7` — `docs: record baseline and environment inventory`（7 文件：`records/*`）
+- 远程：**未创建**（无 GitHub 权限，D-014）。本地 `main` 共 2 个提交，未 force push、无历史改写。
+- 是否影响旧文件：否。
+- 下一步：**停止。等待人工确认（A2）后进入 Phase 1。**
