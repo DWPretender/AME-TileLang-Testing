@@ -1,0 +1,15 @@
+
+/home/dw/AME_Dialect_verification_v2/results/phase1_dtype_probe/run/mreducemax.col.data_i32/buddy.o:	file format elf64-littleriscv
+
+Disassembly of section .text:
+
+0000000000000000 <probe_mreducemax_col>:
+       0: 400006b7     	lui	a3, 0x40000
+       4: 02068693     	addi	a3, a3, 0x20
+       8: a236802b     	msettyp	m0, a3
+       c: a385002b     	mls.rm	m0, a0
+      10: a23680ab     	msettyp	m1, a3
+      14: a38580ab     	mls.rm	m1, a1
+      18: a450802b     	mreducemax.col	m0, m1
+      1c: a3b6002b     	mss.rm	m0, a2
+      20: 8082         	ret

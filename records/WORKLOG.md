@@ -111,3 +111,139 @@
 - 决定：只按 v1.1；远程由用户另机处理；**正式 Ruyi 基线 = 新 Ruyi XAME @ 542365c9**。
 - 是否影响旧文件：否。
 - 下一步：提交，然后开始 Phase 1（规范语义与 dtype 支持矩阵）。
+
+## 2026-12-05 08:03 — Phase 1 — 开始：规范文本提取与逐条阅读
+
+- 操作目的：§4 Phase 1 第 1–2 项——规范编号、原文位置、语义。
+- 检查的文件（只读）：`baseline_snapshot/docs/Ztt-v0.6.pdf`（sha256 见 `baseline_snapshot/manifest.sha256`）。
+- 执行命令：pypdf 逐页提取 → `docs/_spec_extract/Ztt-v0.6.fulltext.txt`（202 页，`===== PAGE n =====` = PDF 物理页）；`grep`/`awk` 定位 20 个条目。
+- 新增文件：`docs/_spec_extract/Ztt-v0.6.fulltext.txt`（只读）。
+- 结果：20 条指令正文全部读毕（§6.25–6.29、6.100–6.105、6.107–6.111、6.113–6.116）；**PDF 物理页 = 规范印刷页 + 6**，对 20 条全部成立（页脚 `x.y. name | Page N`）。
+- 发现的问题：规范对 reduce 六条**未写** packed 限制（当时记为 `SPEC_UNCLEAR`，后在 08:43 修订为 `SPEC_SUPPORTED`，D-021）。
+- 是否影响旧文件：否。
+
+## 2026-12-05 08:12 — Phase 1 — v1 探针生成与编译矩阵（scatter 顺序沿用历史，后被证伪）
+
+- 操作目的：20 指令 × {i32,u32,f16,bf16,f32}（gather/scatter 另加 idx u32）的 7 阶段编译矩阵。
+- 新增文件：`scripts/gen_dtype_probe.py`（130 探针 + `probe_index.json`；descriptor 编码单一来源）、`scripts/run_dtype_probe.sh`（verify / lower / intrinsic / translate / buddy_llc / ruyi_ir / buddy_asm / ruyi_asm，各阶段独立记录 rc）。
+- 执行命令：`python3 scripts/gen_dtype_probe.py --index-dtypes i32,u32`；`bash scripts/run_dtype_probe.sh`。
+- 结果：verify/lower/translate/buddy_llc/ruyi_ir/buddy_asm/ruyi_asm rc 全 0，130/130；intrinsic YES 130/130；Buddy 与 Ruyi 各生成目标指令 1 次 130/130。**dtype 在任何编译阶段都不被检查**（F-02）。
+- 发现的问题：(a) 生成器多次因 Python `%` 格式化残留（`%%`、`{{`、C 格式串）失败——自伤，逐步改为显式模板 + 生成后残留断言；(b) v1 的 scatter 探针沿用历史手写 MLIR 的操作数顺序 `(dst, indices, values)`——**此时未察觉**。
+- 是否影响旧文件：否。
+
+## 2026-12-05 08:15 — Phase 1 — gem5 runner 与 v1 运行矩阵
+
+- 操作目的：§4 Phase 1 第 16 项——gem5 执行支持证据（`amestatus.UN`）。
+- 新增文件：`scripts/build_gem5_probe.py`（每个探针生成 `input.with-ownership.mlir` + `check.c`，复用历史 `isa/main.c`/`trap.S`/`runtime` 的契约）、`scripts/run_gem5_probe.sh`（lower → llc → 旧 Ruyi 汇编 → 链接 → `gem5.opt … --cpu minor --mem-size 128MiB`；所有外部文件只读）。
+- 执行命令：`bash scripts/run_gem5_probe.sh results/phase1_dtype_probe/gem5/full`（v1：106 探针）。
+- 结果：lower/llc/asm/link/gem5 rc 全 0，`ADP_Stopped_ApplicationExit` ×106，0 trap；`N=4 UDS=32 owner=0 MS=1` ×106。
+- 发现的问题：**v1 中 scatter × FP32 `amestatus.UN=1`**，而规范支持 scatter × FP32 → 启动归因（08:18–08:24）。
+- 是否影响旧文件：否。
+
+## 2026-12-05 08:22 — Phase 1 — 对照实验：仅 load/store 不置 UN
+
+- 操作目的：确认 UN 由目标指令置位，而非 `msettyp`/`mls`/`mss` 阶段。
+- 执行命令：`python3 scripts/build_gem5_probe.py --ops none …`（8 dtype：i8/i16/i32/i64/u32/f16/bf16/f32）→ `results/phase1_dtype_probe/gem5/ctrl/`。
+- 结果：8/8 `UN=0`，数据原样往返（`OUT0=0x3f803f80`，含 packed FP16 的两个 1.0）→ **UN 归因于目标指令**成立。
+- 是否影响旧文件：否。
+
+## 2026-12-05 08:24 — Phase 1 — 归因二分与 Exec trace（v1，superseded）
+
+- 操作目的：定位 scatter × FP32 的 UN 触发时刻。
+- 执行命令：bisect 探针（逐步加入 `msettyp`/load/目标指令）；一次 `--debug-flags=Exec --debug-file=exec.log` 的 trace（3115 行，616 K）。
+- 结果：UN 在**目标指令提交时**置位；结合 gem5 源码 `ztt_arith.isa:440-445`（`!rhsType.isFloating`）与 `:2369-2380`（`fixedSquareOp`）——**gem5 正确地拒绝了位于 ms2（索引槽）的 FP 操作数**。
+- 新增认识：Buddy lowering 按位置映射（asm：`m1 ← a1`、`m2 ← a2`），故 v1 的 `(dst, indices, values)` 把 values 放进了 ms2。**规范 §6.113–6.116 的顺序是 `md, ms1(values), ms2(indices)`** → 历史手写探针与规范**互换**（F-01 / D-022）。
+- 处理：v1 的 mlir/run/gem5/bisect/smoke_src 原样移入 `results/phase1_dtype_probe/_superseded_v1_indices_first/`，附 README（不得用于 scatter dtype 状态）；trace 目录因 `mv` 目标已存在而嵌套为 `m5out/m5out-trace/`，已写 `m5out-trace.manifest.sha256`（6 文件）。
+- 是否影响旧文件：否（只读历史 MLIR 用于对照）。
+
+## 2026-12-05 08:30 — Phase 1 — 操作数顺序行为判别（gem5）
+
+- 操作目的：用行为而非源码推断，确认 Dialect 的 scatter 操作数顺序。
+- 执行命令：`gem5/operand_order/`（12 探针：4 scatter × {values_first, indices_first}，scatmax 另加 values=200 的 `.v200` 判别版；4 个 `.v200` 初次为陈旧产物，已重建并核对）。
+- 结果（run.log）：`mrowscatadd` values_first → row1 = `0x80`(128)；indices_first → row3 = `0x68`(104)。`mcolscatadd` → col1 = `0x80` / col3 = `0x68`。`mrowscatmax.v200` → row1 = `0xc8`；`mcolscatmax.v200` → col1 = `0xc8`；indices_first（idx=200 mod 4=0，max(100,1)）→ 无变化。12/12 `UN=0`、`ApplicationExit`。4 个 values=7 的 scatmax 探针无判别力（已标注）。
+- 结论：**Dialect 顺序 = `(dst, values, indices)`，与规范一致**；同时实证 `mrowscat*` 索引选行、`mcolscat*` 索引选列（gem5 解码器枚举名与助记符交叉，仅命名）。
+- 是否影响旧文件：否。
+
+## 2026-12-05 08:32 — Phase 1 — v2 重跑（scatter 顺序修正）
+
+- 操作目的：以正确顺序重新生成并重跑全部矩阵。
+- 修改的文件：`scripts/gen_dtype_probe.py`、`scripts/build_gem5_probe.py`（`OP_SIGNATURES` → `[dst, values, indices]`）。
+- 执行命令：`gen_dtype_probe.py --index-dtypes i32,u32` → 130；`run_dtype_probe.sh`；`build_gem5_probe.py` → 106；`run_gem5_probe.sh`。
+- 结果（v2，**现行证据**）：编译 130/130 全 rc=0、intrinsic YES、两后端各 1 条目标指令；gem5 106/106 `ApplicationExit`、0 trap；`amestatus` 0x1 ×30、0x0 ×76。按族：gather/shift/zip/scatter f16=1、bf16=1、f32=0；id f16/bf16/f32 = 1；reduce 全 0；idx u32（data i32）6/6 = 0。
+- 与规范交叉表：`SPEC_SUPPORTED`×`GEM5_SUPPORTED` 70、`SPEC_UNSUPPORTED`×`UN=1` 30，**零冲突**。
+- 是否影响旧文件：否。
+
+## 2026-12-05 08:43 — Phase 1 — 规范层判定修订：reduce × packed
+
+- 操作目的：核实 reduce 条目"未写 packed 限制"是否等于"未定义"。
+- 检查的文件（只读）：`docs/_spec_extract/Ztt-v0.6.fulltext.txt` 全文 `packed` 检索（§2.3 p.14、§2.3.1 p.15 ln403、§2.3.2 p.16 ln437/454、p.17 ln477–480）。
+- 结果：§2.3.1 "Packed datatypes can be used directly as operands in compute instructions"；§2.3.2 "applies uniformly to both 1D … and 2D instructions"，1D 例外仅 mpack/munpack 与四个 zip/unzip；p.17 "reduction instructions apply their documented N x N transformation independently to each of the N_sq logical squares"。→ reduce × FP16/BF16 = **`SPEC_SUPPORTED`**（D-021，早先 `SPEC_UNCLEAR` 保留为被取代文本）。
+- 发现的问题：`build_phase1_data.py` 以 `dt[0]=="f"` 判浮点，`bf16` 被误判为整数（`mcolid/mrowid × bf16` 错标 `SPEC_SUPPORTED`，与 gem5 UN=1 冲突）→ 改为名称集合（D-024），重生成后零冲突。
+- 是否影响旧文件：否。
+
+## 2026-12-05 08:46 — Phase 1 — reduce × FP 快查（观测）
+
+- 操作目的：对 packed reduce 做一次数值层面的观察（规范 p.17：每个逻辑方块独立归约）。
+- 新增文件：`scripts/gen_reduce_fp_quickcheck.py`（18 探针：6 reduce × {f16,bf16,f32}；两个逻辑方块，方块 1 用镜像数据 `[+0,−0,NaN,1]` / `[16,8,4,2]`）。
+- 执行命令：`python3 scripts/gen_reduce_fp_quickcheck.py --out results/phase1_dtype_probe/gem5/reduce_fp_quickcheck && bash scripts/run_gem5_probe.sh …/probes`。
+- 结果：link/gem5 rc 全 0；**960/960 输出格与规范预期逐位相同**（canonical qNaN：`7e00`/`7fc0`/`7fc00000`；add 行归约 `4, qNaN, −0, +0`；max/min ±0 并列；精确和）。FP32 的"方块 1"保持 dst 初值 0（非逻辑方块，已记录不判定）。`UN=0` ×18。
+- 限制（如实）：加法输入使结合顺序无关 → 不能推断 gem5 的 FP 结合顺序（D-023）；仅 2 组输入；不记为 `PASS`（D-026）。
+- 过程问题（自伤，三次重生成）：`math.h` 在 `-nostdlib` 不可用；`ldexp_` 辅助只进了一个模板块；数组扩到 32 后正则删除未生效——最终以行号精确删除并验证无残留。运行时 printf 不支持 `%g`（输出 `<fp>`，F-08）。
+- 是否影响旧文件：否。
+
+## 2026-12-05 08:53 — Phase 1 — 双后端对比器正式化与变异自测
+
+- 操作目的：`backend_compare.json` 早先由一次性内联脚本生成、无脚本留存 → 可复现化（D-007/G3、D-015）。
+- 新增文件：`scripts/compare_backends.py`。
+- 事实：新 Ruyi `llvm-objdump -d` **拒绝** Buddy `.o`（`'b' is missing version number`，`.riscv.attributes`）；旧 Ruyi objdump（`+boscztt,+boscztt-ame-gem5`）可读两者；Buddy `.o` 含 `.eh_frame`，Ruyi `.o` 不含。
+- 方法：Python 标准库解析 ELF64，比较全部 `SHF_EXECINSTR` 节原始字节（按 RISC-V 16/32 位单位切分），verdict 不依赖反汇编器；objdump 只产出 `.words` 证据。自测 12 项，含对真实 `buddy.o` 副本翻转 1 个指令字 → 必须 `DIFF_WORDS`。
+- 执行命令：`python3 scripts/compare_backends.py`。
+- 结果：自测 **12/12 PASS**；**130/130 `IDENTICAL`**（`.text` 22–50 字节逐字节相同）；每探针记 `buddy.o`/`ruyi.o`/`buddy.ll` SHA-256；260 个 `.words`。
+- 过程问题（自伤）：初版把 `SHF_ALLOC` 当"代码"→ `.eh_frame` 导致 130 × `ONLY_BUDDY`（比较器设计错误，自测暴露）；自测样例字节串手打少一位、期望值写错一处（均为自测样例错误，`riscv_units` 本身正确）。修正后干净。期间多次 `edit` 漏 `path` 参数（工具拒绝，无副作用）。
+- 是否影响旧文件：否。
+
+## 2026-12-05 09:00 — Phase 1 — 数据交付物生成与独立复核
+
+- 操作目的：生成 `data/instruction_manifest.csv`、`data/datatype_support_matrix.csv`，并与原始证据逐格核对。
+- 修改/新增的文件：`scripts/build_phase1_data.py`（scatter 操作数顺序、20 条 Operation 文本、印刷页/PDF 页/fulltext 行号、五个 dtype 角色、index u32 追加行、gem5 列按任务书词汇、FP 判定按名称、读取对比器结果前检查自测）；`data/instruction_manifest.csv`（20 行）；`data/datatype_support_matrix.csv`（106 行）。
+- 执行命令：`python3 scripts/build_phase1_data.py`；独立校验脚本（逐格对照 `stages.tsv`/`gem5.tsv`；证据路径存在性；20 行的节号/标题行/页脚/PDF 页）。
+- 结果：106 行矩阵**0 处不一致**；证据路径全部存在；20 行规范引用全部核对通过。
+- 发现的问题：一次 edit 误删 `docs/instruction_semantics.md` 表格中的换行（reduce 与 zip 行合并），随即发现并修复。
+- 是否影响旧文件：否。
+
+## 2026-12-05 09:0x — Phase 1 — 记录：decisions D-021…D-027、复核记录、语义文档
+
+- 新增/修改的文件：`records/decisions.md`（追加 D-021 reduce×packed、D-022 scatter 操作数顺序、D-023 reduce-add FP oracle 约束、D-024 bf16 判定更正、D-025 对比器方法与自测、D-026 `GEM5_SUPPORTED` 口径、D-027 FP "正确执行"项的完成度）；`records/01_spec_and_dtype_review.md`；`docs/instruction_semantics.md`（规范层 + 实测附注；gem5 源码锚点逐条对文件核实：`ztt_arith.isa:437-447, 2369-2380, 2291, 2722-2734, 3067-3084`、`ztt_mv.isa:202-207`、`decoder.isa:2125-2136, 2576-2586, 2631-2632`、`ztt_conf.isa:726`、`isa.cc:511-512`）。
+- 结果：见 `records/01_spec_and_dtype_review.md`。
+- 是否影响旧文件：否。
+- 下一步：提交前核查（哈希、密钥、暂存清单），提交 Phase 1，写阶段报告，**停止，等待人工确认（B4）**。
+
+## 2026-12-05 09:0x — Phase 1 — 提交前核查
+
+- 执行命令：`cd /home/dw && sha256sum -c AME_Dialect_verification_v2/baseline_snapshot/old_project_full.sha256 --quiet`；`sha256sum -c records/environment_snapshot.sha256 --quiet`；`baseline_snapshot/manifest.sha256` 四列复核（Python）；`find … -perm /u+w`；密钥模式 `grep` 于待提交清单；`git add -A --dry-run` 按扩展名/目录统计；`rm -rf scripts/__pycache__`。
+- 结果：旧项目 **rc=0，10525/10525**（文件数 10525 不变）；工具链 **rc=0**；快照 **233/233** copied == original；快照与 `_spec_extract` 0 个可写文件；密钥命中 **0**；待提交 **7102** 个文本文件（27 MB），无 `.o/.elf/.pdf/xlsx/m5out/.exec.log/__pycache__`。
+- 过程问题：首次 manifest 复核脚本把 4 行注释头当数据行、且 original 路径未按 `/home/dw/AME_Dialect_testing` 解析，报出 "230 mismatches"——**是校验脚本的错误，不是快照损坏**；用 `len==4 && 64 位哈希` 过滤并解析相对路径后 233/233 通过。记录在案以免误读。
+- 是否影响旧文件：否。
+
+## 2026-12-05 09:04 — Phase 1 — 提交前复核：规范全文提取件不入库（D-028）与阶段报告
+
+- 操作目的：提交前对照 `.gitignore` 与 D-017 复核待提交清单。
+- 发现的问题：`docs/_spec_extract/Ztt-v0.6.fulltext.txt`（202 页，PDF 的逐页全文提取）**未被忽略**——`.gitignore` 只挡 `*.pdf`。它是未公开 ISA 文档的全文，与 D-017 排除 PDF 的理由（"Git 历史难以彻底清除"、任务书 §7.1 ln 877）相同。阶段报告初稿曾把它列为"待用户决定"（B4）——若先 `git add -A`，该决定会在用户作答前成为既成事实。
+- 修改的文件：`.gitignore`（新增 `docs/_spec_extract/*.fulltext.txt`）；新增 `docs/SPEC_EXTRACT.md`（说明、哈希、再生成方法）；`records/decisions.md`（追加 D-028）；`records/01_phase_report.md`（B4 由"决定"改为"知悉或异议"；§4/§7 同步）；`records/01_spec_and_dtype_review.md`（§6 文件清单）；`scripts/build_phase1_data.py`（头部注释）；新增 `records/01_phase_report.md`（§6.3 七项）。
+- 执行命令：`git check-ignore -v` → `.gitignore:32` 命中；`python3 scripts/build_phase1_data.py` 在提取件被忽略后重跑 → 20/106 行、页脚断言通过（文件本地仍在）。
+- 结果：提取件 sha256 `7d66f377a1453129be1728ad7c072ae952a254fb29f96f3ae4219183e67988ce`（由 shell 注入）；manifest 的 `spec_fulltext_line`/`spec_pdf_page` 两列在无该文件的克隆中不可复核（已注明）。
+- 过程问题（自伤）：在 `docs/SPEC_EXTRACT.md` 手打哈希错 1 位，核对时发现，改为由文件写入；`docs/_spec_extract/` 目录为只读，README 无法写入（保护措施，非故障），说明改放 `docs/SPEC_EXTRACT.md`。
+- 是否影响旧文件：否。
+- 下一步：最终暂存审计 → 提交 → 记录 SHA → 哈希复核 → **停止，等待人工确认（B5）**。
+
+## 2026-12-05 09:07 — Phase 1 — 提交前审计：暂存清单差异归因与 `gem5/full_src/` 溯源
+
+- 操作目的：暂存清单从 7102 变为 7105，且 `results/phase1_dtype_probe/gem5/full_src/`（107 个文件）未出现在任何记录中——提交前必须弄清。
+- 执行命令：`git add -A --dry-run` 清单与上一份逐项 `comm`；`filecmp.cmp(shallow=False)`；`diff`；Python 逐字节重构。
+- 结果：
+  - 7105 = 7102 − 1（`Ztt-v0.6.fulltext.txt` 已忽略）+ 4（`.gitignore`、`README.md`、`docs/SPEC_EXTRACT.md`、`records/01_phase_report.md`；前两者在上一份清单生成后才有改动）。清单内 0 个二进制/PDF/ELF/`.o`/m5out，密钥 0。
+  - `gem5/full_src/`：v2 重跑时作为 `build_gem5_probe.py --src` 输入的中间目录（生成器与 runner 都不写它）。`full_src/*.mlir` 与 `mlir/*.mlir` **逐字节相同 106/106** → 冗余副本，但是"gem5 运行的输入 = 编译矩阵的输入"的实物证据，**保留并记录**，不删除。
+  - 证据溯源（新增到复核记录 §7）：106 个 `gem5/full/<探针>/input.with-ownership.mlir` = `mlir/<探针>.mlir` 在模块闭括号前**插入**固定 11 行 `ame_test_acquire/release`（逐字节重构 106/106）。
+- 过程问题（自伤，如实记录）：我先假设 ownership 文件是 `mlir/` 的"尾部追加"，于是把行前缀/字节前缀检查报出的 106 个"非前缀"误判为**脚本 bug**，连续写了三个更复杂的脚本去"修复"一个并不存在的脚本错误；直到定位到首个不同字节（偏移 1095：`  }\n}\n` 对 `  }\n\n  func.func @ame_test_acquire`）才确认——**检查是对的，假设是错的**（是"插入在闭括号前"，不是"追加在末尾"；`diff` 之所以只显示追加，是因为 `}` 行在两边都有而被对齐）。教训与 D-024 同类：先定位第一个不同点，再下结论。
+- 修改的文件：`records/01_spec_and_dtype_review.md`（§6 文件清单、§7 溯源行）、`records/01_phase_report.md`（§4）。
+- 是否影响旧文件：否。

@@ -1,0 +1,28 @@
+// Phase-1 dtype probe: ame.mrowid.ew  data=f16  index=n/a
+!m = !llvm.target<"riscv.ztt.matrix", f16, 4, 4>
+
+module {
+  func.func @probe_mrowid_ew(
+      %dst_ptr: !llvm.ptr,
+      %out0_ptr: !llvm.ptr
+  ) {
+    %desc = arith.constant 338690320 : i64  // FP16 0x14300110
+    %dst_u = llvm.mlir.undef : !m
+    %dst_t = ame.msettyp %dst_u, %desc : (!m, i64) -> !m
+    %dst = ame.mls.rm %dst_t, %dst_ptr : (!m, !llvm.ptr) -> !m
+    %result = ame.mrowid.ew %dst : (!m) -> !m
+    ame.mss.rm %result, %out0_ptr : (!m, !llvm.ptr) -> ()
+    return
+  }
+
+  func.func @ame_test_acquire() -> i64 {
+    %zero = arith.constant 0 : i64
+    %owner = ame.acquire %zero : (i64) -> i64
+    return %owner : i64
+  }
+
+  func.func @ame_test_release() {
+    ame.release : () -> ()
+    return
+  }
+}

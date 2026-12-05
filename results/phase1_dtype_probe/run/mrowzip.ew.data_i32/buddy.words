@@ -1,0 +1,16 @@
+
+/home/dw/AME_Dialect_verification_v2/results/phase1_dtype_probe/run/mrowzip.ew.data_i32/buddy.o:	file format elf64-littleriscv
+
+Disassembly of section .text:
+
+0000000000000000 <probe_mrowzip_ew>:
+       0: 40000737     	lui	a4, 0x40000
+       4: 02070713     	addi	a4, a4, 0x20
+       8: a237002b     	msettyp	m0, a4
+       c: a385002b     	mls.rm	m0, a0
+      10: a23700ab     	msettyp	m1, a4
+      14: a38580ab     	mls.rm	m1, a1
+      18: 7010002b     	mrowzip.ew	m0, m1
+      1c: a3b6002b     	mss.rm	m0, a2
+      20: a3b680ab     	mss.rm	m1, a3
+      24: 8082         	ret

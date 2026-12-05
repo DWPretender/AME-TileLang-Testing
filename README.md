@@ -32,5 +32,5 @@
 | Phase | 状态 | 记录 |
 |---|---|---|
 | 0 只读盘点与基线冻结 | 完成（用户已确认进入 Phase 1） | `records/00_baseline_inventory.md`、`records/00_phase_report.md` |
-| 1 规范语义与 dtype 矩阵 | 进行中 | `records/01_spec_and_dtype_review.md` |
+| 1 规范语义与 dtype 矩阵 | 完成，**停止，等待人工确认（B4）后进入 Phase 2** | `records/01_spec_and_dtype_review.md`、`records/01_phase_report.md`、`docs/instruction_semantics.md`、`data/*.csv` |
 | 2–7 | 未开始（每阶段后停止等待确认） | — |

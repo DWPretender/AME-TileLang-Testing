@@ -1,0 +1,26 @@
+	.attribute	4, 16
+	.file	"LLVMDialectModule"
+	.text
+	.globl	probe_mcolscatadd_ew            # -- Begin function probe_mcolscatadd_ew
+	.p2align	2
+	.type	probe_mcolscatadd_ew,@function
+probe_mcolscatadd_ew:                   # @probe_mcolscatadd_ew
+	.cfi_startproc
+# %bb.0:
+	lui	a4, 82688
+	addi	a4, a4, 272
+	msettyp	m0, a4
+	mls.rm	m0, a0
+	li	a0, 32
+	msettyp	m1, a0
+	mls.rm	m1, a1
+	msettyp	m2, a4
+	mls.rm	m2, a2
+	mcolscatadd.ew	m0, m1, m2
+	mss.rm	m0, a3
+	ret
+.Lfunc_end0:
+	.size	probe_mcolscatadd_ew, .Lfunc_end0-probe_mcolscatadd_ew
+	.cfi_endproc
+                                        # -- End function
+	.section	".note.GNU-stack","",@progbits

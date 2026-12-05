@@ -1,0 +1,30 @@
+; ModuleID = 'LLVMDialectModule'
+source_filename = "LLVMDialectModule"
+
+define void @probe_mreduceadd_col(ptr %0, ptr %1, ptr %2) {
+  %4 = call target("riscv.ztt.matrix", bfloat, 4, 4) @llvm.riscv.ztt.msettyp.triscv.ztt.matrix_bf16_4_4t.i64(target("riscv.ztt.matrix", bfloat, 4, 4) undef, i64 540016912)
+  %5 = call target("riscv.ztt.matrix", bfloat, 4, 4) @llvm.riscv.ztt.mls.rm.triscv.ztt.matrix_bf16_4_4t(target("riscv.ztt.matrix", bfloat, 4, 4) %4, ptr %0)
+  %6 = call target("riscv.ztt.matrix", bfloat, 4, 4) @llvm.riscv.ztt.msettyp.triscv.ztt.matrix_bf16_4_4t.i64(target("riscv.ztt.matrix", bfloat, 4, 4) undef, i64 540016912)
+  %7 = call target("riscv.ztt.matrix", bfloat, 4, 4) @llvm.riscv.ztt.mls.rm.triscv.ztt.matrix_bf16_4_4t(target("riscv.ztt.matrix", bfloat, 4, 4) %6, ptr %1)
+  %8 = call target("riscv.ztt.matrix", bfloat, 4, 4) @llvm.riscv.ztt.mreduceadd.col.triscv.ztt.matrix_bf16_4_4t.triscv.ztt.matrix_bf16_4_4t(target("riscv.ztt.matrix", bfloat, 4, 4) %5, target("riscv.ztt.matrix", bfloat, 4, 4) %7)
+  call void @llvm.riscv.ztt.mss.rm.triscv.ztt.matrix_bf16_4_4t(target("riscv.ztt.matrix", bfloat, 4, 4) %8, ptr %2)
+  ret void
+}
+
+; Function Attrs: convergent nocallback nofree nounwind
+declare target("riscv.ztt.matrix", bfloat, 4, 4) @llvm.riscv.ztt.msettyp.triscv.ztt.matrix_bf16_4_4t.i64(target("riscv.ztt.matrix", bfloat, 4, 4), i64) #0
+
+; Function Attrs: convergent nocallback nofree nounwind
+declare target("riscv.ztt.matrix", bfloat, 4, 4) @llvm.riscv.ztt.mls.rm.triscv.ztt.matrix_bf16_4_4t(target("riscv.ztt.matrix", bfloat, 4, 4), ptr) #0
+
+; Function Attrs: convergent nocallback nofree nounwind
+declare target("riscv.ztt.matrix", bfloat, 4, 4) @llvm.riscv.ztt.mreduceadd.col.triscv.ztt.matrix_bf16_4_4t.triscv.ztt.matrix_bf16_4_4t(target("riscv.ztt.matrix", bfloat, 4, 4), target("riscv.ztt.matrix", bfloat, 4, 4)) #0
+
+; Function Attrs: convergent nocallback nofree nounwind
+declare void @llvm.riscv.ztt.mss.rm.triscv.ztt.matrix_bf16_4_4t(target("riscv.ztt.matrix", bfloat, 4, 4), ptr) #0
+
+attributes #0 = { convergent nocallback nofree nounwind }
+
+!llvm.module.flags = !{!0}
+
+!0 = !{i32 2, !"Debug Info Version", i32 3}

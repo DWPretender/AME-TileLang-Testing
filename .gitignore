@@ -24,3 +24,9 @@ results/**/*.exec.log
 # Python
 __pycache__/
 *.pyc
+
+# Unpublished ISA document: the read-only text extraction of the spec PDF is
+# the document's content, not just a derived artefact. D-017 keeps the PDF out
+# of Git history; the full text gets the same treatment (D-028). The file
+# stays on disk (read-only); its sha256 is recorded in records/.
+docs/_spec_extract/*.fulltext.txt

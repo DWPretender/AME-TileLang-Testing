@@ -1,0 +1,18 @@
+
+/home/dw/AME_Dialect_verification_v2/results/phase1_dtype_probe/run/mrowscatmax.ew.data_i32.idx_u32/buddy.o:	file format elf64-littleriscv
+
+Disassembly of section .text:
+
+0000000000000000 <probe_mrowscatmax_ew>:
+       0: 40000737     	lui	a4, 0x40000
+       4: 02070713     	addi	a4, a4, 0x20
+       8: a237002b     	msettyp	m0, a4
+       c: a385002b     	mls.rm	m0, a0
+      10: a23700ab     	msettyp	m1, a4
+      14: a38580ab     	mls.rm	m1, a1
+      18: 02000513     	li	a0, 0x20
+      1c: a235012b     	msettyp	m2, a0
+      20: a386012b     	mls.rm	m2, a2
+      24: 7620802b     	mrowscatmax.ew	m0, m1, m2
+      28: a3b6802b     	mss.rm	m0, a3
+      2c: 8082         	ret

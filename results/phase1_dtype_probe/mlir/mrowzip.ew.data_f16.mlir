@@ -1,0 +1,26 @@
+// Phase-1 dtype probe: ame.mrowzip.ew  data=f16  index=n/a
+!m = !llvm.target<"riscv.ztt.matrix", f16, 4, 4>
+!pair = !llvm.struct<(!m, !m)>
+
+module {
+  func.func @probe_mrowzip_ew(
+      %dst0_ptr: !llvm.ptr,
+      %dst1_ptr: !llvm.ptr,
+      %out0_ptr: !llvm.ptr,
+      %out1_ptr: !llvm.ptr
+  ) {
+    %desc = arith.constant 338690320 : i64  // FP16 0x14300110
+    %dst0_u = llvm.mlir.undef : !m
+    %dst0_t = ame.msettyp %dst0_u, %desc : (!m, i64) -> !m
+    %dst0 = ame.mls.rm %dst0_t, %dst0_ptr : (!m, !llvm.ptr) -> !m
+    %dst1_u = llvm.mlir.undef : !m
+    %dst1_t = ame.msettyp %dst1_u, %desc : (!m, i64) -> !m
+    %dst1 = ame.mls.rm %dst1_t, %dst1_ptr : (!m, !llvm.ptr) -> !m
+    %result = ame.mrowzip.ew %dst0, %dst1 : (!m, !m) -> !pair
+    %result0 = llvm.extractvalue %result[0] : !pair
+    %result1 = llvm.extractvalue %result[1] : !pair
+    ame.mss.rm %result0, %out0_ptr : (!m, !llvm.ptr) -> ()
+    ame.mss.rm %result1, %out1_ptr : (!m, !llvm.ptr) -> ()
+    return
+  }
+}

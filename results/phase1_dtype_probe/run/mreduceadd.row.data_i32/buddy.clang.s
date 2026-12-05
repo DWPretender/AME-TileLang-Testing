@@ -1,0 +1,23 @@
+	.attribute	4, 16
+	.file	"LLVMDialectModule"
+	.text
+	.globl	probe_mreduceadd_row            # -- Begin function probe_mreduceadd_row
+	.p2align	2
+	.type	probe_mreduceadd_row,@function
+probe_mreduceadd_row:                   # @probe_mreduceadd_row
+	.cfi_startproc
+# %bb.0:
+	lui	a3, 262144
+	addi	a3, a3, 32
+	msettyp	m0, a3
+	mls.rm	m0, a0
+	msettyp	m1, a3
+	mls.rm	m1, a1
+	mreduceadd.row	m0, m1
+	mss.rm	m0, a2
+	ret
+.Lfunc_end0:
+	.size	probe_mreduceadd_row, .Lfunc_end0-probe_mreduceadd_row
+	.cfi_endproc
+                                        # -- End function
+	.section	".note.GNU-stack","",@progbits

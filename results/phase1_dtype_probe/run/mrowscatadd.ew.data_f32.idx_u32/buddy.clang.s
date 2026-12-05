@@ -1,0 +1,26 @@
+	.attribute	4, 16
+	.file	"LLVMDialectModule"
+	.text
+	.globl	probe_mrowscatadd_ew            # -- Begin function probe_mrowscatadd_ew
+	.p2align	2
+	.type	probe_mrowscatadd_ew,@function
+probe_mrowscatadd_ew:                   # @probe_mrowscatadd_ew
+	.cfi_startproc
+# %bb.0:
+	lui	a4, 131840
+	addi	a4, a4, 288
+	msettyp	m0, a4
+	mls.rm	m0, a0
+	msettyp	m1, a4
+	mls.rm	m1, a1
+	li	a0, 32
+	msettyp	m2, a0
+	mls.rm	m2, a2
+	mrowscatadd.ew	m0, m1, m2
+	mss.rm	m0, a3
+	ret
+.Lfunc_end0:
+	.size	probe_mrowscatadd_ew, .Lfunc_end0-probe_mrowscatadd_ew
+	.cfi_endproc
+                                        # -- End function
+	.section	".note.GNU-stack","",@progbits

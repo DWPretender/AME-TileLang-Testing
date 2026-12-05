@@ -1,0 +1,23 @@
+	.attribute	4, 16
+	.file	"LLVMDialectModule"
+	.text
+	.globl	probe_mrowzip_ew                # -- Begin function probe_mrowzip_ew
+	.p2align	2
+	.type	probe_mrowzip_ew,@function
+probe_mrowzip_ew:                       # @probe_mrowzip_ew
+	.cfi_startproc
+# %bb.0:
+	li	a4, 32
+	msettyp	m0, a4
+	mls.rm	m0, a0
+	msettyp	m1, a4
+	mls.rm	m1, a1
+	mrowzip.ew	m0, m1
+	mss.rm	m0, a2
+	mss.rm	m1, a3
+	ret
+.Lfunc_end0:
+	.size	probe_mrowzip_ew, .Lfunc_end0-probe_mrowzip_ew
+	.cfi_endproc
+                                        # -- End function
+	.section	".note.GNU-stack","",@progbits

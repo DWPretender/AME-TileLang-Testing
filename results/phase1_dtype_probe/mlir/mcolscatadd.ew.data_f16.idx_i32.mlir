@@ -1,0 +1,27 @@
+// Phase-1 dtype probe: ame.mcolscatadd.ew  data=f16  index=i32
+!m = !llvm.target<"riscv.ztt.matrix", f16, 4, 4>
+!mx = !llvm.target<"riscv.ztt.matrix", i32, 4, 4>
+
+module {
+  func.func @probe_mcolscatadd_ew(
+      %dst_ptr: !llvm.ptr,
+      %values_ptr: !llvm.ptr,
+      %indices_ptr: !llvm.ptr,
+      %out0_ptr: !llvm.ptr
+  ) {
+    %desc = arith.constant 338690320 : i64  // FP16 0x14300110
+    %xdesc = arith.constant 1073741856 : i64  // Int32 0x40000020
+    %dst_u = llvm.mlir.undef : !m
+    %dst_t = ame.msettyp %dst_u, %desc : (!m, i64) -> !m
+    %dst = ame.mls.rm %dst_t, %dst_ptr : (!m, !llvm.ptr) -> !m
+    %values_u = llvm.mlir.undef : !m
+    %values_t = ame.msettyp %values_u, %desc : (!m, i64) -> !m
+    %values = ame.mls.rm %values_t, %values_ptr : (!m, !llvm.ptr) -> !m
+    %indices_u = llvm.mlir.undef : !mx
+    %indices_t = ame.msettyp %indices_u, %xdesc : (!mx, i64) -> !mx
+    %indices = ame.mls.rm %indices_t, %indices_ptr : (!mx, !llvm.ptr) -> !mx
+    %result = ame.mcolscatadd.ew %dst, %values, %indices : (!m, !m, !mx) -> !m
+    ame.mss.rm %result, %out0_ptr : (!m, !llvm.ptr) -> ()
+    return
+  }
+}

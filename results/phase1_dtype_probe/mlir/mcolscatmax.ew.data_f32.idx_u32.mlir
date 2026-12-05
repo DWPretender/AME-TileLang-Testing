@@ -1,0 +1,27 @@
+// Phase-1 dtype probe: ame.mcolscatmax.ew  data=f32  index=u32
+!m = !llvm.target<"riscv.ztt.matrix", f32, 4, 4>
+!mx = !llvm.target<"riscv.ztt.matrix", i32, 4, 4>
+
+module {
+  func.func @probe_mcolscatmax_ew(
+      %dst_ptr: !llvm.ptr,
+      %values_ptr: !llvm.ptr,
+      %indices_ptr: !llvm.ptr,
+      %out0_ptr: !llvm.ptr
+  ) {
+    %desc = arith.constant 540016928 : i64  // FP32 0x20300120
+    %xdesc = arith.constant 32 : i64  // Uint32 0x00000020
+    %dst_u = llvm.mlir.undef : !m
+    %dst_t = ame.msettyp %dst_u, %desc : (!m, i64) -> !m
+    %dst = ame.mls.rm %dst_t, %dst_ptr : (!m, !llvm.ptr) -> !m
+    %values_u = llvm.mlir.undef : !m
+    %values_t = ame.msettyp %values_u, %desc : (!m, i64) -> !m
+    %values = ame.mls.rm %values_t, %values_ptr : (!m, !llvm.ptr) -> !m
+    %indices_u = llvm.mlir.undef : !mx
+    %indices_t = ame.msettyp %indices_u, %xdesc : (!mx, i64) -> !mx
+    %indices = ame.mls.rm %indices_t, %indices_ptr : (!mx, !llvm.ptr) -> !mx
+    %result = ame.mcolscatmax.ew %dst, %values, %indices : (!m, !m, !mx) -> !m
+    ame.mss.rm %result, %out0_ptr : (!m, !llvm.ptr) -> ()
+    return
+  }
+}
