@@ -1,0 +1,20 @@
+
+results/phase4_runs/stress_v1/R7P4-mcolid_ew-u32.sentinel/ruyi.o:	file format elf64-littleriscv
+
+Disassembly of section .text:
+
+0000000000000000 <probe_mcolid_ew>:
+       0: 02000593     	li	a1, 0x20
+       4: a235802b     	msettyp	m0, a1
+       8: a385002b     	mls.rm	m0, a0
+       c: a601002b     	mcolid.ew	m0
+      10: a3b5002b     	mss.rm	m0, a0
+      14: 8082         	ret
+
+0000000000000016 <ame_test_acquire>:
+      16: a490052b     	ame.acquire	a0, zero
+      1a: 8082         	ret
+
+000000000000001c <ame_test_release>:
+      1c: a4a0002b     	ame.release
+      20: 8082         	ret

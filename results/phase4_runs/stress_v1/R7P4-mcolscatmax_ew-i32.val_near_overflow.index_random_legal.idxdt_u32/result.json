@@ -1,0 +1,150 @@
+{
+ "case_id": "R7P4-mcolscatmax_ew-i32.val_near_overflow.index_random_legal.idxdt_u32",
+ "instruction": "mcolscatmax.ew",
+ "dtype": "i32",
+ "index_dtype": "u32",
+ "legality": "LEGAL",
+ "stages": {
+  "lower": 0,
+  "translate": 0,
+  "llc": 0,
+  "assemble": 0,
+  "ruyi_ir": 0,
+  "ruyi_asm": 0,
+  "link_buddy": 0,
+  "gem5_buddy": 0,
+  "link": 0,
+  "gem5": 0
+ },
+ "mlir_sha256": "e98b85ec3a7a59dfe38d4d853a794fe645a3887e26018d3fc2aefd1e7310045f",
+ "check_c_sha256": "b16b51fbd715588f4b918dc99495676da064b1b2a5976634dcca4289cdb61ada",
+ "inputs_json_sha256": "08c13426736ae361d5473d5357c0675b26c5a8973dbc795b2b16f9ec9af4c143",
+ "llvm_ir_sha256": "1db341797b37048268ea76abc490f6d6376aa66b8299d88c2a31fc5fceeba300",
+ "buddy_object_sha256": "39f2126285e427a2f2562d8cede7a52a735fcb33251b61e20f89818878372c89",
+ "ruyi_object_sha256": "fa45b2bc2dc7e9ef5b8daba4af9717ec2905132b9a5ea292550b5b3c08422790",
+ "buddy_compile_status": "OK",
+ "ruyi_compile_status": "OK",
+ "elf_buddy_sha256": "c3a710bf69a5471faf39bee34614c9180bd08db79ad15c9d130735ee0e8ec13a",
+ "probe_dis_sha256_buddy": "07e11f2466c17f09fca2019ab80dbd7e02a1560b2a101e9a1260bb4f4305836e",
+ "gem5_rc": 0,
+ "gem5_app_exit": "ADP_Stopped_ApplicationExit",
+ "gem5_profile_line": "N=4 UDS=32 owner=0 MS=1",
+ "amestatus": "0x0000000000000000",
+ "acquire_owner": "0x0000000000000001",
+ "ameown_after_release": "0x0000000000000000",
+ "release_done": true,
+ "trap": null,
+ "outs": [
+  [
+   1871047324,
+   1871047324,
+   2147483645,
+   1871047324,
+   1871047324,
+   2147483647,
+   2147483645,
+   1871047324,
+   1871047324,
+   2147483646,
+   2147483646,
+   1871047324,
+   2147483646,
+   2147483647,
+   1871047324,
+   1871047324
+  ]
+ ],
+ "ins_after": [
+  [
+   "DST",
+   [
+    1871047324,
+    1871047324,
+    1871047324,
+    1871047324,
+    1871047324,
+    1871047324,
+    1871047324,
+    1871047324,
+    1871047324,
+    1871047324,
+    1871047324,
+    1871047324,
+    1871047324,
+    1871047324,
+    1871047324,
+    1871047324
+   ]
+  ],
+  [
+   "VALUES",
+   [
+    2147483650,
+    2147483645,
+    2147483648,
+    2147483650,
+    2147483647,
+    2147483649,
+    2147483650,
+    2147483645,
+    2147483646,
+    2147483645,
+    2147483646,
+    2147483648,
+    2147483645,
+    2147483646,
+    2147483647,
+    2147483648
+   ]
+  ],
+  [
+   "INDICES",
+   [
+    3279822062,
+    1238762642,
+    386884058,
+    244833801,
+    3451912649,
+    737084572,
+    1028541886,
+    205926698,
+    2788589246,
+    1475066273,
+    3765687257,
+    2286033577,
+    3255298437,
+    2032005196,
+    2401041213,
+    3529923486
+   ]
+  ]
+ ],
+ "exec_log_sha256": "8728b80deb1b96546a0f3e6fa3d88eab2e33cf1cd0bf08e2d198bb7edd5a9e6f",
+ "exec_log_bytes": 3526718,
+ "trace_dut_hits": 1,
+ "trace_dut_pcs": [
+  "0x80000cb0"
+ ],
+ "trace_ame_counts": {
+  "ztt_ame_acquire": 1,
+  "ztt_msettyp": 3,
+  "ztt_mls_rm": 3,
+  "ztt_mcolscatmax_ew": 1,
+  "ztt_mss_rm": 1,
+  "ztt_ame_release": 1
+ },
+ "trace_first_tick": "84127000",
+ "dut_pc_static": [
+  "0x80000cb0"
+ ],
+ "trace_pc_matches_static": true,
+ "gem5_backend": "Buddy-LLVM",
+ "buddy_link_status": "OK",
+ "ruyi_link_status": "NOT_RUN (Buddy ELF ran; Ruyi object compared only)",
+ "owner_acquire_status": "OK",
+ "owner_release_status": "OK",
+ "owner_clear_after_release": true,
+ "input_integrity": true,
+ "status": "COMPILED_RUN",
+ "gem5_status": "EXECUTED_DUT_HIT"
+}

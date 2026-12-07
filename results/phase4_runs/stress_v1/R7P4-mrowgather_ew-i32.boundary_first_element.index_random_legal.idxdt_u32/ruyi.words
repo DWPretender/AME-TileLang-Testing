@@ -1,0 +1,26 @@
+
+results/phase4_runs/stress_v1/R7P4-mrowgather_ew-i32.boundary_first_element.index_random_legal.idxdt_u32/ruyi.o:	file format elf64-littleriscv
+
+Disassembly of section .text:
+
+0000000000000000 <probe_mrowgather_ew>:
+       0: 400006b7     	lui	a3, 0x40000
+       4: 02068693     	addi	a3, a3, 0x20
+       8: a236802b     	msettyp	m0, a3
+       c: a386002b     	mls.rm	m0, a2
+      10: a23680ab     	msettyp	m1, a3
+      14: a38500ab     	mls.rm	m1, a0
+      18: 02000513     	li	a0, 0x20
+      1c: a235012b     	msettyp	m2, a0
+      20: a385812b     	mls.rm	m2, a1
+      24: 6c20802b     	mrowgather.ew	m0, m1, m2
+      28: a3b6002b     	mss.rm	m0, a2
+      2c: 8082         	ret
+
+000000000000002e <ame_test_acquire>:
+      2e: a490052b     	ame.acquire	a0, zero
+      32: 8082         	ret
+
+0000000000000034 <ame_test_release>:
+      34: a4a0002b     	ame.release
+      38: 8082         	ret

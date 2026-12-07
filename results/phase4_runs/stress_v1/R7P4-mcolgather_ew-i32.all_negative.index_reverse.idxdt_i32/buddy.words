@@ -1,0 +1,27 @@
+
+results/phase4_runs/stress_v1/R7P4-mcolgather_ew-i32.all_negative.index_reverse.idxdt_i32/buddy.o:	file format elf64-littleriscv
+
+Disassembly of section .text:
+
+0000000000000000 <probe_mcolgather_ew>:
+       0: 400006b7     	lui	a3, 0x40000
+       4: 02068693     	addi	a3, a3, 0x20
+       8: a236802b     	msettyp	m0, a3
+       c: a386002b     	mls.rm	m0, a2
+      10: a23680ab     	msettyp	m1, a3
+      14: a38500ab     	mls.rm	m1, a0
+      18: a236812b     	msettyp	m2, a3
+      1c: a385812b     	mls.rm	m2, a1
+      20: 6620802b     	mcolgather.ew	m0, m1, m2
+      24: a3b6002b     	mss.rm	m0, a2
+      28: 8082         	ret
+      2a: 0001         	nop
+
+000000000000002c <ame_test_acquire>:
+      2c: a490052b     	ame.acquire	a0, zero
+      30: 8082         	ret
+      32: 0001         	nop
+
+0000000000000034 <ame_test_release>:
+      34: a4a0002b     	ame.release
+      38: 8082         	ret

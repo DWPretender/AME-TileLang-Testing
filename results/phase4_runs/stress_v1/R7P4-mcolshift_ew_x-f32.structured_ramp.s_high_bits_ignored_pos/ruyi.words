@@ -1,0 +1,26 @@
+
+results/phase4_runs/stress_v1/R7P4-mcolshift_ew_x-f32.structured_ramp.s_high_bits_ignored_pos/ruyi.o:	file format elf64-littleriscv
+
+Disassembly of section .text:
+
+0000000000000000 <probe_mcolshift_ew_x>:
+       0: 20300637     	lui	a2, 0x20300
+       4: 12060613     	addi	a2, a2, 0x120
+       8: a236002b     	msettyp	m0, a2
+       c: a385802b     	mls.rm	m0, a1
+      10: a23600ab     	msettyp	m1, a2
+      14: a38500ab     	mls.rm	m1, a0
+      18: 4505         	li	a0, 0x1
+      1a: 1502         	slli	a0, a0, 0x20
+      1c: 0505         	addi	a0, a0, 0x1
+      1e: 6815002b     	mcolshift.ew.x	m0, a0, m1
+      22: a3b5802b     	mss.rm	m0, a1
+      26: 8082         	ret
+
+0000000000000028 <ame_test_acquire>:
+      28: a490052b     	ame.acquire	a0, zero
+      2c: 8082         	ret
+
+000000000000002e <ame_test_release>:
+      2e: a4a0002b     	ame.release
+      32: 8082         	ret

@@ -1,0 +1,24 @@
+
+results/phase4_runs/stress_v1/R7P4-mcolshift_ew_x-u32.near_overflow.s_zero/buddy.o:	file format elf64-littleriscv
+
+Disassembly of section .text:
+
+0000000000000000 <probe_mcolshift_ew_x>:
+       0: 02000613     	li	a2, 0x20
+       4: a236002b     	msettyp	m0, a2
+       8: a385802b     	mls.rm	m0, a1
+       c: a23600ab     	msettyp	m1, a2
+      10: a38500ab     	mls.rm	m1, a0
+      14: 6810002b     	mcolshift.ew.x	m0, zero, m1
+      18: a3b5802b     	mss.rm	m0, a1
+      1c: 8082         	ret
+      1e: 0001         	nop
+
+0000000000000020 <ame_test_acquire>:
+      20: a490052b     	ame.acquire	a0, zero
+      24: 8082         	ret
+      26: 0001         	nop
+
+0000000000000028 <ame_test_release>:
+      28: a4a0002b     	ame.release
+      2c: 8082         	ret

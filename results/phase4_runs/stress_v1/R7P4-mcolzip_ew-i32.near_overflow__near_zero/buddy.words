@@ -1,0 +1,26 @@
+
+results/phase4_runs/stress_v1/R7P4-mcolzip_ew-i32.near_overflow__near_zero/buddy.o:	file format elf64-littleriscv
+
+Disassembly of section .text:
+
+0000000000000000 <probe_mcolzip_ew>:
+       0: 40000737     	lui	a4, 0x40000
+       4: 02070713     	addi	a4, a4, 0x20
+       8: a237002b     	msettyp	m0, a4
+       c: a385002b     	mls.rm	m0, a0
+      10: a23700ab     	msettyp	m1, a4
+      14: a38580ab     	mls.rm	m1, a1
+      18: c410002b     	mcolzip.ew	m0, m1
+      1c: a3b6002b     	mss.rm	m0, a2
+      20: a3b680ab     	mss.rm	m1, a3
+      24: 8082         	ret
+      26: 0001         	nop
+
+0000000000000028 <ame_test_acquire>:
+      28: a490052b     	ame.acquire	a0, zero
+      2c: 8082         	ret
+      2e: 0001         	nop
+
+0000000000000030 <ame_test_release>:
+      30: a4a0002b     	ame.release
+      34: 8082         	ret

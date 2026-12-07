@@ -1,0 +1,13 @@
+
+0000000080000a54 <probe_mreduceadd_col>:
+80000a54: 14300637     	lui	a2, 0x14300
+80000a58: 11060613     	addi	a2, a2, 0x110
+80000a5c: a236002b     	msettyp	m0, a2
+80000a60: a385802b     	mls.rm	m0, a1
+80000a64: a23600ab     	msettyp	m1, a2
+80000a68: a38500ab     	mls.rm	m1, a0
+80000a6c: a430802b     	mreduceadd.col	m0, m1
+80000a70: a3b5802b     	mss.rm	m0, a1
+80000a74: 8082         	ret
+80000a76: 0001         	nop
+

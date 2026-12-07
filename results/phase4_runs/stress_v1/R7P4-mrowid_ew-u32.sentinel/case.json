@@ -1,0 +1,53 @@
+{
+ "case_id": "R7P4-mrowid_ew-u32.sentinel",
+ "instruction": "mrowid.ew",
+ "phase": 4,
+ "spec_section": "\u00a76.108 (p.146)",
+ "dtype": "u32",
+ "index_dtype": "n/a",
+ "shape": "4x4 (N=4)",
+ "layout": "row-major logical square",
+ "input_generation_policy": "stress-policy: id_sentinel",
+ "stress_policy": "id_sentinel",
+ "stress_policy2": "",
+ "index_policy": "",
+ "seed": 2025747708,
+ "boundary_category": "id_sentinel",
+ "expected_behavior": "Ztt \u00a76.26/6.108: D[i,j] = j (col id) / i (row id), zero-based indices exactly representable; md fully overwritten",
+ "oracle_method": "EXACT_BITWISE",
+ "legality": "LEGAL",
+ "priority": "P2",
+ "status": "DESIGNED",
+ "family": "id",
+ "inputs": {
+  "dst": [
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559
+  ]
+ },
+ "shift": null,
+ "chain": [],
+ "note": "id has no data input: the stress dimension is the destination dtype",
+ "category": "stress",
+ "negative": false,
+ "coverpoints": [],
+ "out_shape": {
+  "n_out": 1,
+  "n_words_out": 16,
+  "order": []
+ }
+}

@@ -1,0 +1,24 @@
+
+results/phase4_runs/stress_v1/R7P4-mcolscatadd_ew-u32.val_boundary_first_element.index_random_legal.idxdt_u32/ruyi.o:	file format elf64-littleriscv
+
+Disassembly of section .text:
+
+0000000000000000 <probe_mcolscatadd_ew>:
+       0: 02000713     	li	a4, 0x20
+       4: a237002b     	msettyp	m0, a4
+       8: a385002b     	mls.rm	m0, a0
+       c: a23700ab     	msettyp	m1, a4
+      10: a38580ab     	mls.rm	m1, a1
+      14: a237012b     	msettyp	m2, a4
+      18: a386012b     	mls.rm	m2, a2
+      1c: 7420802b     	mcolscatadd.ew	m0, m1, m2
+      20: a3b6802b     	mss.rm	m0, a3
+      24: 8082         	ret
+
+0000000000000026 <ame_test_acquire>:
+      26: a490052b     	ame.acquire	a0, zero
+      2a: 8082         	ret
+
+000000000000002c <ame_test_release>:
+      2c: a4a0002b     	ame.release
+      30: 8082         	ret

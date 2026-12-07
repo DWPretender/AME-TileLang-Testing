@@ -450,3 +450,34 @@
 - 当前解释（摘要）：E1 canonical qNaN 取 RISC-V 约定（f32 7FC00000 / bf16 7FC0 / f16 7E00）——规范只给名称；**证据**：466 个 FP 算术例中 DUT 产生的 NaN 0 例非 canonical。E2 `zero(Md[md])` = 全零位。E4 "No semantic-zero term" = 树只由 N 个输入构成，`[-0]*4 → -0`；证据仅 3 例（col 方向），row 方向无用例。E5/E6 混合 dtype 不可区分（Phase 2 无此类用例）。E7 每节点在目的精度 RNE，无 FP32 中间。E8 溢出 → ±Inf（描述符 Inf=1）。E9 见 D-042。E10 见 D-046。
 - 替代解释：见 policy 表各行的 Alternative 列。
 - 决策：按 policy 采用；若 DUT 与采用读法不符，先判 FAIL 再调查，**不放宽**。决策人：OpenCode。日期：2026-12-07。状态：CLOSED（E3 叶序、E4 row 方向、E5/E6 留待后续数据）。
+
+## D-048 — Phase 4 的 dtype 矩阵输出到 `data/datatype_support_matrix.phase4.csv`；Phase 1 矩阵原样保留
+
+- 规范原文和位置：任务书 Phase 4「输出：…`data/datatype_support_matrix.csv`…」；§2 保护规则「不得修改历史文件」。
+- 事实：`data/datatype_support_matrix.csv` 是 Phase 1 的提交产物（commit bff2e4c，106 行，受保护）。任务书 Phase 1 与 Phase 4 把同一路径列为两个阶段的输出。
+- 当前解释：Phase 4 不覆盖该文件；生成 `data/datatype_support_matrix.phase4.csv`：逐行继承 Phase 1 的 106 行（`spec_support` 等列原样继承、不重判），增量添加 `phase4_*` 列（逐阶段 lower / translate / llc / assemble / ruyi_ir / ruyi_asm / link / gem5 状态、gem5 后端、函数级后端对比、Oracle 判定、证据路径）。
+- 替代解释：直接追加列到原文件。否定：违反历史文件保护规则，且会改写 Phase 1 的 `oracle_status = PENDING` 历史记录。
+- 决策人：OpenCode。日期：2026-12-07。状态：CLOSED。
+
+## D-049 — Phase 4 复用 Phase 2 的 runner 与探针模板（import，不修改）；策略库独立
+
+- 规范原文和位置：§18「从同一份 MLIR 生成同一份 .ll；分别运行 Buddy 和 Ruyi 编译；比较机器码并记录差异分类；按已确认的 gem5 Profile 选择一个明确的 ELF 后端执行」；Phase 4「针对 AME 指令实现独立策略库」。
+- 事实：`src/runner/run_phase2.py` 只依赖 `--cases` / `--run` 参数，不绑定 Phase 2 生成器，已实现 §18 的全部双后端步骤；`gen_cases.render_mlir / render_check_c / OWNERSHIP_MLIR` 是纯函数。
+- 当前解释：Phase 4 生成器 `gen_stress_cases.py` **import** 这些渲染函数（保证探针与 Phase 1/2 逐字同模板），runner 原样复用；**输入完全来自新的独立策略库** `stress_policies.py`（不复用 Phase 2 的 case_builders 模式）。Phase 2 文件零修改。
+- 副作用：runner 的 `run_id` 前缀硬编码为 `r7-p2-`（不修改它）。Phase 4 的记录以**目录名**（`results/phase4_runs/<name>`）+ `run_meta.json` 标识，报告中注明此前缀仅为 runner 的历史命名。
+- 决策人：OpenCode。日期：2026-12-07。状态：CLOSED。
+
+## D-050 — Phase 4 的 SPEC_UNCLEAR 格：本轮范围内为 0；SPEC_UNSUPPORTED 格只做有限负向、不计语义 FAIL
+
+- 规范原文和位置：Phase 4 第 2–4 步；§6.25 ln 1993「Packed datatypes are unsupported」；§6.27 同；§6.29 ln 2001–2006 同；§6.26/6.108「destination datatype must be a supported integer datatype」。
+- 事实：Phase 1 矩阵 106 行中 SPEC_SUPPORTED 76、SPEC_UNSUPPORTED 30、SPEC_UNCLEAR 0。gather/shift/zip/unzip/scatter × FP16/BF16 与 id × FP32/FP16/BF16 均为规范**明文**不支持（packed / 非整数）。
+- 当前解释：Phase 4 对 76 个 SPEC_SUPPORTED 格做正向 stress 测试 + Oracle 判定；30 个 SPEC_UNSUPPORTED 格在矩阵中记 `NOT_RUN_PHASE4 (SPEC_UNSUPPORTED: limited negative check only)`——其 UN=1 证据沿用 Phase 1 探针与 Phase 2 的 20 个负向用例（均已 Oracle 契约判定），**不重跑、不计语义 FAIL**。SPEC_UNCLEAR = 0 → 第 4 步「暂停正式判定并记录」在本轮无触发对象，如实记录。
+- 替代解释：为 30 个 UNSUPPORTED 格再生成 stress 负向用例。否定：任务书写明「有限负向 verifier/backend 检查」，Phase 1/2 已覆盖每个格至少一次 UN=1；重复运行不增加信息。
+- 决策人：OpenCode。日期：2026-12-07。状态：CLOSED。
+
+## D-051 — `reduction_adversarial` 必须对 row 与 col 两个方向都对抗（M[i][j] = seq[(i+j) mod 4]）
+
+- 事实：策略首版按行写 [B, 1, 1, −B]；对 `.col` 归约每列的 4 个元素处于同一 j，是 4 个相同的数 → 顺序无关，col 方向的 6 个格全部退化为单值集合。
+- 当前解释：对抗方阵 M[i][j] = seq[(i+j) mod 4]——每行、每列都是 seq 的旋转。Phase 4 的 Oracle 预检：`reduction_adversarial` 在 f16/bf16/f32 × row/col **6 格全部非单值**（set_size_max = 3）。
+- 影响：Phase 3 报告 §7 的「结合树形不可判定」现在有了可观察的数据；DUT 的实际输出落在集合的哪个元素上，将作为**观察**记录（规范 implementation-defined，不构成 FAIL）。
+- 决策人：OpenCode。日期：2026-12-07。状态：CLOSED。

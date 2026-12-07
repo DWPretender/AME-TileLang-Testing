@@ -1,0 +1,28 @@
+
+results/phase4_runs/stress_v1/R7P4-mrowscatmax_ew-f32.val_uniform_constant.index_random_legal.idxdt_u32/buddy.o:	file format elf64-littleriscv
+
+Disassembly of section .text:
+
+0000000000000000 <probe_mrowscatmax_ew>:
+       0: 20300737     	lui	a4, 0x20300
+       4: 12070713     	addi	a4, a4, 0x120
+       8: a237002b     	msettyp	m0, a4
+       c: a385002b     	mls.rm	m0, a0
+      10: a23700ab     	msettyp	m1, a4
+      14: a38580ab     	mls.rm	m1, a1
+      18: 02000513     	li	a0, 0x20
+      1c: a235012b     	msettyp	m2, a0
+      20: a386012b     	mls.rm	m2, a2
+      24: 7620802b     	mrowscatmax.ew	m0, m1, m2
+      28: a3b6802b     	mss.rm	m0, a3
+      2c: 8082         	ret
+      2e: 0001         	nop
+
+0000000000000030 <ame_test_acquire>:
+      30: a490052b     	ame.acquire	a0, zero
+      34: 8082         	ret
+      36: 0001         	nop
+
+0000000000000038 <ame_test_release>:
+      38: a4a0002b     	ame.release
+      3c: 8082         	ret

@@ -1,0 +1,22 @@
+
+results/phase4_runs/stress_v1/R7P4-mcolid_ew-u32.sentinel/buddy.o:	file format elf64-littleriscv
+
+Disassembly of section .text:
+
+0000000000000000 <probe_mcolid_ew>:
+       0: 02000593     	li	a1, 0x20
+       4: a235802b     	msettyp	m0, a1
+       8: a385002b     	mls.rm	m0, a0
+       c: a601002b     	mcolid.ew	m0
+      10: a3b5002b     	mss.rm	m0, a0
+      14: 8082         	ret
+      16: 0001         	nop
+
+0000000000000018 <ame_test_acquire>:
+      18: a490052b     	ame.acquire	a0, zero
+      1c: 8082         	ret
+      1e: 0001         	nop
+
+0000000000000020 <ame_test_release>:
+      20: a4a0002b     	ame.release
+      24: 8082         	ret

@@ -1,0 +1,73 @@
+{
+ "case_id": "R7P4-mreduceadd_col-f16.denormals",
+ "instruction": "mreduceadd.col",
+ "phase": 4,
+ "spec_section": "\u00a76.100 (p.138)",
+ "dtype": "f16",
+ "index_dtype": "n/a",
+ "shape": "4x4 (N=4)",
+ "layout": "row-major logical square; packed x2 (16-bit elements)",
+ "input_generation_policy": "stress-policy: denormals",
+ "stress_policy": "denormals",
+ "stress_policy2": "",
+ "index_policy": "",
+ "seed": 1429729967,
+ "boundary_category": "denormals",
+ "expected_behavior": "Ztt \u00a76.100\u20136.105: per-line reduction broadcast to every element of the line. add: integer ascending fold mod 2^32; FP implementation-defined association tree, every node rounded to Md[md] (oracle: membership in the 5-tree set). max/min: NaN -> canonical quiet NaN, -0/+0 tie -> +0 / -0",
+ "oracle_method": "FP_ASSOC_SET",
+ "legality": "LEGAL",
+ "priority": "P2",
+ "status": "DESIGNED",
+ "family": "reduce",
+ "inputs": {
+  "dst": [
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559
+  ],
+  "src": [
+   2178252962,
+   31884268,
+   2147844550,
+   39453242,
+   51479452,
+   2753008,
+   38896069,
+   32833810,
+   9142961,
+   2156593553,
+   24675096,
+   40173973,
+   2199094087,
+   25854529,
+   56329031,
+   2167309285
+  ]
+ },
+ "shift": null,
+ "chain": [],
+ "note": "",
+ "category": "stress",
+ "negative": false,
+ "coverpoints": [],
+ "out_shape": {
+  "n_out": 1,
+  "n_words_out": 16,
+  "order": [
+   "src"
+  ]
+ }
+}

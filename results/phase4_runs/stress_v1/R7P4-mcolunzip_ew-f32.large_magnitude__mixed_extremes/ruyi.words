@@ -1,0 +1,24 @@
+
+results/phase4_runs/stress_v1/R7P4-mcolunzip_ew-f32.large_magnitude__mixed_extremes/ruyi.o:	file format elf64-littleriscv
+
+Disassembly of section .text:
+
+0000000000000000 <probe_mcolunzip_ew>:
+       0: 20300737     	lui	a4, 0x20300
+       4: 12070713     	addi	a4, a4, 0x120
+       8: a237002b     	msettyp	m0, a4
+       c: a385002b     	mls.rm	m0, a0
+      10: a23700ab     	msettyp	m1, a4
+      14: a38580ab     	mls.rm	m1, a1
+      18: c210002b     	mcolunzip.ew	m0, m1
+      1c: a3b6002b     	mss.rm	m0, a2
+      20: a3b680ab     	mss.rm	m1, a3
+      24: 8082         	ret
+
+0000000000000026 <ame_test_acquire>:
+      26: a490052b     	ame.acquire	a0, zero
+      2a: 8082         	ret
+
+000000000000002c <ame_test_release>:
+      2c: a4a0002b     	ame.release
+      30: 8082         	ret

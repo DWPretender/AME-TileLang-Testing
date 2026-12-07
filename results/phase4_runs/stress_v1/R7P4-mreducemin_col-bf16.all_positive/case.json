@@ -1,0 +1,73 @@
+{
+ "case_id": "R7P4-mreducemin_col-bf16.all_positive",
+ "instruction": "mreducemin.col",
+ "phase": 4,
+ "spec_section": "\u00a76.104 (p.142)",
+ "dtype": "bf16",
+ "index_dtype": "n/a",
+ "shape": "4x4 (N=4)",
+ "layout": "row-major logical square; packed x2 (16-bit elements)",
+ "input_generation_policy": "stress-policy: all_positive",
+ "stress_policy": "all_positive",
+ "stress_policy2": "",
+ "index_policy": "",
+ "seed": 1826339859,
+ "boundary_category": "all_positive",
+ "expected_behavior": "Ztt \u00a76.100\u20136.105: per-line reduction broadcast to every element of the line. add: integer ascending fold mod 2^32; FP implementation-defined association tree, every node rounded to Md[md] (oracle: membership in the 5-tree set). max/min: NaN -> canonical quiet NaN, -0/+0 tie -> +0 / -0",
+ "oracle_method": "EXACT_BITWISE",
+ "legality": "LEGAL",
+ "priority": "P2",
+ "status": "DESIGNED",
+ "family": "reduce",
+ "inputs": {
+  "dst": [
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559
+  ],
+  "src": [
+   1088438272,
+   1073758208,
+   1077944704,
+   562045312,
+   1065372800,
+   1073757952,
+   1048590976,
+   1069564128,
+   1048592128,
+   562053184,
+   1069563968,
+   1088437888,
+   1088438016,
+   562052736,
+   562053504,
+   1077952736
+  ]
+ },
+ "shift": null,
+ "chain": [],
+ "note": "",
+ "category": "stress",
+ "negative": false,
+ "coverpoints": [],
+ "out_shape": {
+  "n_out": 1,
+  "n_words_out": 16,
+  "order": [
+   "src"
+  ]
+ }
+}

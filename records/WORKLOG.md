@@ -443,3 +443,84 @@
 - 发现的问题（本子任务）：首版报告的 Ztt 章节号多处写错（zip/unzip 互换、reducemax/min、id），已按规范目录 ln 99–105 / 185–189 更正；D-046 误引 D-016 已改为 D-026。`ame_model.SPEC_SECTION` 经核对一直正确。
 - 是否影响旧文件：否。
 - 下一步：**停止，等待用户确认后再进入 Phase 4**（不自动进入）。
+
+## 2026-12-07 05:50 — Phase 4 开始 — 输入压力测试与数据类型测试：任务书阅读、输入盘点、范围决策
+
+- 用户指令："接着开始Phase 4吧"。任务书 Phase 4（ln 500–556）、§18 Phase 4 补充（ln 1315–1327）、§8 停止条件、§9 首轮门槛已重新阅读。
+- 任务书要求摘要：(1) 独立 stress-policy 库（27 个可选策略，按指令语义选择）；(2) dtype 执行顺序 7 步（先 Phase 1 矩阵 → 只对 SPEC_SUPPORTED 做正向 → 明确不支持的只做有限负向且不计语义 FAIL → 未明确的暂停并记录 → **每个 dtype 分别记录 Dialect/lowering/backend/assembler/ELF/gem5 各阶段结果** → FP16/BF16/FP32 不可互相替代、分别记录 descriptor/encoding 与 oracle → gem5 不支持记 GEM5_UNSUPPORTED，不改 gem5/工具链）；(3) §18：同一 MLIR → 同一 .ll → Buddy + Ruyi → 机器码比较 → 选 ELF 跑 gem5 → 分阶段归档，不把编译失败混为语义失败；(4) 输出 src/generators/、tests/dtype/、data/datatype_support_matrix.csv、records/04_stress_and_dtype_runs.md。
+- 输入盘点（只读，以仓库当前版本为准）：
+  - `data/datatype_support_matrix.csv` **已存在**（Phase 1 产物，commit bff2e4c）：106 行；spec_support = SPEC_SUPPORTED 76 / SPEC_UNSUPPORTED 30；SPEC_UNCLEAR 0；dialect_verifier 106 DIALECT_ACCEPTED；lowering 106 LOWER_SUPPORTED；buddy/ruyi backend 106 BACKEND_SUPPORTED；gem5_runtime 76 GEM5_SUPPORTED / 30 UNSUPPORTED(UN=1)；oracle_status 106 "PENDING (Phase 3 reference model)"。该文件是 Phase 1 受保护文件 → **不得覆盖**。
+  - 规范明确不支持的组合：gather/shift/zip/unzip/scatter 的 FP16、BF16；mcolid/mrowid 的 FP32、FP16、BF16；gather/scatter 的 FP 索引矩阵；索引元素类型 i16/u8（本机 packed，D-036）。
+  - 可复用流水线（只 import，不修改 Phase 2 文件）：`src/generators/gen_cases.py` 的 render_mlir / render_check_c / OWNERSHIP_MLIR（纯函数，只依赖 case dict 字段）；`src/runner/run_phase2.py`（参数化 --cases/--run，不绑定 Phase 2 生成器；自动做 Buddy + Ruyi 双后端编译、链接、gem5、trace 抽取）；`scripts/compare_backends.py`（会把 *.words 写进 --run 目录 → 只对副本运行）；`src/reference/compare_oracle.py` 的 compare_case（只依赖 manifest 行的 case_dir/run_dir）。
+  - HEAD = 529e9280，工作区干净。
+- 范围决策（D-048 起，详见 records/decisions.md）：
+  - Phase 4 的矩阵输出取 `data/datatype_support_matrix.phase4.csv`：继承 Phase 1 的 106 行（spec_support 逐行继承、不重判），增量添加 Phase 4 的逐阶段列与逐 dtype 的 oracle/stress 统计；Phase 1 文件原样保留。
+  - 策略库是**新的独立模块** `src/generators/stress_policies.py`（27 个策略全部实现，带按指令族的适用性声明与自检），不复用 Phase 2 的 case_builders 模式；探针模板复用 gen_cases 的渲染函数以保证与 Phase 1/2 逐字一致。
+  - 测试目录 `tests/dtype/`（任务书指定）；运行目录 `results/phase4_runs/<run_id>`（新建，唯一）。
+- 是否影响旧文件：否（本条目之前未做任何修改）。
+
+## 2026-12-07 05:57 — Phase 4 — 子任务 1：独立 stress-policy 库（`src/generators/stress_policies.py`）
+
+- 目的：任务书 Phase 4 要求的独立策略库——26 个策略名逐一实现（20 value + 5 index + 1 scatter，与任务书 ln 504–531 的列表一一对应）+ 17 个 shift 标量值；策略按指令族选择（`APPLIES` / `policies_for(family, dt)`）。
+- 设计：每个策略是纯函数 `(dtype, rng) -> 原始元素位模式`（32 位 dtype 16 个元素；packed f16/bf16 32 个 = 2 个逻辑方块）。不调用 DUT/Dialect/后端/gem5。FP 值按 dtype 分别精确编码（f16 用 `struct 'e'`、bf16 用"f32 低 16 位必须为 0"的精确性检查、f32 用 `struct 'f'`）——**f16/bf16 的值不经 FP32 中转**；不精确的值抛异常，绝不静默舍入。
+- **import 时 / `__main__` 自检**：每个策略 × 每个 dtype × 20 个 seed 都必须满足其名字声明的性质（`CHECKS` 表），结果 ALL PASS。
+- 自检在开发中抓出的真实错误（全部在策略库自身，均已修）：
+  1. `all_positive` bf16 的 pool 含 1e8——不是 bf16 精确值（需要 27 位有效数字）。改为用 `_is_exact` 在构建 pool 时过滤，并换成 2^26 等精确值。
+  2. u32 的"负数"：`all_negative` / `alternating_sign` 对 u32 无意义 → 在 `policies_for` 中排除（抛异常而非悄悄产出别的）。
+  3. `near_zero` u32 的 `randint(-3, 3)` 会回绕成 0xFFFFFFFD → u32 分支改为 0..3。
+  4. `large_magnitude` f16：big×2 = 65536 > maxf 65504 → 溢出；pool 改为由格式上限过滤（f16 只有 2^15 本身可用）。
+  5. `large_magnitude` 的 pool 含 big/2（低于声明的门槛 |x| >= 2^(bias-1)）→ 去掉。
+  6. `near_overflow` u32 pool 误含 0x7FFFFFFF / 0x80000000（到两端都 ≈ 2^31）→ 去掉。
+  7. `reduction_adversarial` u32 序列改为 [MAX, 1, 2, 1]（3 个不同值；精确和 2^32+3 → 回绕到 3）。
+- 规范核实（只读 `docs/_spec_extract/Ztt-v0.6.fulltext.txt`）：§6.25 ln 1993–1995 "Packed datatypes are unsupported"；§6.27 "Packed datatypes are unsupported and are handled according to the unsupported-datatype-tuple contract"；§6.29 ln 2001–2006 同。→ gather/shift/zip/unzip × FP16/BF16 = **SPEC_UNSUPPORTED（规范明文）**，非 SPEC_UNCLEAR。与 Phase 1 矩阵一致。
+- 运行：`python3 src/generators/stress_policies.py` → "stress_policies self-check: ALL PASS"，exit 0。
+- 是否影响旧文件：否。
+
+## 2026-12-07 06:00 — Phase 4 — 子任务 2：stress 用例生成器（`src/generators/gen_stress_cases.py`）+ Oracle 纯软件预检
+
+- 目的：对每条指令的每个 SPEC_SUPPORTED dtype，按 `stress_policies.policies_for(family, dt)` 生成策略全覆盖的用例；探针模板复用 Phase 2 的 `gen_cases.render_mlir / render_check_c / OWNERSHIP_MLIR`（import，不复制、不修改），输出结构与 Phase 2 相同以供 `run_phase2.py` 直接消费。
+- 组合规则（按指令语义选择，避免无意义的笛卡尔积膨胀）：
+  - gather：每个值策略 × 5 个索引策略（Int32）；u32 索引 dtype 只配 `index_random_legal`（唯一使 i32/u32 原始位不同的策略）。
+  - id：每个整数 dtype 1 例（无数据输入）。
+  - shift：17 个标量 × 可识别 ramp；其余每个值策略 × 3 个代表性标量（0 / +1 / |c|>=N）。首版 17×全部策略 = 799/指令属设计膨胀，已收敛。
+  - zip/unzip：(A, B) = 相邻策略配对，保证每个策略作为 ms1/ms2 各出现；另加 1 例 A==B（D-045）。
+  - reduce：每个值策略 1 例（两方向）。
+  - scatter：dst = uniform_constant（每次写入可见），values = 每个值策略；索引 `index_repeated` / `index_random_legal`（u32 只配后者）；另加 `scatter_collision_heavy`。
+- 合法性由规范层推导（`design_base.SPEC_SUPPORTED` + `IDX_LEGAL`），不手写断言；生成器与规范层不一致会直接抛错。
+- 结果：`python3 src/generators/gen_stress_cases.py --out tests/dtype/stress_v1` → **2322 例**（gather 564、id 4、shift 366、zip 200、reduce 576、scatter 612；f32 746 / i32 708 / u32 628 / bf16 120 / f16 120）。每个 (指令, dtype) 格的适用策略全覆盖，程序核对无缺口。
+- 发现并修正的策略库问题：`reduction_adversarial` 首版按行写 [B,1,1,-B]，对 **col 归约每列是 4 个相同值**（顺序无关）→ 改为 M[i][j] = seq[(i+j) mod 4]（每行每列都是 seq 的旋转），自检新增"每行每列 ≥3 个不同值"性质。SHIFT_AMOUNTS 两个 tag 重名（out_neg）→ 改名并加 tag 唯一性自检。
+- **Oracle 纯软件预检**（不跑 gem5）：Phase 3 的 `ame_model.evaluate` 对 2322 例全部产出期望、0 异常。FP reduce-add 的 5 棵树集合分析：**29 / 120 例非单值**（`reduction_adversarial` 在 f16/bf16/f32 × row/col **6 格全部非单值**）——Phase 3 报告缺口 M1（Phase 2 仅 1/138 非单值、无法区分结合树）由此补上。
+
+## 2026-12-07 06:20 — Phase 4 — 子任务 3：全量 gem5 运行 + §18 双后端对比 + Oracle 判定 + 结合树观察
+
+- **冒烟**（`results/phase4_runs/smoke_v1`，14 例覆盖每个指令族 + packed dtype）：14/14 COMPILED_RUN，Oracle 14/14 PASS。端到端管线（生成器 → Phase 2 runner → Phase 3 Oracle）打通。
+- **全量**（`results/phase4_runs/stress_v1`，2322 例，`--jobs 24`）：runner exit 0，217 s，**2322/2322 COMPILED_RUN**；0 编译/链接/运行失败。注意 runner 的 run_id 前缀是 `r7-p2-`（硬编码，D-049），Phase 4 以目录名标识。
+- **§18 双后端对比**（`compare_backends.py`，在本轮新建的 run 目录上运行；自检 12/12 PASS）：**函数级 2322/2322 IDENTICAL**（Buddy-LLVM 与 Ruyi-LLVM 对同一 .ll 的探针函数机器码逐字相同）；段级 DIFF_SIZE 2322 为 D-039 已解释现象（对齐填充/.eh_frame）。与 Phase 2 的 3 例 DIFF_FUNC（D-037 shift 常量池）不同，Phase 4 的 shift 用例全部 IDENTICAL——Phase 4 未触发链接回退，2322 例的 ELF 全部由 Buddy-LLVM 产出（`gem5_backend = Buddy-LLVM` 2322）。
+- **Oracle 判定**（`scripts/build_phase4_data.py`，复用 Phase 3 的 `compare_oracle.compare_case`）：**PASS 2322 / FAIL 0 / INCONCLUSIVE 0 / UNSUPPORTED 0 / NOT_RUN 0**；阶段失败 0；§18 的 18 个绑定字段缺失 0。判定方法分布：EXACT_BITWISE 1336、EXACT_BITWISE+FP_SPECIAL 866、FP_ASSOC_SET 120。
+- 产物：`data/stress_case_manifest.phase4.jsonl`、`data/stress_policy_coverage.phase4.csv`、`data/datatype_support_matrix.phase4.csv`（D-048）、`results/phase4_runs/stress_v1/phase4_summary.json`。
+- **FP_ASSOC_SET 的判别力**：120 例中 **29 例非单值**（bf16 11 / f16 13 / f32 5；非平凡线 bf16 27 / f16 34 / f32 9），其余 91 例为单值集合（顺序无关，不构成结合树检验——如实区分，D-044 口径）。Phase 2 为 1/138 非单值。
+- **结合树观察**（`scripts/analyze_assoc_tree.py` → `data/assoc_tree_observation.phase4.json`）：在全部 **70 条非平凡线**上，DUT 的实际值都与左深树 `(((L+L)+L)+L)`（按升序索引逐个累加）一致，**0 反例**；其中 8 条线左深树是**唯一**匹配的树形（其它线有多棵树恰好算出同一值）。规范 §6.100 将树形定义为 implementation-defined → 这是 **DUT 行为刻画（观察）**，不是符合性判定；它回答了 Phase 3 报告 §7 的"DUT 结合树形不可判定"。
+- 分析过程中我自己的一个错误：首个临时分析脚本把 `all_association_results` 返回的 `[(shape, result)]` 元组直接与整数比较，得出"没有任何树匹配"的假结论，与 Oracle 的 PASS 矛盾；核对模型函数的返回形状后修正。教训：临时分析脚本与已验证的 Oracle 矛盾时，先怀疑分析脚本，再去读被调用函数的实际契约。
+- WORKLOG 自身的一次写入事故：本条目第一次追加时用了非引用 heredoc 且正文含反引号，bash 把反引号当命令替换执行，写入了 15 行损坏文本；已截断（保留第 1–492 行完好内容，备份在 /tmp/opencode/WORKLOG.damaged.bak）并用引用 heredoc 重新追加。此后 WORKLOG 追加一律使用 `<<'EOF'`。
+- 是否影响旧文件：否（Phase 1/2/3 文件零修改）。
+
+## 2026-12-07 06:25 — Phase 4 — 子任务 4：数据产品（manifest / 覆盖表 / dtype 矩阵）审计与运行记录
+
+- `scripts/build_phase4_data.py`：生成 `data/stress_case_manifest.phase4.jsonl`（2322 行）、`data/stress_policy_coverage.phase4.csv`（1744 行）、`data/datatype_support_matrix.phase4.csv`（106 行 × 38 列）；exit 0，problems 0。
+- 矩阵审计：106 行 = Phase 1 的 106 行（逐行继承）；76 个 SPEC_SUPPORTED 行**全部**有 Phase 4 证据（0 空格）；30 个 SPEC_UNSUPPORTED 行标注 NOT_RUN_PHASE4 且不计语义 FAIL；Phase 1 的 `datatype_support_matrix.csv` 未修改（sha256 668f5d46…03ebc，git status 无变化）。
+- 矩阵行语义澄清：DATA 行 sum(phase4_cases) = 2322（精确）；6 个 INDEX (ms2) 行（data i32 × index u32）是同一批 u32 索引用例（100 例）的交叉视图，不是额外用例。INDEX 行的 `phase4_policies` 改为显示 index_policy；docstring 写明行语义，防止读者把矩阵求和误读为用例总数。
+- 任务书第 6 步（FP16/BF16/FP32 分别记录）：manifest 新增结构化字段 `descriptor_encoding / mlir_element_type / spec_dtype_name / element_bits / packed_16bit / fp_format`；矩阵新增 `phase4_fp_format`（FP16 E5M10 packed / BF16 E8M7 packed / FP32 E8M23）与 `phase4_oracle_method_split`（按 dtype 分开的 oracle 方法分布）。策略库 `stress_policies.DTYPES` 与规范层 `design_base.DTYPES` 的 descriptor 编码一致（5 dtype × 全部用例）。
+- 覆盖表审计：26 个任务书策略名**全部**在 gem5 上真实执行（无一遗漏）；每个格对 `policies_for()` 无缺口；状态列求和 2322 PASS。
+- `records/04_stress_and_dtype_runs.md`：运行记录（结论摘要、环境与 run 标识、设计规则、用例数矩阵、策略覆盖、Oracle 方法按 dtype 分布、FP_ASSOC_SET 判别力、结合树观察、UNSUPPORTED 格的规范原文依据、矩阵、§18 对比、归档类别、自我纠正清单）。所有数字由脚本从数据文件读出；文档中 3 个截断哈希已用脚本核对与真实值一致。
+- 运行证据摘要（2322 例全部一致）：`EXECUTED_DUT_HIT`、`amestatus=0`、DUT 命中 1 次、trace PC 与静态反汇编一致、owner 获取/释放 OK 且释放后清零、输入完整性 True（4 个 id 用例无输入 = N/A_NO_INPUTS）、8 阶段 rc 全 0。
+- 是否影响旧文件：否。
+
+## 2026-12-07 06:35 — Phase 4 — 子任务 5：阶段报告、哈希复核、再生一致性、提交
+
+- `records/phase_reports/04_phase_report.md`（与 Phase 3 同构的 8 节）、README Phase 表更新（Phase 4 行；"4–7" → "5–7"）。
+- 提交前保护性检查（全部通过）：旧项目 10525 文件 `sha256sum -c` rc=0；环境快照 rc=0；`results/phase1_dtype_probe` 对 bff2e4c 零字节差异；Phase 2/3 的全部受跟踪文件（run 目录、manifest、src/reference、Phase 2 生成器与 runner、Phase 1 矩阵）`git status` 零修改。已跟踪文件改动仅 README / WORKLOG / decisions 的追加。
+- 秘密扫描：新增源码 / 脚本 / 数据 / 记录文件 0 命中；`__pycache__` 已清除。
+- **再生一致性**：从源码重新生成 2322 例到临时目录，MLIR / check.c / case.json / inputs.json 共 9288 个文件与已运行用例逐字节相同（0 不一致）；manifest 的 `mlir_sha256` 与磁盘上 MLIR 的实际哈希 2322/2322 一致（运行的确实是源码生成的探针）。
+- `records/phase4_files.sha256`：2341 条（19 个主文件 + 2322 个 case.json），`sha256sum -c` rc=0。
+- 提交内容审计：`results/phase4_runs` 将提交 53710 个文本证据文件（log/json/asm/words/mlir/probe_fn dis/ll/c），与 Phase 2 同构；`.o`/`.elf`/完整 `.dis`/exec.log 被 .gitignore 排除；无 >1 MB 文件。
+- 下一步：**停止，等待用户确认后再进入 Phase 5**（不自动进入）。

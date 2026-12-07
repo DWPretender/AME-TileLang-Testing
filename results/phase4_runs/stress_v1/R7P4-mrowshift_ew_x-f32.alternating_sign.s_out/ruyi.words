@@ -1,0 +1,24 @@
+
+results/phase4_runs/stress_v1/R7P4-mrowshift_ew_x-f32.alternating_sign.s_out/ruyi.o:	file format elf64-littleriscv
+
+Disassembly of section .text:
+
+0000000000000000 <probe_mrowshift_ew_x>:
+       0: 20300637     	lui	a2, 0x20300
+       4: 12060613     	addi	a2, a2, 0x120
+       8: a236002b     	msettyp	m0, a2
+       c: a385802b     	mls.rm	m0, a1
+      10: a23600ab     	msettyp	m1, a2
+      14: a38500ab     	mls.rm	m1, a0
+      18: 4511         	li	a0, 0x4
+      1a: 6e15002b     	mrowshift.ew.x	m0, a0, m1
+      1e: a3b5802b     	mss.rm	m0, a1
+      22: 8082         	ret
+
+0000000000000024 <ame_test_acquire>:
+      24: a490052b     	ame.acquire	a0, zero
+      28: 8082         	ret
+
+000000000000002a <ame_test_release>:
+      2a: a4a0002b     	ame.release
+      2e: 8082         	ret

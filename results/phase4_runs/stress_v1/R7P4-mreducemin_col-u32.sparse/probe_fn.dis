@@ -1,0 +1,12 @@
+
+0000000080000a08 <probe_mreducemin_col>:
+80000a08: 02000613     	li	a2, 0x20
+80000a0c: a236002b     	msettyp	m0, a2
+80000a10: a385802b     	mls.rm	m0, a1
+80000a14: a23600ab     	msettyp	m1, a2
+80000a18: a38500ab     	mls.rm	m1, a0
+80000a1c: a470802b     	mreducemin.col	m0, m1
+80000a20: a3b5802b     	mss.rm	m0, a1
+80000a24: 8082         	ret
+80000a26: 0001         	nop
+

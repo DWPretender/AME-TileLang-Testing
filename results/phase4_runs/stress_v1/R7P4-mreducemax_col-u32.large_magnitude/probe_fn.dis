@@ -1,0 +1,12 @@
+
+0000000080000a64 <probe_mreducemax_col>:
+80000a64: 02000613     	li	a2, 0x20
+80000a68: a236002b     	msettyp	m0, a2
+80000a6c: a385802b     	mls.rm	m0, a1
+80000a70: a23600ab     	msettyp	m1, a2
+80000a74: a38500ab     	mls.rm	m1, a0
+80000a78: a450802b     	mreducemax.col	m0, m1
+80000a7c: a3b5802b     	mss.rm	m0, a1
+80000a80: 8082         	ret
+80000a82: 0001         	nop
+

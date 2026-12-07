@@ -1,0 +1,368 @@
+{
+ "note": "OBSERVATION only (Ztt \u00a76.100: tree shape implementation-defined). PASS/FAIL is decided by set membership, not by this file.",
+ "fp_assoc_set_cases": 120,
+ "cases_with_nontrivial_set": {
+  "bf16": 11,
+  "f16": 13,
+  "f32": 5
+ },
+ "nontrivial_lines": {
+  "bf16": 27,
+  "f16": 34,
+  "f32": 9
+ },
+ "lines_where_left_deep_matches": {
+  "bf16": 27,
+  "f16": 34,
+  "f32": 9
+ },
+ "lines_where_left_deep_is_the_ONLY_matching_shape": {
+  "bf16": 3,
+  "f16": 3,
+  "f32": 2
+ },
+ "cases_where_every_nontrivial_line_is_consistent_with_left_deep": {
+  "bf16": 11,
+  "f16": 13,
+  "f32": 5
+ },
+ "counter_examples_to_left_deep": [],
+ "shape_hits_by_dtype": {
+  "bf16|(((L+L)+L)+L)": 27,
+  "bf16|((L+(L+L))+L)": 13,
+  "bf16|((L+L)+(L+L))": 14,
+  "bf16|(L+((L+L)+L))": 8,
+  "bf16|(L+(L+(L+L)))": 7,
+  "f16|(((L+L)+L)+L)": 34,
+  "f16|((L+(L+L))+L)": 18,
+  "f16|((L+L)+(L+L))": 18,
+  "f16|(L+((L+L)+L))": 10,
+  "f16|(L+(L+(L+L)))": 10,
+  "f32|(((L+L)+L)+L)": 9,
+  "f32|((L+(L+L))+L)": 5,
+  "f32|((L+L)+(L+L))": 3,
+  "f32|(L+((L+L)+L))": 3,
+  "f32|(L+(L+(L+L)))": 2
+ },
+ "per_case": [
+  {
+   "case_id": "R7P4-mreduceadd_col-bf16.all_positive",
+   "dtype": "bf16",
+   "instruction": "mreduceadd.col",
+   "policy": "all_positive",
+   "nontrivial_lines": 1,
+   "matching_shapes_per_line": {
+    "(((L+L)+L)+L) | ((L+(L+L))+L) | ((L+L)+(L+L))": 1
+   }
+  },
+  {
+   "case_id": "R7P4-mreduceadd_col-bf16.head_heavy",
+   "dtype": "bf16",
+   "instruction": "mreduceadd.col",
+   "policy": "head_heavy",
+   "nontrivial_lines": 3,
+   "matching_shapes_per_line": {
+    "(((L+L)+L)+L) | ((L+L)+(L+L))": 2,
+    "(((L+L)+L)+L) | ((L+(L+L))+L) | (L+((L+L)+L))": 1
+   }
+  },
+  {
+   "case_id": "R7P4-mreduceadd_col-bf16.large_magnitude",
+   "dtype": "bf16",
+   "instruction": "mreduceadd.col",
+   "policy": "large_magnitude",
+   "nontrivial_lines": 3,
+   "matching_shapes_per_line": {
+    "(((L+L)+L)+L) | ((L+L)+(L+L)) | (L+(L+(L+L)))": 2,
+    "(((L+L)+L)+L) | ((L+(L+L))+L) | ((L+L)+(L+L))": 1
+   }
+  },
+  {
+   "case_id": "R7P4-mreduceadd_col-bf16.mixed_extremes",
+   "dtype": "bf16",
+   "instruction": "mreduceadd.col",
+   "policy": "mixed_extremes",
+   "nontrivial_lines": 1,
+   "matching_shapes_per_line": {
+    "(((L+L)+L)+L) | ((L+(L+L))+L) | (L+((L+L)+L))": 1
+   }
+  },
+  {
+   "case_id": "R7P4-mreduceadd_col-bf16.near_overflow",
+   "dtype": "bf16",
+   "instruction": "mreduceadd.col",
+   "policy": "near_overflow",
+   "nontrivial_lines": 1,
+   "matching_shapes_per_line": {
+    "(((L+L)+L)+L)": 1
+   }
+  },
+  {
+   "case_id": "R7P4-mreduceadd_col-bf16.reduction_adversarial",
+   "dtype": "bf16",
+   "instruction": "mreduceadd.col",
+   "policy": "reduction_adversarial",
+   "nontrivial_lines": 6,
+   "matching_shapes_per_line": {
+    "(((L+L)+L)+L)": 1,
+    "(((L+L)+L)+L) | ((L+(L+L))+L) | (L+((L+L)+L))": 2,
+    "(((L+L)+L)+L) | ((L+L)+(L+L)) | (L+(L+(L+L)))": 2,
+    "(((L+L)+L)+L) | ((L+L)+(L+L))": 1
+   }
+  },
+  {
+   "case_id": "R7P4-mreduceadd_col-f16.all_positive",
+   "dtype": "f16",
+   "instruction": "mreduceadd.col",
+   "policy": "all_positive",
+   "nontrivial_lines": 2,
+   "matching_shapes_per_line": {
+    "(((L+L)+L)+L) | ((L+(L+L))+L) | ((L+L)+(L+L)) | (L+(L+(L+L)))": 1,
+    "(((L+L)+L)+L) | ((L+L)+(L+L)) | (L+((L+L)+L)) | (L+(L+(L+L)))": 1
+   }
+  },
+  {
+   "case_id": "R7P4-mreduceadd_col-f16.alternating_sign",
+   "dtype": "f16",
+   "instruction": "mreduceadd.col",
+   "policy": "alternating_sign",
+   "nontrivial_lines": 1,
+   "matching_shapes_per_line": {
+    "(((L+L)+L)+L) | ((L+(L+L))+L)": 1
+   }
+  },
+  {
+   "case_id": "R7P4-mreduceadd_col-f16.dense_nonzero",
+   "dtype": "f16",
+   "instruction": "mreduceadd.col",
+   "policy": "dense_nonzero",
+   "nontrivial_lines": 3,
+   "matching_shapes_per_line": {
+    "(((L+L)+L)+L) | ((L+L)+(L+L))": 1,
+    "(((L+L)+L)+L)": 1,
+    "(((L+L)+L)+L) | ((L+(L+L))+L)": 1
+   }
+  },
+  {
+   "case_id": "R7P4-mreduceadd_col-f16.near_overflow",
+   "dtype": "f16",
+   "instruction": "mreduceadd.col",
+   "policy": "near_overflow",
+   "nontrivial_lines": 1,
+   "matching_shapes_per_line": {
+    "(((L+L)+L)+L) | ((L+L)+(L+L))": 1
+   }
+  },
+  {
+   "case_id": "R7P4-mreduceadd_col-f16.near_zero",
+   "dtype": "f16",
+   "instruction": "mreduceadd.col",
+   "policy": "near_zero",
+   "nontrivial_lines": 1,
+   "matching_shapes_per_line": {
+    "(((L+L)+L)+L) | ((L+L)+(L+L))": 1
+   }
+  },
+  {
+   "case_id": "R7P4-mreduceadd_col-f16.reduction_adversarial",
+   "dtype": "f16",
+   "instruction": "mreduceadd.col",
+   "policy": "reduction_adversarial",
+   "nontrivial_lines": 6,
+   "matching_shapes_per_line": {
+    "(((L+L)+L)+L)": 1,
+    "(((L+L)+L)+L) | ((L+(L+L))+L) | (L+((L+L)+L))": 2,
+    "(((L+L)+L)+L) | ((L+L)+(L+L)) | (L+(L+(L+L)))": 2,
+    "(((L+L)+L)+L) | ((L+L)+(L+L))": 1
+   }
+  },
+  {
+   "case_id": "R7P4-mreduceadd_col-f16.tail_heavy",
+   "dtype": "f16",
+   "instruction": "mreduceadd.col",
+   "policy": "tail_heavy",
+   "nontrivial_lines": 2,
+   "matching_shapes_per_line": {
+    "(((L+L)+L)+L) | ((L+(L+L))+L) | ((L+L)+(L+L))": 1,
+    "(((L+L)+L)+L) | ((L+L)+(L+L)) | (L+(L+(L+L)))": 1
+   }
+  },
+  {
+   "case_id": "R7P4-mreduceadd_col-f32.large_magnitude",
+   "dtype": "f32",
+   "instruction": "mreduceadd.col",
+   "policy": "large_magnitude",
+   "nontrivial_lines": 1,
+   "matching_shapes_per_line": {
+    "(((L+L)+L)+L) | ((L+(L+L))+L) | (L+((L+L)+L))": 1
+   }
+  },
+  {
+   "case_id": "R7P4-mreduceadd_col-f32.reduction_adversarial",
+   "dtype": "f32",
+   "instruction": "mreduceadd.col",
+   "policy": "reduction_adversarial",
+   "nontrivial_lines": 3,
+   "matching_shapes_per_line": {
+    "(((L+L)+L)+L)": 1,
+    "(((L+L)+L)+L) | ((L+(L+L))+L) | (L+((L+L)+L))": 1,
+    "(((L+L)+L)+L) | ((L+L)+(L+L)) | (L+(L+(L+L)))": 1
+   }
+  },
+  {
+   "case_id": "R7P4-mreduceadd_row-bf16.large_magnitude",
+   "dtype": "bf16",
+   "instruction": "mreduceadd.row",
+   "policy": "large_magnitude",
+   "nontrivial_lines": 3,
+   "matching_shapes_per_line": {
+    "(((L+L)+L)+L) | ((L+(L+L))+L) | (L+((L+L)+L))": 2,
+    "(((L+L)+L)+L) | ((L+(L+L))+L)": 1
+   }
+  },
+  {
+   "case_id": "R7P4-mreduceadd_row-bf16.mixed_extremes",
+   "dtype": "bf16",
+   "instruction": "mreduceadd.row",
+   "policy": "mixed_extremes",
+   "nontrivial_lines": 1,
+   "matching_shapes_per_line": {
+    "(((L+L)+L)+L) | ((L+(L+L))+L)": 1
+   }
+  },
+  {
+   "case_id": "R7P4-mreduceadd_row-bf16.near_overflow",
+   "dtype": "bf16",
+   "instruction": "mreduceadd.row",
+   "policy": "near_overflow",
+   "nontrivial_lines": 1,
+   "matching_shapes_per_line": {
+    "(((L+L)+L)+L) | ((L+L)+(L+L)) | (L+(L+(L+L)))": 1
+   }
+  },
+  {
+   "case_id": "R7P4-mreduceadd_row-bf16.near_zero",
+   "dtype": "bf16",
+   "instruction": "mreduceadd.row",
+   "policy": "near_zero",
+   "nontrivial_lines": 1,
+   "matching_shapes_per_line": {
+    "(((L+L)+L)+L) | ((L+(L+L))+L) | ((L+L)+(L+L))": 1
+   }
+  },
+  {
+   "case_id": "R7P4-mreduceadd_row-bf16.reduction_adversarial",
+   "dtype": "bf16",
+   "instruction": "mreduceadd.row",
+   "policy": "reduction_adversarial",
+   "nontrivial_lines": 6,
+   "matching_shapes_per_line": {
+    "(((L+L)+L)+L)": 1,
+    "(((L+L)+L)+L) | ((L+(L+L))+L) | (L+((L+L)+L))": 2,
+    "(((L+L)+L)+L) | ((L+L)+(L+L)) | (L+(L+(L+L)))": 2,
+    "(((L+L)+L)+L) | ((L+L)+(L+L))": 1
+   }
+  },
+  {
+   "case_id": "R7P4-mreduceadd_row-f16.all_negative",
+   "dtype": "f16",
+   "instruction": "mreduceadd.row",
+   "policy": "all_negative",
+   "nontrivial_lines": 3,
+   "matching_shapes_per_line": {
+    "(((L+L)+L)+L) | ((L+L)+(L+L)) | (L+(L+(L+L)))": 1,
+    "(((L+L)+L)+L) | ((L+(L+L))+L) | ((L+L)+(L+L)) | (L+(L+(L+L)))": 1,
+    "(((L+L)+L)+L) | ((L+(L+L))+L) | (L+((L+L)+L))": 1
+   }
+  },
+  {
+   "case_id": "R7P4-mreduceadd_row-f16.all_positive",
+   "dtype": "f16",
+   "instruction": "mreduceadd.row",
+   "policy": "all_positive",
+   "nontrivial_lines": 2,
+   "matching_shapes_per_line": {
+    "(((L+L)+L)+L) | ((L+(L+L))+L) | ((L+L)+(L+L))": 1,
+    "(((L+L)+L)+L) | ((L+(L+L))+L) | (L+((L+L)+L))": 1
+   }
+  },
+  {
+   "case_id": "R7P4-mreduceadd_row-f16.dense_nonzero",
+   "dtype": "f16",
+   "instruction": "mreduceadd.row",
+   "policy": "dense_nonzero",
+   "nontrivial_lines": 1,
+   "matching_shapes_per_line": {
+    "(((L+L)+L)+L) | ((L+L)+(L+L))": 1
+   }
+  },
+  {
+   "case_id": "R7P4-mreduceadd_row-f16.large_magnitude",
+   "dtype": "f16",
+   "instruction": "mreduceadd.row",
+   "policy": "large_magnitude",
+   "nontrivial_lines": 4,
+   "matching_shapes_per_line": {
+    "(((L+L)+L)+L) | ((L+(L+L))+L)": 2,
+    "(((L+L)+L)+L) | ((L+(L+L))+L) | (L+((L+L)+L))": 1,
+    "(((L+L)+L)+L) | ((L+(L+L))+L) | ((L+L)+(L+L))": 1
+   }
+  },
+  {
+   "case_id": "R7P4-mreduceadd_row-f16.near_overflow",
+   "dtype": "f16",
+   "instruction": "mreduceadd.row",
+   "policy": "near_overflow",
+   "nontrivial_lines": 2,
+   "matching_shapes_per_line": {
+    "(((L+L)+L)+L) | ((L+(L+L))+L) | (L+((L+L)+L))": 1,
+    "(((L+L)+L)+L) | ((L+(L+L))+L) | (L+((L+L)+L)) | (L+(L+(L+L)))": 1
+   }
+  },
+  {
+   "case_id": "R7P4-mreduceadd_row-f16.reduction_adversarial",
+   "dtype": "f16",
+   "instruction": "mreduceadd.row",
+   "policy": "reduction_adversarial",
+   "nontrivial_lines": 6,
+   "matching_shapes_per_line": {
+    "(((L+L)+L)+L)": 1,
+    "(((L+L)+L)+L) | ((L+(L+L))+L) | (L+((L+L)+L))": 2,
+    "(((L+L)+L)+L) | ((L+L)+(L+L)) | (L+(L+(L+L)))": 2,
+    "(((L+L)+L)+L) | ((L+L)+(L+L))": 1
+   }
+  },
+  {
+   "case_id": "R7P4-mreduceadd_row-f32.mixed_extremes",
+   "dtype": "f32",
+   "instruction": "mreduceadd.row",
+   "policy": "mixed_extremes",
+   "nontrivial_lines": 1,
+   "matching_shapes_per_line": {
+    "(((L+L)+L)+L) | ((L+(L+L))+L)": 1
+   }
+  },
+  {
+   "case_id": "R7P4-mreduceadd_row-f32.near_overflow",
+   "dtype": "f32",
+   "instruction": "mreduceadd.row",
+   "policy": "near_overflow",
+   "nontrivial_lines": 1,
+   "matching_shapes_per_line": {
+    "(((L+L)+L)+L) | ((L+(L+L))+L) | ((L+L)+(L+L))": 1
+   }
+  },
+  {
+   "case_id": "R7P4-mreduceadd_row-f32.reduction_adversarial",
+   "dtype": "f32",
+   "instruction": "mreduceadd.row",
+   "policy": "reduction_adversarial",
+   "nontrivial_lines": 3,
+   "matching_shapes_per_line": {
+    "(((L+L)+L)+L)": 1,
+    "(((L+L)+L)+L) | ((L+(L+L))+L) | (L+((L+L)+L))": 1,
+    "(((L+L)+L)+L) | ((L+L)+(L+L)) | (L+(L+(L+L)))": 1
+   }
+  }
+ ]
+}
