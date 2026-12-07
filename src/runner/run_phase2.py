@@ -61,6 +61,15 @@ OLD_MARCH = ["--target=riscv64-unknown-elf", "-march=rv64gcv_boscztt", "-mbosczt
 NEW_MARCH = ["--target=riscv64-unknown-elf", "-march=rv64gc_xame", "-Xclang", "-target-feature", "-Xclang", "+xame-gem5",
              "-mabi=lp64d", "-mcmodel=medany", "-O2", "-Wno-override-module", "-x", "ir", "-S"]
 NEW_ASM = ["--target=riscv64-unknown-elf", "-march=rv64gc_xame", "-Xclang", "-target-feature", "-Xclang", "+xame-gem5", "-mabi=lp64d"]
+# Buddy-llc options.  BUDDY_LLC_BASE is the historical command (run r7-p2-20261207T032243Z); the code model is
+# appended by --buddy-code-model (default "medium" = the R7-001 fix).  llc has no -mcmodel option (clang driver
+# only); its spelling is --code-model=<tiny|small|kernel|medium|large>.  R7-001 (bugs/R7-001.md, D-055): with the
+# default small (medlow) model a 64-bit constant that llc does not synthesise in registers lands in an 8-byte
+# constant pool addressed by an ABSOLUTE `lui %hi` + R_RISCV_HI20, which cannot resolve against link.ld's
+# ORIGIN = 0x80000000 (observed on the 3 cases of R7-001; which constants need a pool is llc's decision, not a
+# rule of this harness); the medium (medany) model emits `auipc %pcrel_hi` exactly like the Ruyi path
+# (-mcmodel=medany) and the link step.
+BUDDY_LLC_BASE = ["-filetype=asm", "-mtriple=riscv64", "-target-abi=lp64d", "-mattr=+m,+xame,+xame-gem5"]
 LINK_FLAGS = ["-O2", "-g", "-Wall", "-Wextra", "-Werror", "-ffreestanding", "-fno-builtin", "-mcmodel=medany", "-fno-unwind-tables",
               "-fno-asynchronous-unwind-tables", "-ffunction-sections", "-fdata-sections", "-fno-vectorize", "-fno-slp-vectorize",
               "-DCASE_CUSTOM", "-I" + RUNTIME + "/include", "-I" + ISA_DIR,
@@ -180,7 +189,8 @@ def _hex(v):
         return None
 
 
-def process_case(case_dir, rec, run_root, timeouts, keep_exec_log):
+def process_case(case_dir, rec, run_root, timeouts, keep_exec_log, buddy_llc_opts=None):
+    """buddy_llc_opts: full option list for buddy-llc (BUDDY_LLC_BASE + code model); None = historical default."""
     cid = rec["case_id"]
     d = os.path.join(run_root, cid)
     os.makedirs(d, exist_ok=True)
@@ -208,8 +218,8 @@ def process_case(case_dir, rec, run_root, timeouts, keep_exec_log):
     # 3a Buddy backend:  llc -> strip .attribute 5 -> old-Ruyi assembler
     if st.get("translate") == 0:
         res["llvm_ir_sha256"] = sha256_file(d + "/buddy.ll")
-        rc, _, _ = run([BUDDY + "/buddy-llc", d + "/buddy.ll", "-filetype=asm", "-mtriple=riscv64", "-target-abi=lp64d",
-                        "-mattr=+m,+xame,+xame-gem5", "-o", d + "/buddy.s"], d + "/llc.log", timeouts["tool"])
+        llc_opts = buddy_llc_opts if buddy_llc_opts is not None else BUDDY_LLC_BASE
+        rc, _, _ = run([BUDDY + "/buddy-llc", d + "/buddy.ll"] + llc_opts + ["-o", d + "/buddy.s"], d + "/llc.log", timeouts["tool"])
         st["llc"] = rc
         if rc == 0:
             with open(d + "/buddy.s") as f, open(d + "/buddy.clang.s", "w") as g:
@@ -243,9 +253,13 @@ def process_case(case_dir, rec, run_root, timeouts, keep_exec_log):
     res["ruyi_compile_status"] = "OK" if fr is None else "FAIL@%s" % fr
 
     # 4 link + gem5.  Primary route = Buddy-LLVM object (historical route, gem5_backend=Buddy-LLVM).
-    #    If that LINK fails (D-037: buddy-llc small-code-model constant pool -> R_RISCV_HI20 out of range
-    #    against link.ld), fall back to the Ruyi-LLVM object with the SAME old-Ruyi linker/flags and record
+    #    If that LINK fails, fall back to the Ruyi-LLVM object with the SAME old-Ruyi linker/flags and record
     #    gem5_backend=Ruyi-LLVM (§16.2: never claim the Buddy ELF ran).  Both link statuses are kept.
+    #    The historical failure of this kind is R7-001 (D-037 wording corrected by D-055): with buddy-llc's
+    #    default small code model the 3 cases' shift constants were placed in an 8-byte constant pool addressed by
+    #    an ABSOLUTE `lui %hi` / R_RISCV_HI20 that is out of range against link.ld's 0x80000000 layout (medlow);
+    #    --code-model=medium (medany, the default of --buddy-code-model) removes it.  It was never an AME
+    #    instruction problem.
     def link_and_run(obj, tag, elf_name):
         """link obj -> probe ELF -> objdump -> gem5 with Exec trace.  Returns True on a linked+run ELF."""
         link_log = d + "/link%s.log" % ("" if tag == "buddy" else "_" + tag)
@@ -358,12 +372,23 @@ def main():
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--jobs", type=int, default=8)
     ap.add_argument("--keep-exec-log", action="store_true")
+    ap.add_argument("--buddy-code-model", default="medium",
+                    help="llc code model appended to the buddy-llc command: medium (default, R7-001 fix) | default (historical behaviour, run r7-p2-20261207T032243Z)")
     a = ap.parse_args()
+    if a.buddy_code_model == "default":
+        buddy_llc_opts = list(BUDDY_LLC_BASE)
+        run_tag = "r7-p2-cm-default-"
+    elif a.buddy_code_model == "medium":
+        buddy_llc_opts = BUDDY_LLC_BASE + ["--code-model=medium"]
+        run_tag = "r7-p2-cm-medium-"
+    else:
+        print("unsupported --buddy-code-model (verified values: medium, default):", a.buddy_code_model)
+        return 2
     if os.path.exists(a.run):
         print("refusing to reuse existing run dir:", a.run)
         return 2
     os.makedirs(a.run)
-    run_id = "r7-p2-" + dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    run_id = run_tag + dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     index = json.load(open(os.path.join(a.cases, "case_index.json")))
     if a.only:
         want = set(a.only.split(","))
@@ -383,11 +408,11 @@ def main():
                           build_info=run([GEM5, "--build-info"])[1].strip()[:400]),
                 runtime_glue={k: sha256_file(p) for k, p in (("crt0.S", RUNTIME + "/crt0.S"), ("runtime.c", RUNTIME + "/runtime.c"), ("link.ld", RUNTIME + "/link.ld"),
                                                               ("isa/main.c", ISA_DIR + "/main.c"), ("isa/trap.S", ISA_DIR + "/trap.S"))},
-                commands=dict(lower=LOWER, buddy_llc=["-filetype=asm", "-mtriple=riscv64", "-target-abi=lp64d", "-mattr=+m,+xame,+xame-gem5"],
+                commands=dict(lower=LOWER, buddy_llc=buddy_llc_opts, buddy_code_model=a.buddy_code_model,
                               old_ruyi_march=OLD_MARCH, new_ruyi_ir=NEW_MARCH, new_ruyi_asm=NEW_ASM, link_flags=LINK_FLAGS, link_tail=LINK_TAIL, gem5=GEM5_CMD),
                 gem5_backend="Buddy-LLVM (buddy-llc asm -> old-Ruyi assembler -> link -> gem5; the Ruyi object is compared, NOT run on gem5)",
                 profile="ame-gem5 (+xame-gem5)", march_buddy="rv64gcv_boscztt", march_ruyi="rv64gc_xame", mattr="+m,+xame,+xame-gem5", abi="lp64d",
-                opt_level=dict(buddy_llc="default", ruyi_ir="-O2", link="-O2"))
+                opt_level=dict(buddy_llc="default / code model %s" % a.buddy_code_model, ruyi_ir="-O2", link="-O2"))
     json.dump(meta, open(os.path.join(a.run, "run_meta.json"), "w"), indent=1)
     tsv_lock = threading.Lock()
     tsv = open(os.path.join(a.run, "stages.tsv"), "w")
@@ -398,7 +423,7 @@ def main():
     def work(e):
         cdir = os.path.join(a.cases, "cases", e.get("rel_dir", e["case_id"]))
         rec = json.load(open(os.path.join(cdir, "case.json")))
-        return process_case(cdir, rec, a.run, timeouts, a.keep_exec_log)
+        return process_case(cdir, rec, a.run, timeouts, a.keep_exec_log, buddy_llc_opts)
 
     with cf.ThreadPoolExecutor(max_workers=a.jobs) as ex:
         for i, r in enumerate(ex.map(work, index)):

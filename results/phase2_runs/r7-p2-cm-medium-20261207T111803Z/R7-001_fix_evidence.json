@@ -1,0 +1,471 @@
+{
+ "experiment": "R7-FIX-RERUN (user decision '\u90fd\u6267\u884c' item 1)",
+ "new_run_dir": "results/phase2_runs/r7-p2-cm-medium-20261207T111803Z",
+ "historical_run_dir": "results/phase2_runs/r7-p2-20261207T032243Z",
+ "n_cases": 3,
+ "fix": "src/runner/run_phase2.py: buddy-llc now gets --code-model=medium (default of --buddy-code-model); llc has no -mcmodel",
+ "only_variable": "buddy-llc code model; buddy.ll / ruyi.o / ruyi.s / runtime glue / gem5 binary+config are byte-identical to the historical run",
+ "run_meta": {
+  "buddy_llc_command": [
+   "-filetype=asm",
+   "-mtriple=riscv64",
+   "-target-abi=lp64d",
+   "-mattr=+m,+xame,+xame-gem5",
+   "--code-model=medium"
+  ],
+  "buddy_code_model": "medium",
+  "gem5_sha256": "230da6a00e70d15ccf9e6ffbe8cbc303d69eba24aeeaf93e5d0f65af3a2f14eb",
+  "gem5_config_sha256": "8f7b55f8c97f2eb1163e8c97219826b86423badf08f68b5428bf89bc04c347a6",
+  "runtime_glue": {
+   "crt0.S": "d7243a66fdc36c3997baf501b2e5f657f64c9434c9c6e6acb629533c76e2a946",
+   "runtime.c": "14745cdc195566cc2e3078a2de28db183440641156480cacfb4b6bc3e091d9f3",
+   "link.ld": "3fccb4a3519ab084791c031aefe64501d4d6cc29006f338b9e0eb0a7594046a8",
+   "isa/main.c": "e9f7dca5907faa621d44e2f1748447f8c95f4d036d090701bd9ce24b203a5bc9",
+   "isa/trap.S": "5fda30d44a3913aa91a0b88dd220d82302975dabe64b75557f61bd517aac0808"
+  },
+  "link_flags": [
+   "-O2",
+   "-g",
+   "-Wall",
+   "-Wextra",
+   "-Werror",
+   "-ffreestanding",
+   "-fno-builtin",
+   "-mcmodel=medany",
+   "-fno-unwind-tables",
+   "-fno-asynchronous-unwind-tables",
+   "-ffunction-sections",
+   "-fdata-sections",
+   "-fno-vectorize",
+   "-fno-slp-vectorize",
+   "-DCASE_CUSTOM",
+   "-I/home/dw/AME_gem5-ztt/example/common/include",
+   "-I/home/dw/AME_Dialect_testing/isa",
+   "/home/dw/AME_gem5-ztt/example/common/crt0.S",
+   "/home/dw/AME_gem5-ztt/example/common/runtime.c",
+   "/home/dw/AME_Dialect_testing/isa/main.c",
+   "/home/dw/AME_Dialect_testing/isa/trap.S"
+  ]
+ },
+ "same_environment_as_historical": {
+  "gem5": true,
+  "gem5_config": true,
+  "runtime_glue": true,
+  "link_flags_same": true
+ },
+ "cases": {
+  "R7-mcolshift_ew_x-i32.random0": {
+   "instruction": "mcolshift.ew.x",
+   "dtype": "i32",
+   "seed": 2026120800,
+   "new_run": {
+    "gem5_backend": "Buddy-LLVM",
+    "buddy_link_status": "OK",
+    "stages": {
+     "lower": 0,
+     "translate": 0,
+     "llc": 0,
+     "assemble": 0,
+     "ruyi_ir": 0,
+     "ruyi_asm": 0,
+     "link_buddy": 0,
+     "gem5_buddy": 0,
+     "link": 0,
+     "gem5": 0
+    },
+    "gem5_app_exit": "ADP_Stopped_ApplicationExit",
+    "amestatus": "0x0000000000000000",
+    "trace_dut_hits": 1,
+    "trace_dut_pcs": [
+     "0x80000a84"
+    ],
+    "trace_pc_matches_static": true,
+    "trace_ame_counts": {
+     "ztt_ame_acquire": 1,
+     "ztt_msettyp": 2,
+     "ztt_mls_rm": 2,
+     "ztt_mcolshift_ew_x": 1,
+     "ztt_mss_rm": 1,
+     "ztt_ame_release": 1
+    },
+    "trap": null,
+    "input_integrity": true,
+    "owner_acquire_status": "OK",
+    "owner_release_status": "OK",
+    "owner_clear_after_release": true,
+    "buddy_object_sha256": "180a7e9921bce760a9b602de6eb675333e71675b0c971a24f277d38a35daa8a8",
+    "elf_buddy_sha256": "aa7fcfd7cd3bf5c08f99acd4d185fc26b12f388cbcc584c875306e88e189f38b",
+    "outs": [
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    ],
+    "files": {
+     "buddy.ll": "b4d98c708a0758c2b13c3ac90dadf2827ac07208f33a1dbdff7a7817d617f16b",
+     "buddy.s": "042eae995b00ecca54569a4339f719df95480f04efbd4ba8ead947739ccbb362",
+     "buddy.clang.s": "68512c926770e26f858c2310d3328f805e9df1185818b664eb2be277f7c129e3",
+     "ruyi.s": "23c7955b340bb86fecde221db198d861a526df6e5ae33e597ef6a1c2e4da55a6",
+     "probe_fn.dis": "fea460ac65187010f650cb5e66daa34ed1c4f13fb891a9914208a26b7ed37824",
+     "trace_extract.txt": "264a71868691f45aa24f97fbdb76a5aeba09c8ddf0c27f1620177b677fc424a2",
+     "link.log": "ae3600b06810ab7e3a310e4333dd7b8aee4bff771f6778b6f6413b1f0d49db36",
+     "llc.log": "088c797b37ffe5390bdfb4ddb67717fbe190bf8c33fa408af0d923cd64a1b750",
+     "run.log": "0e5a83c6d7a6f94edf2d358603546bb41552126269e8a66ed6352f05e8087f76"
+    }
+   },
+   "historical_run": {
+    "run_dir": "results/phase2_runs/r7-p2-20261207T032243Z",
+    "gem5_backend": "Ruyi-LLVM",
+    "buddy_link_status": "FAIL",
+    "link_error_buddy": "ld.lld: error: results/phase2_runs/r7-p2-20261207T032243Z/R7-mcolshift_ew_x-i32.random0/buddy.o:(function probe_mcolshift_ew_x: .text+0x10): relocation R_RISCV_HI20 out of range: 524289 is not in [-52 | clang: error: linker command failed with exit code 1 (use -v to see invocation)",
+    "buddy_object_sha256": "5ec0f19d1514ccb0dd9a1d05dcc838ef3c9595f7a17f19413293e662eda7b997",
+    "elf_ruyi_sha256": "f051b0c05c8ed90e0022ad264adc57c4424ec98e940984338c2d093b6fa7d621",
+    "outs": [
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    ],
+    "backend_compare_func_verdict": "DIFF_FUNC",
+    "backend_compare_func_detail": "probe_mcolshift_ew_x:42 vs 42 bytes, 1 units differ"
+   },
+   "identical_inputs": {
+    "buddy_ll": true,
+    "ruyi_o": true,
+    "ruyi_s": true
+   },
+   "backend_compare": {
+    "section_verdict": "DIFF_SIZE",
+    "section_detail": ".text:size 58 vs 54",
+    "func_verdict": "IDENTICAL",
+    "func_detail": "3 functions byte-identical: ame_test_acquire(6), ame_test_release(6), probe_mcolshift_ew_x(42)",
+    "buddy_o_sha256": "180a7e9921bce760a9b602de6eb675333e71675b0c971a24f277d38a35daa8a8",
+    "ruyi_o_sha256": "ce3ef44e68147ca4a93ca2eb699b1bc82aa2e41d35ab75adcfcdad5842620b76"
+   },
+   "oracle_new": {
+    "status": "PASS",
+    "comparison_method": "EXACT_BITWISE",
+    "gem5_backend": "Buddy-LLVM",
+    "gem5_actual_match": true,
+    "oracle_output_hash": "8b93a260efc6de920431f15756ace18d5da18b2a1deac783a111b4beb5876b6d",
+    "reason": "bit-exact match"
+   },
+   "oracle_historical": {
+    "status": "PASS",
+    "comparison_method": "EXACT_BITWISE",
+    "gem5_backend": "Ruyi-LLVM",
+    "oracle_output_hash": "8b93a260efc6de920431f15756ace18d5da18b2a1deac783a111b4beb5876b6d"
+   }
+  },
+  "R7-mcolshift_ew_x-u32.random0": {
+   "instruction": "mcolshift.ew.x",
+   "dtype": "u32",
+   "seed": 2026121800,
+   "new_run": {
+    "gem5_backend": "Buddy-LLVM",
+    "buddy_link_status": "OK",
+    "stages": {
+     "lower": 0,
+     "translate": 0,
+     "llc": 0,
+     "assemble": 0,
+     "ruyi_ir": 0,
+     "ruyi_asm": 0,
+     "link_buddy": 0,
+     "gem5_buddy": 0,
+     "link": 0,
+     "gem5": 0
+    },
+    "gem5_app_exit": "ADP_Stopped_ApplicationExit",
+    "amestatus": "0x0000000000000000",
+    "trace_dut_hits": 1,
+    "trace_dut_pcs": [
+     "0x80000a7c"
+    ],
+    "trace_pc_matches_static": true,
+    "trace_ame_counts": {
+     "ztt_ame_acquire": 1,
+     "ztt_msettyp": 2,
+     "ztt_mls_rm": 2,
+     "ztt_mcolshift_ew_x": 1,
+     "ztt_mss_rm": 1,
+     "ztt_ame_release": 1
+    },
+    "trap": null,
+    "input_integrity": true,
+    "owner_acquire_status": "OK",
+    "owner_release_status": "OK",
+    "owner_clear_after_release": true,
+    "buddy_object_sha256": "6168897b46f424c8748d9184cf24f36316ea5373016a5c881f24fe557d88657b",
+    "elf_buddy_sha256": "ffc7c1b4ebec116d5d3427e4a6a0dc26334b69dfba2690edc15c492a7169c838",
+    "outs": [
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    ],
+    "files": {
+     "buddy.ll": "09b9dcfcf2eedf054b540f35db5827004e284d47aa2afca35858d32edb193461",
+     "buddy.s": "b7a565c16b5234002725f04d569d99500ae4129a58862fbc1a63d48c9bda2657",
+     "buddy.clang.s": "97e318d11508cc8bee13daa3c350869233241990387e2ecf7813a0d08f55ee34",
+     "ruyi.s": "1f11ebfb8abfe23321dbe32a74c83848fd5485db4e015f43388672f3cd1ce946",
+     "probe_fn.dis": "6c964e645c24a73bf97378f2d8f462488879a9200eab02ae633b9b3663be5bb2",
+     "trace_extract.txt": "63b2644d6df8174eb36340fb13718a3044f96d512a5ec714827bedbb890addc0",
+     "link.log": "6e03637f8acd270952f778c8b1d7fabca9242a737116687442403a5ac64d4fd8",
+     "llc.log": "b6c63ea8c42a3f632ffba19a1acc9910b3ac5c0ebff9dec0b917e4e8cf1ce976",
+     "run.log": "37f0f6a448d8d1e4f69f4eee094b4c342166e6d4e79e61756e0a4eec408b9410"
+    }
+   },
+   "historical_run": {
+    "run_dir": "results/phase2_runs/r7-p2-20261207T032243Z",
+    "gem5_backend": "Ruyi-LLVM",
+    "buddy_link_status": "FAIL",
+    "link_error_buddy": "ld.lld: error: results/phase2_runs/r7-p2-20261207T032243Z/R7-mcolshift_ew_x-u32.random0/buddy.o:(function probe_mcolshift_ew_x: .text+0xc): relocation R_RISCV_HI20 out of range: 524289 is not in [-524 | clang: error: linker command failed with exit code 1 (use -v to see invocation)",
+    "buddy_object_sha256": "c9c0b07ba0bf91128730ae62f80f7da5c95bd21890238dfdf29d2f80176c3bef",
+    "elf_ruyi_sha256": "89b6cda761e1f826b1ff747a32498ce625b2752fdc211b6f229edca5590c3fbf",
+    "outs": [
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    ],
+    "backend_compare_func_verdict": "DIFF_FUNC",
+    "backend_compare_func_detail": "probe_mcolshift_ew_x:38 vs 38 bytes, 1 units differ"
+   },
+   "identical_inputs": {
+    "buddy_ll": true,
+    "ruyi_o": true,
+    "ruyi_s": true
+   },
+   "backend_compare": {
+    "section_verdict": "DIFF_SIZE",
+    "section_detail": ".text:size 54 vs 50",
+    "func_verdict": "IDENTICAL",
+    "func_detail": "3 functions byte-identical: ame_test_acquire(6), ame_test_release(6), probe_mcolshift_ew_x(38)",
+    "buddy_o_sha256": "6168897b46f424c8748d9184cf24f36316ea5373016a5c881f24fe557d88657b",
+    "ruyi_o_sha256": "9fb5911441dd8ba254a8f36f4154c1d7474654959be312e820dda4332b93667b"
+   },
+   "oracle_new": {
+    "status": "PASS",
+    "comparison_method": "EXACT_BITWISE",
+    "gem5_backend": "Buddy-LLVM",
+    "gem5_actual_match": true,
+    "oracle_output_hash": "8b93a260efc6de920431f15756ace18d5da18b2a1deac783a111b4beb5876b6d",
+    "reason": "bit-exact match"
+   },
+   "oracle_historical": {
+    "status": "PASS",
+    "comparison_method": "EXACT_BITWISE",
+    "gem5_backend": "Ruyi-LLVM",
+    "oracle_output_hash": "8b93a260efc6de920431f15756ace18d5da18b2a1deac783a111b4beb5876b6d"
+   }
+  },
+  "R7-mrowshift_ew_x-f32.random0": {
+   "instruction": "mrowshift.ew.x",
+   "dtype": "f32",
+   "seed": 2026122850,
+   "new_run": {
+    "gem5_backend": "Buddy-LLVM",
+    "buddy_link_status": "OK",
+    "stages": {
+     "lower": 0,
+     "translate": 0,
+     "llc": 0,
+     "assemble": 0,
+     "ruyi_ir": 0,
+     "ruyi_asm": 0,
+     "link_buddy": 0,
+     "gem5_buddy": 0,
+     "link": 0,
+     "gem5": 0
+    },
+    "gem5_app_exit": "ADP_Stopped_ApplicationExit",
+    "amestatus": "0x0000000000000000",
+    "trace_dut_hits": 1,
+    "trace_dut_pcs": [
+     "0x80000a84"
+    ],
+    "trace_pc_matches_static": true,
+    "trace_ame_counts": {
+     "ztt_ame_acquire": 1,
+     "ztt_msettyp": 2,
+     "ztt_mls_rm": 2,
+     "ztt_mrowshift_ew_x": 1,
+     "ztt_mss_rm": 1,
+     "ztt_ame_release": 1
+    },
+    "trap": null,
+    "input_integrity": true,
+    "owner_acquire_status": "OK",
+    "owner_release_status": "OK",
+    "owner_clear_after_release": true,
+    "buddy_object_sha256": "9a5238d6c77c70b0eac9c5f78054ff7936c466a9b5456372f31482ca5eb07468",
+    "elf_buddy_sha256": "9fc45233c1cce121bd05c188dbcd1d500c029e7dfa941144ea4a1b1a807ed6ce",
+    "outs": [
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    ],
+    "files": {
+     "buddy.ll": "e16f1be72c8e7e6dfcf5479c7036a530aa3e4bb60a7f9d6ce87096fcd9edc336",
+     "buddy.s": "e3e16f208ffbca0772da4e3f5d2c3d89e06c32edaaf03a4f2d24d9dce629cb2f",
+     "buddy.clang.s": "17df2e7c199865e891a89f676564d00cf7da7270383925a53e637cb98c98f08c",
+     "ruyi.s": "4bfccca950585254127dad40685a4db1b43887883d921debe1378ed22e05eb0f",
+     "probe_fn.dis": "2cec9f33046c0a87ef566052b867c26d84199645c7934dd46e500865d2554c02",
+     "trace_extract.txt": "ce391259a9a2e868890ba1469c61fb1d17fc6497d43b3af03b734a02e1755139",
+     "link.log": "a314c8116224f0d4f235f6546fdc2fab6a8b31215f170715f60f460dea13943e",
+     "llc.log": "c5296d93e51a0c0219cd0715433bb7c0d5a857f1502f0da923343a07feba96b3",
+     "run.log": "65300d74149a2ef4504849c2dc4b3c2ff9abda7fc06b6e3e6540d9a1ec71256a"
+    }
+   },
+   "historical_run": {
+    "run_dir": "results/phase2_runs/r7-p2-20261207T032243Z",
+    "gem5_backend": "Ruyi-LLVM",
+    "buddy_link_status": "FAIL",
+    "link_error_buddy": "ld.lld: error: results/phase2_runs/r7-p2-20261207T032243Z/R7-mrowshift_ew_x-f32.random0/buddy.o:(function probe_mrowshift_ew_x: .text+0x10): relocation R_RISCV_HI20 out of range: 524289 is not in [-52 | clang: error: linker command failed with exit code 1 (use -v to see invocation)",
+    "buddy_object_sha256": "9ec4f929a8f0d8857e00ebaea8aa1f6a046e6b96cd50021475da0cee903ccc36",
+    "elf_ruyi_sha256": "3dcb6d12391bd139924e69e4a48d817203b2a0fa728a08789bbac19d6d5e8f21",
+    "outs": [
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    ],
+    "backend_compare_func_verdict": "DIFF_FUNC",
+    "backend_compare_func_detail": "probe_mrowshift_ew_x:42 vs 42 bytes, 1 units differ"
+   },
+   "identical_inputs": {
+    "buddy_ll": true,
+    "ruyi_o": true,
+    "ruyi_s": true
+   },
+   "backend_compare": {
+    "section_verdict": "DIFF_SIZE",
+    "section_detail": ".text:size 58 vs 54",
+    "func_verdict": "IDENTICAL",
+    "func_detail": "3 functions byte-identical: ame_test_acquire(6), ame_test_release(6), probe_mrowshift_ew_x(42)",
+    "buddy_o_sha256": "9a5238d6c77c70b0eac9c5f78054ff7936c466a9b5456372f31482ca5eb07468",
+    "ruyi_o_sha256": "5734f5dc656d5113a3a861799369f9589b4facfef851214b30e8525e677a1253"
+   },
+   "oracle_new": {
+    "status": "PASS",
+    "comparison_method": "EXACT_BITWISE+FP_SPECIAL",
+    "gem5_backend": "Buddy-LLVM",
+    "gem5_actual_match": true,
+    "oracle_output_hash": "8b93a260efc6de920431f15756ace18d5da18b2a1deac783a111b4beb5876b6d",
+    "reason": "bit-exact match; NaN/Inf/signed-zero as specified"
+   },
+   "oracle_historical": {
+    "status": "PASS",
+    "comparison_method": "EXACT_BITWISE+FP_SPECIAL",
+    "gem5_backend": "Ruyi-LLVM",
+    "oracle_output_hash": "8b93a260efc6de920431f15756ace18d5da18b2a1deac783a111b4beb5876b6d"
+   }
+  }
+ },
+ "gem5_runs": 3,
+ "full_suite_rerun": false,
+ "historical_files_written": 0,
+ "statements": {
+  "S1": "with the fix all 3 Buddy objects link (link_buddy rc=0) and their ELFs run on gem5 (gem5_backend=Buddy-LLVM, DUT hit, PC == static)",
+  "S2": "all 3 pass the independent oracle (EXACT_BITWISE x2, EXACT_BITWISE+FP_SPECIAL x1) with the same oracle_output_hash as the historical Ruyi-path comparison",
+  "S3": "probe/acquire/release machine code is function-level IDENTICAL to the Ruyi object (was DIFF_FUNC)",
+  "S4": "the historical record is NOT rewritten: run r7-p2-20261207T032243Z keeps gem5_backend=Ruyi-LLVM for these 3 cases and 1255 IDENTICAL + 3 DIFF_FUNC"
+ },
+ "backend_compare_method": {
+  "section": "raw bytes of every SHF_EXECINSTR section of buddy.o vs ruyi.o (ELF64 parsed in Python; .eh_frame/CFI and non-alloc metadata excluded); unit split: low 2 bits == 11 => 32-bit, else 16-bit",
+  "functions": "per STT_FUNC symbol (st_size bytes, i.e. WITHOUT inter-function alignment padding): Buddy-llc aligns functions to 4 bytes (2-byte nop), Ruyi to 2 bytes -> section-level DIFF_SIZE can be alignment only (D-039)",
+  "self_test_all_pass": true,
+  "verdicts": {
+   "DIFF_SIZE": 3
+  },
+  "function_verdicts": {
+   "IDENTICAL": 3
+  }
+ }
+}

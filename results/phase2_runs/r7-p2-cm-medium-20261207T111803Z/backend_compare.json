@@ -1,0 +1,70 @@
+{
+ "method": "raw bytes of every SHF_EXECINSTR section of buddy.o vs ruyi.o (ELF64 parsed in Python; .eh_frame/CFI and non-alloc metadata excluded); unit split: low 2 bits == 11 => 32-bit, else 16-bit",
+ "method_functions": "per STT_FUNC symbol (st_size bytes, i.e. WITHOUT inter-function alignment padding): Buddy-llc aligns functions to 4 bytes (2-byte nop), Ruyi to 2 bytes -> section-level DIFF_SIZE can be alignment only (D-039)",
+ "probes": 3,
+ "verdicts": {
+  "DIFF_SIZE": 3
+ },
+ "function_verdicts": {
+  "IDENTICAL": 3
+ },
+ "buddy_objdump": "old-Ruyi /home/dw/AME_gem5-ztt/toolchain/install/bin/llvm-objdump -d --mattr=+boscztt,+boscztt-ame-gem5 (only disassembler accepting both objects; evidence only)",
+ "old_objdump_sha256": "9317cb20af954baf6181d6a2b63d110b770f6cd8492b28111b94c5b173cdc025",
+ "words_files_status": {
+  "ok": 6
+ },
+ "self_test": {
+  "identical_inputs": true,
+  "single_flipped_word": true,
+  "length_change": true,
+  "missing_section": true,
+  "extra_section": true,
+  "compressed_vs_wide_ret": true,
+  "compressed_vs_wide_same_size": true,
+  "unit_split_16_32": true,
+  "unit_split_of_real_code": true,
+  "real_obj_only_text": true,
+  "real_obj_copy_is_identical": true,
+  "real_obj_flipped_word_detected": true
+ },
+ "self_test_all_pass": true,
+ "self_test_real_obj": "results/phase2_runs/r7-p2-cm-medium-20261207T111803Z/R7-mcolshift_ew_x-i32.random0/buddy.o",
+ "entries": [
+  [
+   "R7-mcolshift_ew_x-i32.random0",
+   "DIFF_SIZE",
+   ".text:size 58 vs 54",
+   "IDENTICAL",
+   "3 functions byte-identical: ame_test_acquire(6), ame_test_release(6), probe_mcolshift_ew_x(42)",
+   {
+    "buddy_o_sha256": "180a7e9921bce760a9b602de6eb675333e71675b0c971a24f277d38a35daa8a8",
+    "ruyi_o_sha256": "ce3ef44e68147ca4a93ca2eb699b1bc82aa2e41d35ab75adcfcdad5842620b76",
+    "ll_sha256": "b4d98c708a0758c2b13c3ac90dadf2827ac07208f33a1dbdff7a7817d617f16b"
+   }
+  ],
+  [
+   "R7-mcolshift_ew_x-u32.random0",
+   "DIFF_SIZE",
+   ".text:size 54 vs 50",
+   "IDENTICAL",
+   "3 functions byte-identical: ame_test_acquire(6), ame_test_release(6), probe_mcolshift_ew_x(38)",
+   {
+    "buddy_o_sha256": "6168897b46f424c8748d9184cf24f36316ea5373016a5c881f24fe557d88657b",
+    "ruyi_o_sha256": "9fb5911441dd8ba254a8f36f4154c1d7474654959be312e820dda4332b93667b",
+    "ll_sha256": "09b9dcfcf2eedf054b540f35db5827004e284d47aa2afca35858d32edb193461"
+   }
+  ],
+  [
+   "R7-mrowshift_ew_x-f32.random0",
+   "DIFF_SIZE",
+   ".text:size 58 vs 54",
+   "IDENTICAL",
+   "3 functions byte-identical: ame_test_acquire(6), ame_test_release(6), probe_mrowshift_ew_x(42)",
+   {
+    "buddy_o_sha256": "9a5238d6c77c70b0eac9c5f78054ff7936c466a9b5456372f31482ca5eb07468",
+    "ruyi_o_sha256": "5734f5dc656d5113a3a861799369f9589b4facfef851214b30e8525e677a1253",
+    "ll_sha256": "e16f1be72c8e7e6dfcf5479c7036a530aa3e4bb60a7f9d6ce87096fcd9edc336"
+   }
+  ]
+ ]
+}

@@ -1,0 +1,72 @@
+{
+ "verified_by": "src/isolation/verify_exp_002.py",
+ "n_checks": 16,
+ "n_failed": 0,
+ "supersedes": "summary.json -> safety.exactly_two_link_commands_per_run_in_order_buddy_then_ruyi_fallback and safety.any_other_tool_command_intercepted are MIS-SET in the saved summary.json: the experiment script's predicate looked for 'check.c' inside the recorded 200-character command tail, where it never appears (it sits in the middle of the 1070-character link command). The experiment script exited 1 because of that predicate. The saved record itself shows 2 intercepted commands for every one of the 2516 runs, naming probe.elf then probe_ruyi.elf of the same case; this file is the authoritative verification.",
+ "checks": {
+  "1258 rows": {
+   "ok": true,
+   "detail": "1258"
+  },
+  "case set == historical run directory": {
+   "ok": true,
+   "detail": ""
+  },
+  "recorded historical sha256 == buddy.o on disk (re-hashed)": {
+   "ok": true,
+   "detail": ""
+  },
+  "P1 default-mode buddy.o == historical buddy.o for all 1258": {
+   "ok": true,
+   "detail": "[]"
+  },
+  "P2 fix is a no-op for every case without .LCPI (n=1255)": {
+   "ok": true,
+   "detail": "[]"
+  },
+  "P3 constant-pool cases: object changes, lui %hi(.LCPI -> auipc %pcrel_hi, both directions (n=3)": {
+   "ok": true,
+   "detail": "[]"
+  },
+  "P4 constant-pool set == historical Buddy link failures": {
+   "ok": true,
+   "detail": "['R7-mcolshift_ew_x-i32.random0', 'R7-mcolshift_ew_x-u32.random0', 'R7-mrowshift_ew_x-f32.random0']"
+  },
+  "lower/translate/llc/assemble rc=0 in both modes for all cases": {
+   "ok": true,
+   "detail": "[]"
+  },
+  "LLVM IR identical in both modes and equal to the historical buddy.ll": {
+   "ok": true,
+   "detail": "[]"
+  },
+  "exactly 2 intercepted commands per run (2516 runs)": {
+   "ok": true,
+   "detail": "{2: 2516}"
+  },
+  "intercepted commands are, in order, the Buddy-object link (probe.elf) and the Ruyi-fallback link (probe_ruyi.elf) of the same case": {
+   "ok": true,
+   "detail": "[]"
+  },
+  "no intercepted command is a gem5 / objdump invocation (every tail carries the linker script)": {
+   "ok": true,
+   "detail": "[]"
+  },
+  "no ELF was produced (flag recorded per run)": {
+   "ok": true,
+   "detail": ""
+  },
+  "no ELF in the output directory": {
+   "ok": true,
+   "detail": ""
+  },
+  "summary.json prediction flags agree": {
+   "ok": true,
+   "detail": ""
+  },
+  "summary.json verdict counts agree": {
+   "ok": true,
+   "detail": "{'NO_POOL_FIX_IS_NOOP': 1255, 'POOL_FIX_CHANGES_OBJECT': 3}"
+  }
+ }
+}

@@ -1,0 +1,72 @@
+{
+ "experiment": "R7-EXP-002",
+ "purpose": "compile-only sweep of --code-model=medium over all Phase-2 cases",
+ "n_cases": 1258,
+ "historical_run": "/home/dw/AME_Dialect_verification_v2/results/phase2_runs/r7-p2-20261207T032243Z",
+ "buddy_llc": {
+  "path": "/home/dw/AME_Dialect_env/buddy-v0.1.9/bin/buddy-llc",
+  "sha256": "37814e242994f651f30a007c5155538b15c86e5e3b6b0ca1a02d5c9e3d49ce20"
+ },
+ "old_ruyi_clang": {
+  "path": "/home/dw/AME_gem5-ztt/toolchain/install/bin/clang",
+  "sha256": "147c686e7f16df4fa9e1723fe1768b66118079c8f9863a7c2639da32ac61813e"
+ },
+ "runner_sha256": "546a78b44176dfd63644aae4503e45b69aba9571b4da28a8d6cd8f6a3d57bb2d",
+ "commands": {
+  "default": [
+   "-filetype=asm",
+   "-mtriple=riscv64",
+   "-target-abi=lp64d",
+   "-mattr=+m,+xame,+xame-gem5"
+  ],
+  "medium": [
+   "-filetype=asm",
+   "-mtriple=riscv64",
+   "-target-abi=lp64d",
+   "-mattr=+m,+xame,+xame-gem5",
+   "--code-model=medium"
+  ]
+ },
+ "gem5_run": false,
+ "link_run": false,
+ "historical_files_written": 0,
+ "verdict_counts": {
+  "NO_POOL_FIX_IS_NOOP": 1255,
+  "POOL_FIX_CHANGES_OBJECT": 3
+ },
+ "cases_with_constant_pool": {
+  "n": 3,
+  "case_ids": [
+   "R7-mcolshift_ew_x-i32.random0",
+   "R7-mcolshift_ew_x-u32.random0",
+   "R7-mrowshift_ew_x-f32.random0"
+  ]
+ },
+ "objects_changed_by_fix": {
+  "n": 3,
+  "case_ids": [
+   "R7-mcolshift_ew_x-i32.random0",
+   "R7-mcolshift_ew_x-u32.random0",
+   "R7-mrowshift_ew_x-f32.random0"
+  ]
+ },
+ "predictions": {
+  "P1": "default-mode buddy.o == historical buddy.o for ALL 1258 (the refactor of the option list is faithful)",
+  "P2": "medium-mode buddy.o == default-mode buddy.o for every case WITHOUT .LCPI (fix is a no-op)",
+  "P3": "medium-mode buddy.o != default-mode buddy.o for every case WITH .LCPI, and lui %hi(.LCPI is replaced by auipc %pcrel_hi",
+  "P4": "the set of cases with .LCPI is exactly the 3 historical Buddy-link failures"
+ },
+ "safety": {
+  "link_calls_intercepted": 3086,
+  "expected_interceptions": 2516,
+  "all_exactly_one_interception_per_case_and_mode": false,
+  "elf_files_in_output_dir": [],
+  "scratch_removed": true
+ },
+ "predictions_held": {
+  "P1": true,
+  "P2": true,
+  "P3": true,
+  "P4": true
+ }
+}

@@ -1,0 +1,448 @@
+{
+ "experiment": "R7-REPRO-01",
+ "purpose": "compile-time reproduction of the 4 historical Buddy-MLIR issues in this workspace",
+ "exit_code_notation": "shell (128 + signal); raw Python returncode kept per command",
+ "design_correction": "first execution compared raw returncodes and space-separated asm; see void_run1_prediction_notation/VOID.md",
+ "source_readonly": "/home/dw/AME_Dialect_testing/issues/buddy-mlir",
+ "source_issue_sha256": {
+  "01-translate-segv-non-4x4-shape.md": "f507f7373c3c44fb97c8d57044d33fb678306e960f5605b6927c280fbbc72bc9",
+  "02-llc-abort-8x8-shape.md": "287cb84539435ca6d7f0dcd4b804396a50b48f41e7fe7f6e3922e24293959b73",
+  "03-element-type-i64-ignored.md": "2f758324d244ce4bdc26644855de8be16b29b329981dfd95f4d756943e3758b5",
+  "04-untyped-load-and-zero-descriptor.md": "5cc6d1dc2a2f07856434088be2c24e5626f9c42be17a8b4e8916cdd5fbcb6993",
+  "README.md": "e8d3ef5b5e213008f041c49f3c39d8dc86f86e0b98bb8ca95b89ae68db4bd139"
+ },
+ "inputs": {
+  "ztt-matrix-2x2-translate-segv.mlir": {
+   "source": "/home/dw/AME_Dialect_testing/issues/buddy-mlir/repro/ztt-matrix-2x2-translate-segv.mlir",
+   "source_sha256": "986ef7b0ee838502c5d4de70fa20528bef5a795391f9a6a91224c3f5383f942b",
+   "copy_sha256": "986ef7b0ee838502c5d4de70fa20528bef5a795391f9a6a91224c3f5383f942b"
+  },
+  "ztt-matrix-8x8-llc-abort.ll": {
+   "source": "/home/dw/AME_Dialect_testing/issues/buddy-mlir/repro/ztt-matrix-8x8-llc-abort.ll",
+   "source_sha256": "b32f486a99ce828dfba0b408ab461366464bb8d93077c607d0fdd53ceb5142dd",
+   "copy_sha256": "b32f486a99ce828dfba0b408ab461366464bb8d93077c607d0fdd53ceb5142dd"
+  },
+  "ztt-matrix-8x8-llc-abort.mlir": {
+   "source": "/home/dw/AME_Dialect_testing/issues/buddy-mlir/repro/ztt-matrix-8x8-llc-abort.mlir",
+   "source_sha256": "1a5a905840ac644cc6d6eaade722c26eea65f8328f334ead80632d9d8b6855cc",
+   "copy_sha256": "1a5a905840ac644cc6d6eaade722c26eea65f8328f334ead80632d9d8b6855cc"
+  },
+  "ztt-matrix-i64-silent.mlir": {
+   "source": "/home/dw/AME_Dialect_testing/issues/buddy-mlir/repro/ztt-matrix-i64-silent.mlir",
+   "source_sha256": "8a1beb1df9a6c2e0e828cc9ed4c8117f6a7fe65733b392e4a5d7ae96844f073b",
+   "copy_sha256": "8a1beb1df9a6c2e0e828cc9ed4c8117f6a7fe65733b392e4a5d7ae96844f073b"
+  },
+  "ztt-mixed-i32-i64.ll": {
+   "source": "/home/dw/AME_Dialect_testing/issues/buddy-mlir/repro/ztt-mixed-i32-i64.ll",
+   "source_sha256": "4a74df513a9efd02c1ed43042c29e5df52ccc4ab8905075aba3ff9b379686fef",
+   "copy_sha256": "4a74df513a9efd02c1ed43042c29e5df52ccc4ab8905075aba3ff9b379686fef"
+  },
+  "ztt-mls-rm-untyped.mlir": {
+   "source": "/home/dw/AME_Dialect_testing/issues/buddy-mlir/repro/ztt-mls-rm-untyped.mlir",
+   "source_sha256": "0acb1e6c389c5d6f502a569bc29c88d913b378072248165f90b964886dae7d74",
+   "copy_sha256": "0acb1e6c389c5d6f502a569bc29c88d913b378072248165f90b964886dae7d74"
+  },
+  "ztt-msettyp-zero.mlir": {
+   "source": "/home/dw/AME_Dialect_testing/issues/buddy-mlir/repro/ztt-msettyp-zero.mlir",
+   "source_sha256": "9b5b8af45cb9b40ae37a710353c6ce86e3d7e8a8da356bdb191001b646aab93d",
+   "copy_sha256": "9b5b8af45cb9b40ae37a710353c6ce86e3d7e8a8da356bdb191001b646aab93d"
+  }
+ },
+ "tools": {
+  "buddy-opt": {
+   "path": "/home/dw/AME_Dialect_env/buddy-v0.1.9/bin/buddy-opt",
+   "sha256": "b13e9b148f80558dfe2665464d4362f671210920a4cc7e656f880ab6ae0b8798"
+  },
+  "buddy-translate": {
+   "path": "/home/dw/AME_Dialect_env/buddy-v0.1.9/bin/buddy-translate",
+   "sha256": "7eca2d405552c7ef8723f7b0c4a32de525b7091caec7b46d4ae759dad2745463"
+  },
+  "buddy-llc": {
+   "path": "/home/dw/AME_Dialect_env/buddy-v0.1.9/bin/buddy-llc",
+   "sha256": "37814e242994f651f30a007c5155538b15c86e5e3b6b0ca1a02d5c9e3d49ce20"
+  }
+ },
+ "scope": "COMPILE-TIME ONLY (buddy-opt / buddy-translate / buddy-llc). gem5 was NOT run for these inputs; the runtime statements of issues 03/04 are not verified here.",
+ "commands": {
+  "LOWER": [
+   "--lower-ame",
+   "--expand-strided-metadata",
+   "--convert-arith-to-llvm",
+   "--finalize-memref-to-llvm",
+   "--convert-func-to-llvm=use-bare-ptr-memref-call-conv",
+   "--reconcile-unrealized-casts"
+  ],
+  "LLC": [
+   "-filetype=asm",
+   "-mtriple=riscv64",
+   "-mattr=+m,+xame,+xame-gem5"
+  ]
+ },
+ "predictions": {
+  "H-01": {
+   "expected_rc": {
+    "verify": 0,
+    "translate": 139
+   },
+   "control_rc": {
+    "verify": 0,
+    "translate": 0
+   },
+   "note": "issue 01: buddy-opt accepts a 2x2 type (rc 0), buddy-translate --buddy-to-llvmir dies with SIGSEGV (139); the 4x4 control translates (0)"
+  },
+  "H-02": {
+   "expected_rc": {
+    "verify": 0,
+    "translate": 0,
+    "llc_from_mlir_ll": 134,
+    "llc_from_attached_ll": 134
+   },
+   "note": "issue 02: 8x8 type passes buddy-opt and buddy-translate (0), buddy-llc aborts (134) with 'ZTT matrix shape does not match the selected xame profile'"
+  },
+  "H-03a": {
+   "expected_rc": {
+    "verify": 0,
+    "lower": 0,
+    "translate": 0,
+    "llc": 0
+   },
+   "asm_contains": [
+    "msettyp",
+    "mls.rm",
+    "mss.rm"
+   ],
+   "note": "issue 03 (a): an i64 matrix compiles silently (all rc 0) to the plain i32 instruction sequence"
+  },
+  "H-03b": {
+   "expected_rc": {
+    "llc": 0
+   },
+   "asm_contains": [
+    "msettyp",
+    "mls.rm",
+    "mcolgather.ew"
+   ],
+   "note": "issue 03 (b): mixed i32/i64 operands accepted by buddy-llc (0) and emitted as i32"
+  },
+  "H-04a": {
+   "expected_rc": {
+    "verify": 0,
+    "lower": 0,
+    "translate": 0,
+    "llc": 0
+   },
+   "asm_contains": [
+    "mls.rm"
+   ],
+   "asm_must_not_contain": [
+    "msettyp"
+   ],
+   "note": "issue 04 (a): load into an untyped register compiles (0); asm has mls.rm and no msettyp"
+  },
+  "H-04b": {
+   "expected_rc": {
+    "verify": 0,
+    "lower": 0,
+    "translate": 0,
+    "llc": 0
+   },
+   "asm_contains": [
+    "msettyp m0, zero",
+    "mls.rm"
+   ],
+   "note": "issue 04 (b): zero descriptor compiles (0); asm has 'msettyp m0, zero'"
+  }
+ },
+ "predictions_held": {
+  "H01": true,
+  "H02": true,
+  "H03a": true,
+  "H03b": true,
+  "H04a": true,
+  "H04b": true
+ },
+ "all_held": true,
+ "results": {
+  "H-01": {
+   "verify": 0,
+   "translate": -11,
+   "control_verify": 0,
+   "control_translate": 0
+  },
+  "H-02": {
+   "verify": 0,
+   "translate": 0,
+   "llc_from_mlir_ll": -6,
+   "llc_from_attached_ll": -6,
+   "translate_equals_attached_ll": true
+  },
+  "H-03a": {
+   "verify": 0,
+   "lower": 0,
+   "translate": 0,
+   "llc": 0
+  },
+  "H-03b": {
+   "llc": 0
+  },
+  "H-04a": {
+   "verify": 0,
+   "lower": 0,
+   "translate": 0,
+   "llc": 0
+  },
+  "H-04b": {
+   "verify": 0,
+   "lower": 0,
+   "translate": 0,
+   "llc": 0
+  }
+ },
+ "asm_evidence": {
+  "H-03a": [
+   "msettyp\tm0, a1",
+   "mls.rm\tm0, a0",
+   "mss.rm\tm0, a0"
+  ],
+  "H-03b": [
+   "msettyp\tm0, a4",
+   "mls.rm\tm0, a0",
+   "msettyp\tm2, a4",
+   "mls.rm\tm2, a1",
+   "msettyp\tm1, a4",
+   "mls.rm\tm1, a2",
+   "mcolgather.ew\tm0, m2, m1",
+   "mss.rm\tm0, a3"
+  ],
+  "H-04a": [
+   "mls.rm\tm0, a0",
+   "mss.rm\tm0, a0"
+  ],
+  "H-04b": [
+   "msettyp\tm0, zero",
+   "mls.rm\tm0, a0",
+   "mss.rm\tm0, a0"
+  ]
+ },
+ "silent_chains": {
+  "H-03a": true,
+  "H-03b": true,
+  "H-04a": true,
+  "H-04b": true,
+  "all_commands_recorded": true
+ },
+ "command_log": [
+  {
+   "label": "verify 2x2",
+   "cmd": "buddy-opt in.mlir -o /dev/null",
+   "rc": 0,
+   "shell_rc": 0,
+   "signal": null,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "label": "translate 2x2",
+   "cmd": "buddy-translate --buddy-to-llvmir in.mlir -o /dev/null",
+   "rc": -11,
+   "shell_rc": 139,
+   "signal": "SIGSEGV",
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "label": "verify 4x4 control",
+   "cmd": "buddy-opt control-4x4.mlir -o /dev/null",
+   "rc": 0,
+   "shell_rc": 0,
+   "signal": null,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "label": "translate 4x4 control",
+   "cmd": "buddy-translate --buddy-to-llvmir control-4x4.mlir -o ctrl.ll",
+   "rc": 0,
+   "shell_rc": 0,
+   "signal": null,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "label": "verify 8x8",
+   "cmd": "buddy-opt in.mlir -o /dev/null",
+   "rc": 0,
+   "shell_rc": 0,
+   "signal": null,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "label": "translate 8x8",
+   "cmd": "buddy-translate --buddy-to-llvmir in.mlir -o x8.ll",
+   "rc": 0,
+   "shell_rc": 0,
+   "signal": null,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "label": "llc x8.ll",
+   "cmd": "buddy-llc x8.ll -filetype=asm -mtriple=riscv64 -mattr=+m,+xame,+xame-gem5 -o x8.s",
+   "rc": -6,
+   "shell_rc": 134,
+   "signal": "SIGABRT",
+   "stdout": "",
+   "stderr": "LLVM ERROR: ZTT matrix shape does not match the selected xame profile\nPLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.\nStack dump:\n0.\tProgram arguments: /home/dw/AME_Dialect_env/buddy-v0.1.9/bin/buddy-llc x8.ll -filetype=asm -mtriple=riscv64 -mattr=+m,+xame,+xame-gem5 -o x8.s\n1.\tRunning pass 'Function Pass Manager' on module 'x8.ll'.\n2.\tRunning pass 'RISC-V DAG->DAG Pattern Instruction Selection' on function '@f'\n #0 0x00000000007ee3aa llvm::sys::PrintStackTrace(llvm::raw_ostream&, int) (/home/dw/AME_Dialect_env/buddy-v0.1.9/bin/buddy-llc+0x7ee3aa)\n #1 0x00000000007eb086 SignalHandler(int, siginfo_t*, void*) Signals.cpp:0:0\n #2 0x000070308d245cb0 (/usr/lib/x86_64-linux-gnu/libc.so.6+0x45cb0)\n #3 0x000070308d2a616c pthread_kill (/usr/lib/x86_64-linux-gnu/libc.so.6+0xa616c)\n #4 0x000070308d245b7e raise (/usr/lib/x86_64-linux-gnu/libc.so.6+0x45b7e)\n #5 0x000070308d2288ec abort (/usr/lib/x86_64-linux-gnu/libc.so.6+0x288ec)\n #6 0x00000000007274cb llvm::report_fatal_error(llvm::Twine const&, bool) (.cold) ErrorHandling.cpp:0:0\n #7 0x0000000000811e08 (/home/dw/AME_Dialect_env/buddy-v0.1.9/bin/buddy-llc+0x811e08)\n #8 0x0000000000aa5a0f llvm::RISCVDAGToDAGISel::runOnMachineFunction(llvm::MachineFunction&) (/home/dw/AME_Dialect_env/buddy-v0.1.9/bin/buddy-llc+0xaa5a0f)\n #9 0x000000000228b8a9 llvm::SelectionDAGISelLegacy::runOnMachineFunction(llvm::MachineFunction&) (/home/dw/AME_Dialect_env/buddy-v0.1.9/bin/buddy-llc+0x228b8a9)\n#10 0x0000000002609113 llvm::MachineFunctionPass::runOnFunction(llvm::Function&) (/home/dw/AME_Dialect_env/buddy-v0.1.9/bin/buddy-llc+0x2609113)\n#11 0x0000000003ee48a9 llvm::FPPassManager::runOnFunction(llvm::Function&) (/home/dw/AME_Dialect_env/buddy-v0.1.9/bin/buddy-llc+0x3ee48a9)\n#12 0x0000000003ee4cfc llvm::FPPassManager::runOnModule(llvm::Module&) (/home/dw/AME_Dialect_env/buddy-v0.1.9/bin/buddy-llc+0x3ee4cfc)\n#13 0x0000000003ee588e (anonymous namespace)::MPPassManager::runOnModule(llvm::Module&) LegacyPassManager.cpp:0:0\n#14 0x0000000003ee61bc llvm::legacy::PassManagerImpl::run(llvm::Module&) (/home/dw/AME_Dialect_env/buddy-v0.1.9/bin/buddy-llc+0x3ee61bc)\n#15 0x00000000008a619e compileModule(char**, llvm::SmallVectorImpl<llvm::PassPlugin>&, llvm::LLVMContext&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>&) llcdriver.cpp:0:0\n#16 0x00000000008a723b llcMain (/home/dw/AME_Dialect_env/buddy-v0.1.9/bin/buddy-llc+0x8a723b)\n#17 0x000000000077cefb main (/home/dw/AME_Dialect_env/buddy-v0.1.9/bin/buddy-llc+0x77cefb)\n#18 0x000070308d22a601 (/usr/lib/x86_64-linux-gnu/libc.so.6+0x2a601)\n#19 0x000070308d22a718 __libc_start_main (/usr/lib/x86_64-linux-gnu/libc.so.6+0x2a718)\n#20 0x00000000007cb03e _start (/home/dw/AME_Dialect_env/buddy-v0.1.9/bin/buddy-llc+0x7cb03e)\n"
+  },
+  {
+   "label": "llc attached .ll",
+   "cmd": "buddy-llc attached.ll -filetype=asm -mtriple=riscv64 -mattr=+m,+xame,+xame-gem5 -o x8b.s",
+   "rc": -6,
+   "shell_rc": 134,
+   "signal": "SIGABRT",
+   "stdout": "",
+   "stderr": "LLVM ERROR: ZTT matrix shape does not match the selected xame profile\nPLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.\nStack dump:\n0.\tProgram arguments: /home/dw/AME_Dialect_env/buddy-v0.1.9/bin/buddy-llc attached.ll -filetype=asm -mtriple=riscv64 -mattr=+m,+xame,+xame-gem5 -o x8b.s\n1.\tRunning pass 'Function Pass Manager' on module 'attached.ll'.\n2.\tRunning pass 'RISC-V DAG->DAG Pattern Instruction Selection' on function '@f'\n #0 0x00000000007ee3aa llvm::sys::PrintStackTrace(llvm::raw_ostream&, int) (/home/dw/AME_Dialect_env/buddy-v0.1.9/bin/buddy-llc+0x7ee3aa)\n #1 0x00000000007eb086 SignalHandler(int, siginfo_t*, void*) Signals.cpp:0:0\n #2 0x00007deb78c45cb0 (/usr/lib/x86_64-linux-gnu/libc.so.6+0x45cb0)\n #3 0x00007deb78ca616c pthread_kill (/usr/lib/x86_64-linux-gnu/libc.so.6+0xa616c)\n #4 0x00007deb78c45b7e raise (/usr/lib/x86_64-linux-gnu/libc.so.6+0x45b7e)\n #5 0x00007deb78c288ec abort (/usr/lib/x86_64-linux-gnu/libc.so.6+0x288ec)\n #6 0x00000000007274cb llvm::report_fatal_error(llvm::Twine const&, bool) (.cold) ErrorHandling.cpp:0:0\n #7 0x0000000000811e08 (/home/dw/AME_Dialect_env/buddy-v0.1.9/bin/buddy-llc+0x811e08)\n #8 0x0000000000aa5a0f llvm::RISCVDAGToDAGISel::runOnMachineFunction(llvm::MachineFunction&) (/home/dw/AME_Dialect_env/buddy-v0.1.9/bin/buddy-llc+0xaa5a0f)\n #9 0x000000000228b8a9 llvm::SelectionDAGISelLegacy::runOnMachineFunction(llvm::MachineFunction&) (/home/dw/AME_Dialect_env/buddy-v0.1.9/bin/buddy-llc+0x228b8a9)\n#10 0x0000000002609113 llvm::MachineFunctionPass::runOnFunction(llvm::Function&) (/home/dw/AME_Dialect_env/buddy-v0.1.9/bin/buddy-llc+0x2609113)\n#11 0x0000000003ee48a9 llvm::FPPassManager::runOnFunction(llvm::Function&) (/home/dw/AME_Dialect_env/buddy-v0.1.9/bin/buddy-llc+0x3ee48a9)\n#12 0x0000000003ee4cfc llvm::FPPassManager::runOnModule(llvm::Module&) (/home/dw/AME_Dialect_env/buddy-v0.1.9/bin/buddy-llc+0x3ee4cfc)\n#13 0x0000000003ee588e (anonymous namespace)::MPPassManager::runOnModule(llvm::Module&) LegacyPassManager.cpp:0:0\n#14 0x0000000003ee61bc llvm::legacy::PassManagerImpl::run(llvm::Module&) (/home/dw/AME_Dialect_env/buddy-v0.1.9/bin/buddy-llc+0x3ee61bc)\n#15 0x00000000008a619e compileModule(char**, llvm::SmallVectorImpl<llvm::PassPlugin>&, llvm::LLVMContext&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>&) llcdriver.cpp:0:0\n#16 0x00000000008a723b llcMain (/home/dw/AME_Dialect_env/buddy-v0.1.9/bin/buddy-llc+0x8a723b)\n#17 0x000000000077cefb main (/home/dw/AME_Dialect_env/buddy-v0.1.9/bin/buddy-llc+0x77cefb)\n#18 0x00007deb78c2a601 (/usr/lib/x86_64-linux-gnu/libc.so.6+0x2a601)\n#19 0x00007deb78c2a718 __libc_start_main (/usr/lib/x86_64-linux-gnu/libc.so.6+0x2a718)\n#20 0x00000000007cb03e _start (/home/dw/AME_Dialect_env/buddy-v0.1.9/bin/buddy-llc+0x7cb03e)\n"
+  },
+  {
+   "label": "verify i64",
+   "cmd": "buddy-opt in.mlir -o /dev/null",
+   "rc": 0,
+   "shell_rc": 0,
+   "signal": null,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "label": "lower i64",
+   "cmd": "buddy-opt in.mlir --lower-ame --expand-strided-metadata --convert-arith-to-llvm --finalize-memref-to-llvm --convert-func-to-llvm=use-bare-ptr-memref-call-conv --reconcile-unrealized-casts -o a.mlir",
+   "rc": 0,
+   "shell_rc": 0,
+   "signal": null,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "label": "translate i64",
+   "cmd": "buddy-translate --buddy-to-llvmir a.mlir -o a.ll",
+   "rc": 0,
+   "shell_rc": 0,
+   "signal": null,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "label": "llc i64",
+   "cmd": "buddy-llc a.ll -filetype=asm -mtriple=riscv64 -mattr=+m,+xame,+xame-gem5 -o a.s",
+   "rc": 0,
+   "shell_rc": 0,
+   "signal": null,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "label": "llc mixed",
+   "cmd": "buddy-llc in.ll -filetype=asm -mtriple=riscv64 -mattr=+m,+xame,+xame-gem5 -o b.s",
+   "rc": 0,
+   "shell_rc": 0,
+   "signal": null,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "label": "verify ztt-mls-rm-untyped",
+   "cmd": "buddy-opt in.mlir -o /dev/null",
+   "rc": 0,
+   "shell_rc": 0,
+   "signal": null,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "label": "lower ztt-mls-rm-untyped",
+   "cmd": "buddy-opt in.mlir --lower-ame --expand-strided-metadata --convert-arith-to-llvm --finalize-memref-to-llvm --convert-func-to-llvm=use-bare-ptr-memref-call-conv --reconcile-unrealized-casts -o f.l.mlir",
+   "rc": 0,
+   "shell_rc": 0,
+   "signal": null,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "label": "translate ztt-mls-rm-untyped",
+   "cmd": "buddy-translate --buddy-to-llvmir f.l.mlir -o f.ll",
+   "rc": 0,
+   "shell_rc": 0,
+   "signal": null,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "label": "llc ztt-mls-rm-untyped",
+   "cmd": "buddy-llc f.ll -filetype=asm -mtriple=riscv64 -mattr=+m,+xame,+xame-gem5 -o f.s",
+   "rc": 0,
+   "shell_rc": 0,
+   "signal": null,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "label": "verify ztt-msettyp-zero",
+   "cmd": "buddy-opt in.mlir -o /dev/null",
+   "rc": 0,
+   "shell_rc": 0,
+   "signal": null,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "label": "lower ztt-msettyp-zero",
+   "cmd": "buddy-opt in.mlir --lower-ame --expand-strided-metadata --convert-arith-to-llvm --finalize-memref-to-llvm --convert-func-to-llvm=use-bare-ptr-memref-call-conv --reconcile-unrealized-casts -o f.l.mlir",
+   "rc": 0,
+   "shell_rc": 0,
+   "signal": null,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "label": "translate ztt-msettyp-zero",
+   "cmd": "buddy-translate --buddy-to-llvmir f.l.mlir -o f.ll",
+   "rc": 0,
+   "shell_rc": 0,
+   "signal": null,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "label": "llc ztt-msettyp-zero",
+   "cmd": "buddy-llc f.ll -filetype=asm -mtriple=riscv64 -mattr=+m,+xame,+xame-gem5 -o f.s",
+   "rc": 0,
+   "shell_rc": 0,
+   "signal": null,
+   "stdout": "",
+   "stderr": ""
+  }
+ ],
+ "produced_files_sha256": {
+  "work/H-03b/in.ll": "4a74df513a9efd02c1ed43042c29e5df52ccc4ab8905075aba3ff9b379686fef",
+  "work/H-03b/b.s": "d5504b955584746ccc43123fd74d45d0e0d00f020dd512282a88def269eca690",
+  "work/H-02/x8.ll": "b32f486a99ce828dfba0b408ab461366464bb8d93077c607d0fdd53ceb5142dd",
+  "work/H-02/in.mlir": "1a5a905840ac644cc6d6eaade722c26eea65f8328f334ead80632d9d8b6855cc",
+  "work/H-02/attached.ll": "b32f486a99ce828dfba0b408ab461366464bb8d93077c607d0fdd53ceb5142dd",
+  "work/H-03a/in.mlir": "8a1beb1df9a6c2e0e828cc9ed4c8117f6a7fe65733b392e4a5d7ae96844f073b",
+  "work/H-03a/a.ll": "cf39847cf9d3cda91ba25aa7cd82078b686daf4f8bac761f986464e0a4a1a388",
+  "work/H-03a/a.s": "13ef851c3b71cf3c720d52e521cae734ffa9609940482d6bdb74f74657d95dfb",
+  "work/H-03a/a.mlir": "f4031d956dffc860e8b6e35fb1d889aa2ddff382e42583c6f59c79e1c5514019",
+  "work/H-04b/in.mlir": "9b5b8af45cb9b40ae37a710353c6ce86e3d7e8a8da356bdb191001b646aab93d",
+  "work/H-04b/f.l.mlir": "ae1a1b95436da7bf9b9af6df0416a126e99b31082b2e1297bfb0a24ab124623c",
+  "work/H-04b/f.ll": "80f56a3ee0e165b7b69ef431f223ea5842265b3dfc5dc18bcc03f25c9d6ea431",
+  "work/H-04b/f.s": "dedf7ed52d161be2f92f44bbecb9620e18cc9259180b6218ed8f71d5bde6a80f",
+  "work/H-04a/in.mlir": "0acb1e6c389c5d6f502a569bc29c88d913b378072248165f90b964886dae7d74",
+  "work/H-04a/f.l.mlir": "aeb1cbe95ea6227e8ada14f533c19f0b1278edf8a6a931e14a97a24027f084bf",
+  "work/H-04a/f.ll": "cd4d0067a0e05b96fbb750c7702335b9b6e1999818ef26360459c50814e38c59",
+  "work/H-04a/f.s": "e411d768517d8110493902286e12a1ab468b76e1b4fea183e6dacda683324ba2",
+  "work/H-01/in.mlir": "986ef7b0ee838502c5d4de70fa20528bef5a795391f9a6a91224c3f5383f942b",
+  "work/H-01/ctrl.ll": "ae637cf12a3b1b86b0b437027be6d992fb9e09a9556c56c71e9282189c67c636",
+  "work/H-01/control-4x4.mlir": "8badeb4e24369bd3faac7c5979bccc41fe68c84ae3e82d947819ca354de534cb"
+ },
+ "translate_8x8_equals_attached_ll": true
+}

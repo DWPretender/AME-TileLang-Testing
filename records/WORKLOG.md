@@ -724,3 +724,43 @@
 - 负向对照（临时克隆，每次确认运行的是工作树脚本）：未提交的合法 JSONL 修改 → exit 1（4 FAIL，含新 git 断言与 working-tree 断言）；删除并提交 Phase 5 结果文件 → exit 1；修改并提交 Phase 5 数据文件 → exit 1；在 `results/` 下新增杂散目录并提交 → exit 1；无改动基线 → 38/38。
 - 对照过程中两次无效的首次尝试，如实记录：(a) 第一轮克隆运行的是**已提交版本**的脚本（`edit` 未提交），其 FAIL 输出显示旧断言名，对新断言无证明力；(b) 我用"追加空行"制造数据修改，结果文件变成非法 JSONL，脚本在读数据阶段即 `JSONDecodeError` 崩溃（非零退出，未静默通过），但我的 `grep` 过滤漏掉了 traceback 首行，看起来像"没有 FAIL"。结论改为以有效 JSONL 的数值修改重做后才成立。另：`git diff <commit> -- path` **会**看到工作树的未提交修改（我一度推断反了，对照输出直接否定）。
 - 教训入档：验证一条检查脚本断言时，必须先确认被测对象是**工作树版本**而不是已提交版本（一个被跟踪的脚本在克隆 + `reset --hard` 之后会悄悄变回旧版），并且要看完整输出而不是被 `grep` 过滤后的摘要。
+
+### 2026-12-07 11:36 — 用户决定“都执行”后：R7-001 修复与重跑、4 个历史 issue 复现、OBS-1 处置（D-057；停在 Phase 6 等待人工检查）
+
+用户对 `records/06_failure_triage.md` §6 的三项待决答复“都执行”。范围解读见 D-057；本节只记过程、数字与自我更正。
+
+**第 1 项 R7-001（状态 CONFIRMED → FIXED → VERIFIED）**
+- 修复：`src/runner/run_phase2.py` 的 `buddy-llc` 加 `--code-model=medium`；新参数 `--buddy-code-model`（默认 `medium`，`default` = 历史行为）；run_id 前缀 `r7-p2-cm-{medium,default}-`。写入前重读 runner 注释，拦下两条**无证据的断言**并删除 / 收窄：“default (O2)”（无证据表明 llc 的默认 -O）与“所有越界移位常量都会进常量池”（收窄为“在 R7-001 的 3 例上观察到；哪些常量需要池由 llc 决定”）。
+- R7-EXP-002（1258 例仅编译扫描，无链接无 gem5）：default 模式 1258/1258 `buddy.o` == 历史；medium 模式 1255 例逐字节不变、3 例改变；3 例 == 历史链接失败集。独立校验 `verify_exp_002.py` 16/16（自行重哈希历史 `buddy.o`）。**两次无效执行如实保留**：`void_run1_thread_race/`（线程池里猴子补丁模块全局 → 竞态）、`void_run2_truncated_record/`（被拦截命令只存前 300 字符，判定函数却在尾部找 `check.c`）。第三次执行数据有效但脚本 rc=1、`summary.json` 两条 safety 字段误设——**以 `verification.json` 为准**。
+- 3 例重跑 `results/phase2_runs/r7-p2-cm-medium-20261207T111803Z/`：3/3 链接 rc 0、`gem5_backend=Buddy-LLVM`、DUT 命中 1、PC == 静态、无 trap、所有权 OK。独立 Oracle **3/3 PASS**（未改动的 `compare_oracle.py`；manifest 执行字段取自**新** `result.json`——否则后端会被误标为 Ruyi，这是我事先识别并在证据里核对过的陷阱）。函数级 vs Ruyi **IDENTICAL 3/3**。唯一变量核验通过（`buddy.ll` / `ruyi.o` / `ruyi.s` / 胶水 / gem5 / 链接参数均与历史逐字节相同）。
+- 证据汇总 `R7-001_fix_evidence.json` 由程序生成。第一版 `func_verdict` 全是 `null`——我猜了 `backend_compare.json` 的结构（以为是含 `case_id` 的列表，实际是 `entries` 列表）；读结构后修正并断言非空。**证据文件里不能留 `null`**。
+- 历史 run 未改动（`git status` 0 行）。Phase 7 表述：历史 **1255 IDENTICAL + 3 DIFF_FUNC**；重跑 3 例 **IDENTICAL + Buddy 上 gem5 + Oracle PASS**。
+
+**第 2 项 4 个历史 Buddy-MLIR issue（→ R7-003…006，CONFIRMED，编译期）**
+- `repro_buddy_mlir_issues.py`：复制 7 个输入（源 / 副本 sha256 相同，12 个旧项目文件对 `old_project_full.sha256` 核对 rc=0），按 issue 原文命令执行，预测先登记。H-01 另构造 4×4 对照（否则 rc=139 无判别力）。
+- 范围决定：**只复现编译期**；issue 03 / 04 的运行时声称（gem5 上无信号 / `amestatus`）**未验证**，条目中如实标注——不越出用户许可的 gem5 范围。
+- 第一次执行：脚本按设计**停下并报告不一致**（用户第 8 条要求的行为）。逐项分析后确认三项“不一致”**全部是我预测登记的表示缺陷，不是行为差异**：Python `rc=-11/-6` vs shell `139/134`；asm 是 `msettyp<TAB>m0, zero` 而我匹配空格。**没有改数据迎合预测**——第一次记录整体保留为 `void_run1_prediction_notation/`，修正比较方式后第二次独立执行为有效验证：6/6 成立，两次观察一致。
+- 结果：H-01 `buddy-translate` **139**（SIGSEGV，无输出），4×4 对照 0/0；H-02 `buddy-llc` **134**（SIGABRT，`ZTT matrix shape does not match the selected xame profile`），翻译出的 `.ll` 与附件逐字节相同；H-03 / H-04 全链 rc 0、stderr 为空，asm 与 issue 描述一致。
+- 条目由 `render_buddy_issue_entries.py` 从 `reproduction.json` 渲染（不手敲数字 / 哈希），校验：引用的 sha256 全部真实存在、退出码表与日志一致、工作目录存在、8 个模板小节齐全。渲染过程中拦下并修正了我自己写的 **3 处未核实断言**：(a) “语料元素 dtype 为 i32/u32/f32/f16/bf16”——程序统计发现还有 i16 / i8（索引矩阵），且 u32 用例的 MLIR 类型其实是 `i32` + descriptor `0x20`，改为按统计事实表述；(b) “所有探针以非零 `msettyp` 开始（生成器保证）”——“生成器保证”是我推断的，改为程序统计（1258/1258 含 `msettyp`，零 descriptor 0 例）；(c) “`msettyp` 的 descriptor 就是用户常量”——补了 asm 证据（`lui a1, 262144; addi a1, a1, 32` = `0x40000020`）。另修正：`work/H-03/` 应为 `work/H-03a/`、`H-03b/`；“6 条预测全部成立”应为本条预测成立。
+- §18 分类是我的初始判断，与草案在 H-01 / H-02 上不同（按实际失败点归类），已在 D-057 与 triage §8.2 注明**请用户复核**。
+
+**第 3 项 OBS-1（→ R7-002，INVALIDATED，非缺陷）**
+- 证据重新用程序核实（不凭记忆）：120 例 `FP_ASSOC_SET` 中 29 例含非平凡行，共 70 行（bf16 27 / f16 34 / f32 9），左深树 70/70 吻合、0 反例、8 行唯一吻合（3 / 3 / 2）。找到并引用 §6.100 原文："implementation-defined association tree"；后半句对非 FP 目的要求顺序求和——整数加法满足结合律，该要求对本观察无判别力。
+- 写了“本阶段重跑核对”后发现自己**并没有**重跑，只读了输出 JSON → 实际重跑 `analyze_assoc_tree.py`：数字一致，`data/assoc_tree_observation.phase4.json` 字节不变（`git status data/` 0 行）。陈述此后才有据。
+- 状态词汇：模板状态机没有 “NOT_A_BUG”；未私自发明新状态，采用 `INVALIDATED` 并在条目内明确定义（见 D-057 替代解释 A / B）。列为待用户复核项。
+
+**close-out 检查脚本（`scripts/check_phase5_closeout.py`）**
+- 预检如预期：35/38，仅 3 条 git 断言因本次合法改动 FAIL。
+- 扩展（不变量不放宽）：允许的 `M` 仅 `src/runner/run_phase2.py`；新增一条断言把该文件**钉到已审查的 git blob id**；允许新增前缀加 `results/phase6_repro/`、`results/phase2_runs/r7-p2-cm-medium-`。断言措辞同步改写以反映新不变量。
+- 第一版“每条删除行都被改写后出现在新增行里”的 token 子集判定把 7 行合法改写误判为“未交代”——我逐行核对 diff 确认 9 条删除行全部对应 R7-001 修复，**问题在我的判定方式不在 diff**；判定方式换成 blob id 钉住（内容寻址，提交前后一致，比机械“语义等价”判断更诚实）。pin 常量是手敲进脚本的——按“禁止手打哈希”规则用程序核对：第一次核对脚本自己取错了字段（`git ls-files -s` 的 `[0]` 是 mode 不是对象 ID）而报 MISMATCH，修正核对脚本后 pinned == staged == 工作树。
+- 负向对照（临时克隆）**第一轮无效**，如实记录：NEG 1 后的 `git checkout 61ff420b6 -- .` 把被跟踪的检查脚本悄悄回退成旧版，NEG 2–5 跑的是旧脚本；NEG 5 的 `git rm` 因 `results/phase5_runs` 不存在（Phase 5 结果在 `results/mutation/`）而失败并被 `2>/dev/null` 吞掉，“删除”场景根本未发生，我却把 FAIL=2 读成“删除被拒”。发现线索是 FAIL 输出里出现**旧断言名**。这正是 Phase 6 提交后复核记下的同一条教训的**再犯**。第二轮每次运行前用 `cmp` 程序确认被测脚本为工作树版本：正对照 39/39；6 个负向场景（已提交数据修改 / runner 多改一行 / 第二个 M / 带历史 run_id 前缀的杂散目录 / 删除已提交结果 / 工作树覆盖结果）**全部被拒**。
+- 真实仓库 39/39；`check_phase_errata.py` 3 个清单均与注册一致；`.gitignore` 已排除 m5out / `.o` / `.elf` / 完整 `.dis`（入库最大文件为 3.3 MB 的 `sweep.jsonl` 原始证据）。
+
+**教训入档（本节新增）**
+1. 证据文件 / 条目里出现 `null` 或“全部成立”这类占位，说明我在猜结构或猜结论——必须读真实结构、用程序计数。
+2. 自己写的每一条“语料如何如何”的断言都要用程序对 1258 例统计核实；统计出来的结果可能比记忆更细（i16 / i8、u32 用 `i32` 类型）。
+3. 实验脚本的预测必须用它**实际用来比较的表示**来登记（退出码：Python 原值 vs shell 约定；文本：原始 vs 规范化）；不一致时先逐项判断是“行为差异”还是“表示差异”，原始记录不动。
+4. 写下“已核对”之前确认真的执行了那次核对。
+5. 临时克隆里做对照，**每次运行前**都要确认被测脚本是工作树版本（`cmp`），负向场景要先确认“破坏确实发生”（删除的文件要真的存在），`2>/dev/null` 会吞掉“破坏未发生”的证据。
+
+**停点**：三项执行完毕，证据归档，待提交（见下一节提交后复核）。按任务书 §8 **停在 Phase 6，等待用户人工检查后再进入 Phase 7**。待用户复核：R7-003 / R7-004 的 §18 分类；R7-002 的状态词汇；4 个上游 issue 是否提交 GitHub（由管理员在另一台机器决定）。

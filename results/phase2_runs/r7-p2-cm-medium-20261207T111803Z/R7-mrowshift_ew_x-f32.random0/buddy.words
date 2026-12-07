@@ -1,0 +1,29 @@
+
+results/phase2_runs/r7-p2-cm-medium-20261207T111803Z/R7-mrowshift_ew_x-f32.random0/buddy.o:	file format elf64-littleriscv
+
+Disassembly of section .text:
+
+0000000000000000 <probe_mrowshift_ew_x>:
+       0: 20300637     	lui	a2, 0x20300
+       4: 12060613     	addi	a2, a2, 0x120
+       8: a236002b     	msettyp	m0, a2
+       c: a385802b     	mls.rm	m0, a1
+
+0000000000000010 <.Lpcrel_hi0>:
+      10: 00000697     	auipc	a3, 0x0
+      14: a23600ab     	msettyp	m1, a2
+      18: 0006b603     	ld	a2, 0x0(a3)
+      1c: a38500ab     	mls.rm	m1, a0
+      20: 6e16002b     	mrowshift.ew.x	m0, a2, m1
+      24: a3b5802b     	mss.rm	m0, a1
+      28: 8082         	ret
+      2a: 0001         	nop
+
+000000000000002c <ame_test_acquire>:
+      2c: a490052b     	ame.acquire	a0, zero
+      30: 8082         	ret
+      32: 0001         	nop
+
+0000000000000034 <ame_test_release>:
+      34: a4a0002b     	ame.release
+      38: 8082         	ret

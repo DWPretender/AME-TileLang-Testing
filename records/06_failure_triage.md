@@ -65,6 +65,8 @@
 
 ## 4. 历史引用：旧项目 `issues/buddy-mlir/` 的 4 个 Buddy-MLIR issue（**本工作区未执行**）
 
+> **后续（2026-12-07，用户决定“都执行”第 2 项）**：这 4 个 issue 已在本工作区复现，状态由 OPEN（suspected）变为 **CONFIRMED**，登记为 `bugs/R7-003.md` … `R7-006.md`。本节保留用户决定前的原始记录；执行结果见 **§8.2**。
+
 - 来源：旧项目 `/home/dw/AME_Dialect_testing/issues/buddy-mlir/`（v0.1.8 / v0.1.9 上复现；**未提交**到 GitHub）。12 个文件与 `baseline_snapshot/old_project_full.sha256` 全部一致（只读核对，0 差异）。
 - **与 R7 的关系**：本工作区测试语料的 shape 100% 为 4×4、元素 dtype 为 i32 / u32 / f32 / f16 / bf16、`tests/negative/` 为空——即这 4 个 issue 的输入形态（非 4×4、`i64` 元素、未类型化寄存器、零 descriptor）**在本工作区从未执行**。
 - **处置**：按任务书"尚未定位的差异登记 `suspected`"，在本工作区内它们是 **OPEN（suspected）引用条目**，不计入本工作区的 CONFIRMED 数；不复现（用户要求不扩大范围）、不复制 repro、不提交 issue。是否在新工作区复现由用户决定（见 §6 待决）。
@@ -88,6 +90,8 @@
 
 ## 6. 待用户决定（不强行归档）
 
+> **已决（2026-12-07）**：用户答复“**都执行**”。三项的执行结果见 **§8**。下列原文保留为决策历史。
+
 1. **R7-001 的修复建议是否执行**：在 `run_phase2.py` 的 `buddy-llc` 调用加 `--code-model=medium`，对 3 例（或全部 1258 例）重跑 Buddy 路径 llc → 链接 → gem5，以补齐"Buddy 机器码在 gem5 上执行"的证据。已证明该参数对无常量池代码零影响。
 2. **4 个历史 Buddy-MLIR issue**：是否在新工作区复现（需新增非 4×4 / `i64` / 未类型化输入，超出 R7 规范范围）；否则保持 OPEN（suspected）引用。
 3. **OBS-1（FP reduce 结合树）**：是否升级为 Bug——当前证据指向 implementation-defined，不建议。
@@ -98,3 +102,63 @@
 - Phase 3–5 没有语义失败需要隔离；没有差异需要登记为 suspected。
 - 本阶段未运行 gem5、未重跑完整测试套件；未修改任何历史 run 目录、数据、测试、工具链、环境与旧项目（提交前核对：旧项目 10525 文件与 `baseline_snapshot/old_project_full.sha256` 一致，`records/environment_snapshot.sha256` 15 项一致）。全部实验输出在新目录 `results/phase6_isolation/`。
 - 本阶段**改动过的既有文件**（均为文档 / 复核脚本 / 勘误注册表，经 errata 机制登记）：`README.md`、3 份 Phase 5 文档（仅指令名，D-056）、`records/phase_files.errata.json`、`scripts/check_phase5_closeout.py`；Phase 0 的 `bugs/README.md`、`bugs/BUG_TEMPLATE.md` 按任务书 v1.1 重写。
+
+## 8. 用户决定“都执行”后的执行记录（2026-12-07；§6 三项全部执行）
+
+范围解读（已向用户说明，未被否定）：第 1 项 gem5 **只跑 3 例**，另对全部 1258 例做**仅编译**扫描证明零影响；第 2 项复现 4 个历史 issue 的**编译期**行为（不对其输入运行 gem5）；第 3 项把 OBS-1 登记为 Bug 条目并给出证据支撑的处置。所有输出在新目录：`results/phase2_runs/r7-p2-cm-medium-20261207T111803Z/`、`results/phase6_isolation/R7-EXP-002/`、`results/phase6_repro/buddy-mlir-issues/`。历史 run 目录、`data/`、`tests/`、工具链、旧项目均未改动（提交前核对见 WORKLOG）。
+
+### 8.1 第 1 项：R7-001 修复 + 3 例重跑 + 1258 例编译扫描 → R7-001 **VERIFIED**
+
+| 步骤 | 做法 | 结果 |
+|---|---|---|
+| 修复 | `src/runner/run_phase2.py` 的 `buddy-llc` 调用加 `--code-model=medium`；新增 `--buddy-code-model`（默认 `medium`；`default` 保留历史行为）；`run_meta.json` 记录实际选项与 code model；run_id 前缀 `r7-p2-cm-medium-` / `r7-p2-cm-default-` | llc 无 `-mcmodel`（实测被拒 rc=1），`--code-model=medium` 接受 |
+| 预检（无链接无 gem5） | 对 3 例分别以 default / medium 跑 lower→translate→llc→assemble | default 模式 `buddy.o` 与历史 **SHA-256 相同**（3/3，证明选项列表重构忠实）；medium 模式 `lui %hi(.LCPI` → `auipc %pcrel_hi` |
+| **R7-EXP-002**：1258 例仅编译扫描 | 两种模式各 1258 次 lower→translate→llc→assemble（scratch 目录，产物哈希后删除；链接与 gem5 在 runner 的 `run()` 内被拦截） | 判定 `NO_POOL_FIX_IS_NOOP` **1255** + `POOL_FIX_CHANGES_OBJECT` **3**；含 `.LCPI` 的集合 == 历史 Buddy 链接失败集；default 模式 1258/1258 `buddy.o` == 历史；两模式 `buddy.ll` 相同且 == 历史。四条预测全部成立。独立校验 `src/isolation/verify_exp_002.py` **16/16**（重新哈希历史 `buddy.o`，不信任记录值）：`results/phase6_isolation/R7-EXP-002/verification.json` |
+| **3 例重跑**（新 run 目录） | 修复后的 runner，`--only` 3 例，完整 llc → 链接 → gem5（Exec 轨迹） | 3/3 `link_buddy` rc 0、`gem5_backend = Buddy-LLVM`、DUT 命中 1、PC == 静态反汇编、`ADP_Stopped_ApplicationExit`、无 trap、输入完整、所有权 OK |
+| 独立 Oracle | 3 行 manifest（执行证据字段取自新 `result.json`）→ 未改动的 `src/reference/compare_oracle.py` | **3/3 PASS**：EXACT_BITWISE ×2、EXACT_BITWISE+FP_SPECIAL ×1；`oracle_output_hash` == 历史 Phase 3 |
+| 机器码对比 | `scripts/compare_backends.py`（自检 12/12） | 函数级 **IDENTICAL 3/3**（probe / acquire / release 与 Ruyi 对象逐字节相同；历史为 DIFF_FUNC）；段级仍 DIFF_SIZE（D-039，对齐填充） |
+| 唯一变量 | 新旧 run 对比 | `buddy.ll`、`ruyi.o`、`ruyi.s`、运行时胶水 5 项、gem5 二进制与 `ame_config.py`、`LINK_FLAGS` 均逐字节相同 |
+
+| case | dtype | 新 run 后端 | Oracle | 函数级 vs Ruyi | Buddy ELF sha256[:16] |
+|---|---|---|---|---|---|
+| `R7-mcolshift_ew_x-i32.random0` | i32 | Buddy-LLVM | PASS（EXACT_BITWISE） | IDENTICAL | `aa7fcfd7cd3bf5c0` |
+| `R7-mcolshift_ew_x-u32.random0` | u32 | Buddy-LLVM | PASS（EXACT_BITWISE） | IDENTICAL | `ffc7c1b4ebec116d` |
+| `R7-mrowshift_ew_x-f32.random0` | f32 | Buddy-LLVM | PASS（EXACT_BITWISE+FP_SPECIAL） | IDENTICAL | `9fc45233c1cce121` |
+
+- **历史记录不改写**：`r7-p2-20261207T032243Z` 对这 3 例仍是 `gem5_backend=Ruyi-LLVM` / `DIFF_FUNC` / Buddy 链接 FAIL。Phase 7 表述：历史 run **1255 IDENTICAL + 3 DIFF_FUNC**；修复后重跑 3 例 **IDENTICAL + Buddy 机器码已上 gem5 + Oracle PASS**。两者不得混写。
+- R7-EXP-002 的两次无效执行如实保留（`void_run1_thread_race/`：线程池 + 模块全局猴子补丁的竞态；`void_run2_truncated_record/`：只记录了被拦截命令的前 300 字符）。第三次执行的**数据有效**，但实验脚本自身的安全断言因判定函数缺陷（在被截断的命令尾部查找 `check.c`）返回 rc=1；`summary.json` 的两条 safety 字段因此为误设值，**以 `verification.json` 为准**（其 `supersedes` 字段逐条说明）。实验脚本的判定函数已修正。
+
+### 8.2 第 2 项：4 个历史 Buddy-MLIR issue 在本工作区复现 → **CONFIRMED**（编译期）
+
+`src/isolation/repro_buddy_mlir_issues.py`：7 个 repro 输入从只读旧项目复制（源与副本 sha256 相同），按 issue 原文命令执行，记录每条命令的 rc（Python 原值 + shell 约定）/ stdout / stderr / 产物 sha256。预测先行登记。两次独立执行观察一致；**6/6 预测成立**。
+
+| 条目 | 输入 | 观察（shell 退出码） | 与历史声称 | §18 分类 | 状态 |
+|---|---|---|---|---|---|
+| R7-003（H-01） | 2×2 类型，仅 `llvm.mlir.undef` | `buddy-opt` 0；`buddy-translate --buddy-to-llvmir` **139**（SIGSEGV，stdout / stderr 为空）；4×4 对照 0 / 0 | 一致 | `LOWERING_OR_INTRINSIC`（实际失败点在翻译 pass；诱因是 verifier 未拦） | CONFIRMED |
+| R7-004（H-02） | 8×8 类型 + `msettyp` 内联函数 | opt 0、translate 0；`buddy-llc` **134**（SIGABRT）`LLVM ERROR: ZTT matrix shape does not match the selected xame profile`；由 MLIR 翻译出的 `.ll` 与附件 `.ll` 逐字节相同，两条路径均复现 | 一致 | `BUDDY_INSTRUCTION_SELECTION`（栈：RISC-V DAG→DAG ISel） | CONFIRMED |
+| R7-005（H-03） | `i64` 矩阵；混合 i32/i64 操作数 | 全链 rc 0、stderr 为空；汇编与 i32 完全相同（`msettyp m0, a1`，a1 = `0x40000020` = 用户常量）；混合类型被 `buddy-llc` 接受 | 一致（编译期） | `DIALECT_PARSE_OR_VERIFY` | CONFIRMED（编译期） |
+| R7-006（H-04） | 未类型化 `mls.rm`；零 descriptor | 全链 rc 0、stderr 为空；汇编 `mls.rm m0, a0`（无 `msettyp`）/ `msettyp m0, zero` | 一致（编译期） | `DIALECT_PARSE_OR_VERIFY` | CONFIRMED（编译期） |
+
+- **未验证**：H-03 / H-04 的**运行时**声称（gem5 上无信号 / `amestatus` 0 或 1 / 目的全零）——按范围限定未对 issue 输入运行 gem5，条目中已如实标注。v0.1.8 未安装，未复现（历史 issue 在 v0.1.8 与 v0.1.9 上均复现）。
+- **分类是我按 §18 做的初始判断**，与历史草案的 `DIALECT_PARSE_OR_VERIFY` 在 H-01 / H-02 上不同（草案写的是层级归属，本条按实际失败点归类）。请用户复核。
+- **归属**：全部是 Buddy-MLIR 上游编译器问题；不是 AME 指令实现 Bug，不是 Ruyi 问题，**不影响 R7 的 1258 例结论**（语料 shape 100% 为 4×4；矩阵元素类型只有 i32 / f32 / f16 / bf16 / i16 / i8，无 i64；1258 例全部含显式非零 `msettyp`——均为程序统计）。是否向 GitHub 提交由管理员决定，本工作区不提交。
+- 首次执行记录保留在 `void_run1_prediction_notation/`：预测按 shell 约定登记（139 / 134），比较时却用了 Python 的 `-11` / `-6`，且汇编匹配未规范化制表符——三条预测因此误判为 False。**观察未被改动**，修正的是比较方式，随后第二次独立执行为有效验证。
+
+### 8.3 第 3 项：OBS-1 登记为 R7-002 → **INVALIDATED**（非缺陷）
+
+- 登记：`bugs/R7-002.md`，`SPEC_INTERPRETATION`。状态 `INVALIDATED` 的含义是“‘这是一个缺陷’的假设被推翻”；**观察本身成立**。
+- 依据：Ztt §6.100 / §6.101 原文——"For a standard floating-point destination, the converted elements … are the leaves of an **implementation-defined association tree**"。N=4 共 5 种合法树。
+- 证据（`scripts/analyze_assoc_tree.py` 本阶段重跑核对，输出字节不变）：Phase 4 的 120 例 `FP_ASSOC_SET` 中 29 例含非平凡行，共 **70** 行；左深树 `(((L+L)+L)+L)` 在 **70/70** 行吻合，**0** 反例；**8** 行（bf16 3 / f16 3 / f32 2）左深树是**唯一**吻合的形状；其余 4 种树最多吻合 14 / 18 / 5 行。
+- 为何 Oracle 的集合比较是正确建模而非漏检：任何单一树作为唯一正确都会把合规实现误判为 FAIL；8 行唯一吻合证明集合比较并非对所有实现都给 PASS。
+- 下游注意（非缺陷）：以 gem5 为位级参考对比真实硬件的 FP reduce 必须沿用集合比较；gem5 选左深树的原因以及是否与硬件 RTL 一致——**UNKNOWN**，本工作区无硬件 / RTL 数据，不得外推。
+
+### 8.4 执行后的 Bug 状态
+
+| 状态 | 条目 |
+|---|---|
+| VERIFIED | R7-001（本工作区 harness，已修复并验证） |
+| CONFIRMED | R7-003、R7-004、R7-005、R7-006（Buddy-MLIR 上游，编译期行为） |
+| INVALIDATED | R7-002（OBS-1，非缺陷） |
+| OPEN / suspected | 无 |
+
+**AME 指令实现 Bug：0。本工作区 harness 缺陷：1（已修复并验证）。Buddy-MLIR 上游编译器问题：4（已复现，未修复，不影响 R7 结论）。**

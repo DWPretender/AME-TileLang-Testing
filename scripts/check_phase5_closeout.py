@@ -115,22 +115,47 @@ def main():
     # ---- git: Phase-5 data unchanged since the Phase-5 commit ----
     # These three assertions describe the COMMITTED close-out state and are meant to be run
     # AFTER the close-out commit: since 2effc88f2 nothing under data/results/tests/src may be
-    # MODIFIED or DELETED.  The only ADDED paths allowed are the Phase-5 final matrix and the
-    # Phase-6 isolation experiment (new directories only; user-approved, no gem5, no historical
-    # file touched).  (Run before the commits they fail -- by design: an uncommitted data file
+    # MODIFIED or DELETED, with ONE named exception, and the only ADDED paths are enumerated
+    # prefixes.  (Run before the commits they fail -- by design: an uncommitted data file
     # is not a state this check certifies.)
+    #   added : Phase-5 final matrix; Phase-6 isolation experiments (new directories only;
+    #          user-approved, no gem5, no historical file touched); the three user-approved
+    #          "都执行" outputs -- the 4 historical Buddy-MLIR issue reproductions (compile-time
+    #          only, new dir), the R7-001 fix sweep R7-EXP-002 (new dir) and the R7-001 fix rerun
+    #          (new run dir, run_id prefix r7-p2-cm-medium-, 3 cases, gem5).
+    #   modified: ONLY src/runner/run_phase2.py -- the R7-001 fix (buddy-llc --code-model=medium).
+    #          No file under data/, results/, tests/ may be modified or deleted at all.
     import subprocess
     def g(*a):
         return subprocess.run(["git"] + list(a), cwd=ROOT, capture_output=True, text=True).stdout
     tracked = [l for l in g("diff", "--name-status", "2effc88f2", "--", "data", "results", "tests", "src").splitlines() if l.strip()]
     untracked = [l[3:] for l in g("status", "--short", "--", "data", "results", "tests", "src").splitlines() if l.startswith("??")]
     unstaged = [l for l in g("status", "--short", "--", "data", "results", "tests", "src").splitlines() if not l.startswith("??")]
-    ALLOWED_ADDED = ("data/datatype_support_matrix.final.csv", "results/phase6_isolation/", "src/isolation/")
-    bad = [l for l in tracked if not (l.startswith("A\t") and l[2:].startswith(ALLOWED_ADDED))]
-    check("git: vs 2effc88f2 nothing under data/results/tests/src modified/deleted; additions only the final matrix + Phase-6 isolation experiment",
-          bad == [], str(bad))
-    check("git: no modified/deleted tracked file under data/results/tests/src (working tree)", unstaged == [], str(unstaged))
-    check("git: no untracked file under data/results/tests/src", untracked == [], str(untracked))
+    ALLOWED_ADDED = ("data/datatype_support_matrix.final.csv", "results/phase6_isolation/", "src/isolation/",
+                     "results/phase6_repro/", "results/phase2_runs/r7-p2-cm-medium-")
+    ALLOWED_MODIFIED = ("src/runner/run_phase2.py",)
+    def allowed(line):                       # "A\t<path>" in the added prefixes, or "M\t<path>" exactly the named file
+        st, path = line.split("\t", 1)
+        return (st == "A" and path.startswith(ALLOWED_ADDED)) or (st == "M" and path in ALLOWED_MODIFIED)
+    bad = [l for l in tracked if not allowed(l)]
+    check("git: vs 2effc88f2 nothing under data/results/tests/src deleted; only modification is src/runner/run_phase2.py (R7-001 fix); "
+          "additions only the final matrix + Phase-6 isolation + the 3 user-approved '都执行' outputs", bad == [], str(bad))
+    bad_wt = [l for l in unstaged if not (l[:2].strip() == "M" and l[3:] in ALLOWED_MODIFIED)]
+    check("git: no modified/deleted tracked file under data/results/tests/src (working tree) except src/runner/run_phase2.py", bad_wt == [], str(bad_wt))
+    bad_un = [p for p in untracked if not p.startswith(ALLOWED_ADDED)]
+    check("git: no untracked file under data/results/tests/src outside the allowed added prefixes", bad_un == [], str(bad_un))
+    # The one permitted modification must BE the R7-001 fix and nothing else: the content of
+    # src/runner/run_phase2.py (working tree AND committed) is pinned to the reviewed blob id of the
+    # fix (buddy-llc --code-model=medium; see bugs/R7-001.md "修复执行记录", D-057).  The blob id is git's
+    # content hash of the file, so any later edit -- however small -- makes this FAIL until it is
+    # reviewed and the pin is updated explicitly.
+    RUNNER_BLOB_R7_001_FIX = "87d59db7ae1e0adac71ac80d8bbc8388f1b413f3"
+    wt_blob = g("hash-object", "src/runner/run_phase2.py").strip()
+    wt_text = open(os.path.join(ROOT, "src", "runner", "run_phase2.py")).read()
+    check("git: the only modified file src/runner/run_phase2.py is exactly the reviewed R7-001 fix (pinned blob id; "
+          "--code-model=medium default; historical behaviour kept via --buddy-code-model default)",
+          wt_blob == RUNNER_BLOB_R7_001_FIX and '--code-model=medium' in wt_text and 'default="medium"' in wt_text,
+          str(dict(worktree_blob=wt_blob)))
 
     bad = 0
     for name, okc, detail in results:
