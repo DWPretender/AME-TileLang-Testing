@@ -1,0 +1,27 @@
+
+results/phase2_runs/r7-p2-20261207T032243Z/R7-mrowscatadd_ew-f32.staged_rounding/ruyi.o:	file format elf64-littleriscv
+
+Disassembly of section .text:
+
+0000000000000000 <probe_mrowscatadd_ew>:
+       0: 20300737     	lui	a4, 0x20300
+       4: 12070713     	addi	a4, a4, 0x120
+       8: a237002b     	msettyp	m0, a4
+       c: a385002b     	mls.rm	m0, a0
+      10: a23700ab     	msettyp	m1, a4
+      14: a38580ab     	mls.rm	m1, a1
+      18: 40000537     	lui	a0, 0x40000
+      1c: 02050513     	addi	a0, a0, 0x20
+      20: a235012b     	msettyp	m2, a0
+      24: a386012b     	mls.rm	m2, a2
+      28: 7220802b     	mrowscatadd.ew	m0, m1, m2
+      2c: a3b6802b     	mss.rm	m0, a3
+      30: 8082         	ret
+
+0000000000000032 <ame_test_acquire>:
+      32: a490052b     	ame.acquire	a0, zero
+      36: 8082         	ret
+
+0000000000000038 <ame_test_release>:
+      38: a4a0002b     	ame.release
+      3c: 8082         	ret

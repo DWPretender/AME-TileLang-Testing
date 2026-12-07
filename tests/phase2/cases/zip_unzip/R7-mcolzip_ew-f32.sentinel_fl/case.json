@@ -1,0 +1,75 @@
+{
+ "case_id": "R7-mcolzip_ew-f32.sentinel_fl",
+ "instruction": "mcolzip.ew",
+ "spec_section": "\u00a76.29 (p.67)",
+ "operand_contract": "ms1(src+dst), ms2(src+dst)",
+ "dtype": "f32",
+ "index_dtype": "n/a",
+ "shape": "4x4 (N=4, AME_NELEM=16, unit=32)",
+ "layout": "row-major logical square",
+ "input_generation_policy": "directed pattern",
+ "seed": null,
+ "boundary_category": "sentinel_fl",
+ "expected_behavior": "ms1[i,2j] = A[i,j]; ms1[i,2j+1] = B[i,j]; ms2[i,2j] = A[i,N/2+j]; ms2[i,2j+1] = B[i,N/2+j] (column zip); row zip: ms1[2i,j] = A[i,j]; ms1[2i+1,j] = B[i,j]; ms2[2i,j] = A[i+N/2,j]; ms2[2i+1,j] = B[i+N/2,j]; every element is copied bit-for-bit in the common datatype representation (NaN payloads and signed zeros preserved)",
+ "oracle_method": "EXACT_BITWISE",
+ "coverpoints": [
+  "CP-ZIP-SENTINEL_FL",
+  "CP-ZIP-DTYPE",
+  "CP-ZIP-DIR_PAIR"
+ ],
+ "legality": "LEGAL",
+ "priority": "P1",
+ "status": "DESIGNED",
+ "family": "zip",
+ "inputs": {
+  "dst0": [
+   2139095039,
+   1073741824,
+   1077936128,
+   1082130432,
+   1084227584,
+   1086324736,
+   1088421888,
+   1090519040,
+   1091567616,
+   1092616192,
+   1093664768,
+   1094713344,
+   1095761920,
+   1096810496,
+   1097859072,
+   1098907648
+  ],
+  "dst1": [
+   3267887104,
+   3268018176,
+   3268149248,
+   3268280320,
+   3268411392,
+   3268542464,
+   3268673536,
+   3268804608,
+   3268935680,
+   3269066752,
+   3269197824,
+   3269328896,
+   3269459968,
+   3269591040,
+   3269722112,
+   4286578688
+  ]
+ },
+ "shift": null,
+ "chain": [],
+ "note": "zip (interleave)",
+ "category": "directed",
+ "negative": false,
+ "out_shape": {
+  "n_out": 2,
+  "n_words_out": 16,
+  "order": [
+   "dst0",
+   "dst1"
+  ]
+ }
+}

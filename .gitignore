@@ -30,3 +30,9 @@ __pycache__/
 # of Git history; the full text gets the same treatment (D-028). The file
 # stays on disk (read-only); its sha256 is recorded in records/.
 docs/_spec_extract/*.fulltext.txt
+
+# Phase-2 run directories: full-ELF disassembly is hash-only (result.json: probe_dis_sha256_*);
+# the probe function's own disassembly (probe_fn*.dis) is kept as evidence (§16.2 item 4).
+results/phase2_runs/**/*.dis
+!results/phase2_runs/**/probe_fn*.dis
+results/phase2_runs/**/_selftest_tmp/

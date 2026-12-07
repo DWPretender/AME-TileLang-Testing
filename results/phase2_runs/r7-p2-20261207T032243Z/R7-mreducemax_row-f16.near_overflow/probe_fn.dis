@@ -1,0 +1,13 @@
+
+0000000080000a18 <probe_mreducemax_row>:
+80000a18: 14300637     	lui	a2, 0x14300
+80000a1c: 11060613     	addi	a2, a2, 0x110
+80000a20: a236002b     	msettyp	m0, a2
+80000a24: a385802b     	mls.rm	m0, a1
+80000a28: a23600ab     	msettyp	m1, a2
+80000a2c: a38500ab     	mls.rm	m1, a0
+80000a30: a460802b     	mreducemax.row	m0, m1
+80000a34: a3b5802b     	mss.rm	m0, a1
+80000a38: 8082         	ret
+80000a3a: 0001         	nop
+

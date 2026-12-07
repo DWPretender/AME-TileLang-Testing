@@ -1,0 +1,23 @@
+
+results/phase2_runs/r7-p2-20261207T032243Z/R7-mreducemin_row-f32.const/ruyi.o:	file format elf64-littleriscv
+
+Disassembly of section .text:
+
+0000000000000000 <probe_mreducemin_row>:
+       0: 20300637     	lui	a2, 0x20300
+       4: 12060613     	addi	a2, a2, 0x120
+       8: a236002b     	msettyp	m0, a2
+       c: a385802b     	mls.rm	m0, a1
+      10: a23600ab     	msettyp	m1, a2
+      14: a38500ab     	mls.rm	m1, a0
+      18: a480802b     	mreducemin.row	m0, m1
+      1c: a3b5802b     	mss.rm	m0, a1
+      20: 8082         	ret
+
+0000000000000022 <ame_test_acquire>:
+      22: a490052b     	ame.acquire	a0, zero
+      26: 8082         	ret
+
+0000000000000028 <ame_test_release>:
+      28: a4a0002b     	ame.release
+      2c: 8082         	ret

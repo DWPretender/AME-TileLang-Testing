@@ -1,0 +1,75 @@
+{
+ "case_id": "R7-mreduceadd_col-bf16.signed_zero",
+ "instruction": "mreduceadd.col",
+ "spec_section": "\u00a76.100 (p.138)",
+ "operand_contract": "md, ms1",
+ "dtype": "bf16",
+ "index_dtype": "n/a",
+ "shape": "4x4 (N=4, AME_NELEM=16, unit=32)",
+ "layout": "row-major logical square; packed x2 (16-bit elements)",
+ "input_generation_policy": "directed pattern",
+ "seed": null,
+ "boundary_category": "signed_zero",
+ "expected_behavior": "D[:,j] = sum over the column of A_D (ms1 converted to Md[md]); result broadcast to every row of that column; integer: first element initialises, remaining consumed in ascending index order, wrap mod 2^32; FP: implementation-defined association tree, each node rounded to Md[md], NO semantic-zero term ([-0]*4 -> -0)",
+ "oracle_method": "EXACT_BITWISE",
+ "coverpoints": [
+  "CP-REDUCE-FP_SIGNED_ZERO",
+  "CP-REDUCE-DTYPE",
+  "CP-REDUCE-DIR_PAIR",
+  "CP-REDUCE-PACKED_SQ1"
+ ],
+ "legality": "LEGAL",
+ "priority": "P1",
+ "status": "DESIGNED",
+ "family": "reduce",
+ "inputs": {
+  "dst": [
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559
+  ],
+  "src": [
+   1065385984,
+   1065369472,
+   1065353216,
+   1065369472,
+   1065369472,
+   1065369472,
+   1065369472,
+   1065369472,
+   1065385984,
+   1065369472,
+   1065353216,
+   1065369472,
+   1065369472,
+   1065369472,
+   1065369472,
+   1065369472
+  ]
+ },
+ "shift": null,
+ "chain": [],
+ "note": "signed_zero",
+ "category": "directed",
+ "negative": false,
+ "out_shape": {
+  "n_out": 1,
+  "n_words_out": 16,
+  "order": [
+   "src"
+  ]
+ }
+}

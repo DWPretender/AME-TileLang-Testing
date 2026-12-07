@@ -1,0 +1,47 @@
+	.attribute	4, 16
+	.file	"LLVMDialectModule"
+	.text
+	.globl	probe_mreduceadd_row            # -- Begin function probe_mreduceadd_row
+	.p2align	2
+	.type	probe_mreduceadd_row,@function
+probe_mreduceadd_row:                   # @probe_mreduceadd_row
+	.cfi_startproc
+# %bb.0:
+	lui	a2, 131840
+	addi	a2, a2, 288
+	msettyp	m0, a2
+	mls.rm	m0, a1
+	msettyp	m1, a2
+	mls.rm	m1, a0
+	mreduceadd.row	m0, m1
+	mss.rm	m0, a1
+	ret
+.Lfunc_end0:
+	.size	probe_mreduceadd_row, .Lfunc_end0-probe_mreduceadd_row
+	.cfi_endproc
+                                        # -- End function
+	.globl	ame_test_acquire                # -- Begin function ame_test_acquire
+	.p2align	2
+	.type	ame_test_acquire,@function
+ame_test_acquire:                       # @ame_test_acquire
+	.cfi_startproc
+# %bb.0:
+	ame.acquire	a0, zero
+	ret
+.Lfunc_end1:
+	.size	ame_test_acquire, .Lfunc_end1-ame_test_acquire
+	.cfi_endproc
+                                        # -- End function
+	.globl	ame_test_release                # -- Begin function ame_test_release
+	.p2align	2
+	.type	ame_test_release,@function
+ame_test_release:                       # @ame_test_release
+	.cfi_startproc
+# %bb.0:
+	ame.release
+	ret
+.Lfunc_end2:
+	.size	ame_test_release, .Lfunc_end2-ame_test_release
+	.cfi_endproc
+                                        # -- End function
+	.section	".note.GNU-stack","",@progbits

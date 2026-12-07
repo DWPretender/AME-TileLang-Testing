@@ -1,0 +1,21 @@
+
+results/phase2_runs/r7-p2-20261207T032243Z/R7-mcolid_ew-i32.sentinel/ruyi.o:	file format elf64-littleriscv
+
+Disassembly of section .text:
+
+0000000000000000 <probe_mcolid_ew>:
+       0: 400005b7     	lui	a1, 0x40000
+       4: 02058593     	addi	a1, a1, 0x20
+       8: a235802b     	msettyp	m0, a1
+       c: a385002b     	mls.rm	m0, a0
+      10: a601002b     	mcolid.ew	m0
+      14: a3b5002b     	mss.rm	m0, a0
+      18: 8082         	ret
+
+000000000000001a <ame_test_acquire>:
+      1a: a490052b     	ame.acquire	a0, zero
+      1e: 8082         	ret
+
+0000000000000020 <ame_test_release>:
+      20: a4a0002b     	ame.release
+      24: 8082         	ret

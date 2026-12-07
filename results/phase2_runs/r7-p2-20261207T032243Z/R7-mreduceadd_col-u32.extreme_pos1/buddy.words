@@ -1,0 +1,24 @@
+
+results/phase2_runs/r7-p2-20261207T032243Z/R7-mreduceadd_col-u32.extreme_pos1/buddy.o:	file format elf64-littleriscv
+
+Disassembly of section .text:
+
+0000000000000000 <probe_mreduceadd_col>:
+       0: 02000613     	li	a2, 0x20
+       4: a236002b     	msettyp	m0, a2
+       8: a385802b     	mls.rm	m0, a1
+       c: a23600ab     	msettyp	m1, a2
+      10: a38500ab     	mls.rm	m1, a0
+      14: a430802b     	mreduceadd.col	m0, m1
+      18: a3b5802b     	mss.rm	m0, a1
+      1c: 8082         	ret
+      1e: 0001         	nop
+
+0000000000000020 <ame_test_acquire>:
+      20: a490052b     	ame.acquire	a0, zero
+      24: 8082         	ret
+      26: 0001         	nop
+
+0000000000000028 <ame_test_release>:
+      28: a4a0002b     	ame.release
+      2c: 8082         	ret

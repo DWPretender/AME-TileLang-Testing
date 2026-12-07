@@ -1,0 +1,25 @@
+
+results/phase2_runs/r7-p2-20261207T032243Z/R7-mreduceadd_row-f16.const/buddy.o:	file format elf64-littleriscv
+
+Disassembly of section .text:
+
+0000000000000000 <probe_mreduceadd_row>:
+       0: 14300637     	lui	a2, 0x14300
+       4: 11060613     	addi	a2, a2, 0x110
+       8: a236002b     	msettyp	m0, a2
+       c: a385802b     	mls.rm	m0, a1
+      10: a23600ab     	msettyp	m1, a2
+      14: a38500ab     	mls.rm	m1, a0
+      18: a440802b     	mreduceadd.row	m0, m1
+      1c: a3b5802b     	mss.rm	m0, a1
+      20: 8082         	ret
+      22: 0001         	nop
+
+0000000000000024 <ame_test_acquire>:
+      24: a490052b     	ame.acquire	a0, zero
+      28: 8082         	ret
+      2a: 0001         	nop
+
+000000000000002c <ame_test_release>:
+      2c: a4a0002b     	ame.release
+      30: 8082         	ret

@@ -1,0 +1,75 @@
+{
+ "case_id": "R7-mcolzip_ew-i32.even_odd",
+ "instruction": "mcolzip.ew",
+ "spec_section": "\u00a76.29 (p.67)",
+ "operand_contract": "ms1(src+dst), ms2(src+dst)",
+ "dtype": "i32",
+ "index_dtype": "n/a",
+ "shape": "4x4 (N=4, AME_NELEM=16, unit=32)",
+ "layout": "row-major logical square",
+ "input_generation_policy": "directed pattern",
+ "seed": null,
+ "boundary_category": "even_odd",
+ "expected_behavior": "ms1[i,2j] = A[i,j]; ms1[i,2j+1] = B[i,j]; ms2[i,2j] = A[i,N/2+j]; ms2[i,2j+1] = B[i,N/2+j] (column zip); row zip: ms1[2i,j] = A[i,j]; ms1[2i+1,j] = B[i,j]; ms2[2i,j] = A[i+N/2,j]; ms2[2i+1,j] = B[i+N/2,j]; every element is copied bit-for-bit in the common datatype representation (NaN payloads and signed zeros preserved)",
+ "oracle_method": "EXACT_BITWISE",
+ "coverpoints": [
+  "CP-ZIP-SRC_EVEN_ODD",
+  "CP-ZIP-DTYPE",
+  "CP-ZIP-DIR_PAIR"
+ ],
+ "legality": "LEGAL",
+ "priority": "P1",
+ "status": "DESIGNED",
+ "family": "zip",
+ "inputs": {
+  "dst0": [
+   40960,
+   45057,
+   40962,
+   45059,
+   40964,
+   45061,
+   40966,
+   45063,
+   40968,
+   45065,
+   40970,
+   45067,
+   40972,
+   45069,
+   40974,
+   45071
+  ],
+  "dst1": [
+   49152,
+   53249,
+   49154,
+   53251,
+   49156,
+   53253,
+   49158,
+   53255,
+   49160,
+   53257,
+   49162,
+   53259,
+   49164,
+   53261,
+   49166,
+   53263
+  ]
+ },
+ "shift": null,
+ "chain": [],
+ "note": "zip (interleave)",
+ "category": "directed",
+ "negative": false,
+ "out_shape": {
+  "n_out": 2,
+  "n_words_out": 16,
+  "order": [
+   "dst0",
+   "dst1"
+  ]
+ }
+}

@@ -1,0 +1,27 @@
+
+results/phase2_runs/r7-p2-20261207T032243Z/R7-mcolscatmax_ew-i32.idx_perm_2_0.dst_all_nonzero/buddy.o:	file format elf64-littleriscv
+
+Disassembly of section .text:
+
+0000000000000000 <probe_mcolscatmax_ew>:
+       0: 40000737     	lui	a4, 0x40000
+       4: 02070713     	addi	a4, a4, 0x20
+       8: a237002b     	msettyp	m0, a4
+       c: a385002b     	mls.rm	m0, a0
+      10: a23700ab     	msettyp	m1, a4
+      14: a38580ab     	mls.rm	m1, a1
+      18: a237012b     	msettyp	m2, a4
+      1c: a386012b     	mls.rm	m2, a2
+      20: 7820802b     	mcolscatmax.ew	m0, m1, m2
+      24: a3b6802b     	mss.rm	m0, a3
+      28: 8082         	ret
+      2a: 0001         	nop
+
+000000000000002c <ame_test_acquire>:
+      2c: a490052b     	ame.acquire	a0, zero
+      30: 8082         	ret
+      32: 0001         	nop
+
+0000000000000034 <ame_test_release>:
+      34: a4a0002b     	ame.release
+      38: 8082         	ret

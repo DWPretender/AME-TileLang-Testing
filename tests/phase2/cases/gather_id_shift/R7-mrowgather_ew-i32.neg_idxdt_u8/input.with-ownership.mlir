@@ -1,0 +1,38 @@
+// Phase-2 case R7-mrowgather_ew-i32.neg_idxdt_u8
+// mrowgather.ew  data=Int32  index=Uint8  legality=ILLEGAL
+!m = !llvm.target<"riscv.ztt.matrix", i32, 4, 4>
+!mx = !llvm.target<"riscv.ztt.matrix", i8, 4, 4>
+
+module {
+  func.func @probe_mrowgather_ew(
+      %src_ptr: !llvm.ptr,
+      %indices_ptr: !llvm.ptr,
+      %out0_ptr: !llvm.ptr
+  ) {
+    %desc = arith.constant 1073741856 : i64  // Int32 0x40000020
+    %xdesc = arith.constant 8 : i64  // Uint8 0x00000008
+    %dst_u = llvm.mlir.undef : !m
+    %dst_t = ame.msettyp %dst_u, %desc : (!m, i64) -> !m
+    %dst = ame.mls.rm %dst_t, %out0_ptr : (!m, !llvm.ptr) -> !m
+    %src_u = llvm.mlir.undef : !m
+    %src_t = ame.msettyp %src_u, %desc : (!m, i64) -> !m
+    %src = ame.mls.rm %src_t, %src_ptr : (!m, !llvm.ptr) -> !m
+    %indices_u = llvm.mlir.undef : !mx
+    %indices_t = ame.msettyp %indices_u, %xdesc : (!mx, i64) -> !mx
+    %indices = ame.mls.rm %indices_t, %indices_ptr : (!mx, !llvm.ptr) -> !mx
+    %result = ame.mrowgather.ew %dst, %src, %indices : (!m, !m, !mx) -> !m
+    ame.mss.rm %result, %out0_ptr : (!m, !llvm.ptr) -> ()
+    return
+  }
+
+  func.func @ame_test_acquire() -> i64 {
+    %zero = arith.constant 0 : i64
+    %owner = ame.acquire %zero : (i64) -> i64
+    return %owner : i64
+  }
+
+  func.func @ame_test_release() {
+    ame.release : () -> ()
+    return
+  }
+}

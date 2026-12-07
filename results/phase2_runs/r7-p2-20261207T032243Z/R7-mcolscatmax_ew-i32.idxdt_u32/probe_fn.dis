@@ -1,0 +1,16 @@
+
+0000000080000c10 <probe_mcolscatmax_ew>:
+80000c10: 40000737     	lui	a4, 0x40000
+80000c14: 02070713     	addi	a4, a4, 0x20
+80000c18: a237002b     	msettyp	m0, a4
+80000c1c: a385002b     	mls.rm	m0, a0
+80000c20: a23700ab     	msettyp	m1, a4
+80000c24: a38580ab     	mls.rm	m1, a1
+80000c28: 02000513     	li	a0, 0x20
+80000c2c: a235012b     	msettyp	m2, a0
+80000c30: a386012b     	mls.rm	m2, a2
+80000c34: 7820802b     	mcolscatmax.ew	m0, m1, m2
+80000c38: a3b6802b     	mss.rm	m0, a3
+80000c3c: 8082         	ret
+80000c3e: 0001         	nop
+

@@ -1,0 +1,74 @@
+{
+ "case_id": "R7-mrowunzip_ew-i32.same_value",
+ "instruction": "mrowunzip.ew",
+ "spec_section": "\u00a76.110 (p.148)",
+ "operand_contract": "ms1(src+dst), ms2(src+dst)",
+ "dtype": "i32",
+ "index_dtype": "n/a",
+ "shape": "4x4 (N=4, AME_NELEM=16, unit=32)",
+ "layout": "row-major logical square",
+ "input_generation_policy": "directed pattern",
+ "seed": null,
+ "boundary_category": "two inputs identical (distinct registers)",
+ "expected_behavior": "ms1[i,j] = A[2i,j]; ms1[i+N/2,j] = B[2i,j]; ms2[i,j] = A[2i+1,j]; ms2[i+N/2,j] = B[2i+1,j] (row unzip); every element is copied bit-for-bit in the common datatype representation (NaN payloads and signed zeros preserved) [inputs identical -> outputs identical]",
+ "oracle_method": "EXACT_BITWISE",
+ "coverpoints": [
+  "CP-ZIP-SAME_VALUE",
+  "CP-ZIP-DTYPE"
+ ],
+ "legality": "LEGAL",
+ "priority": "P1",
+ "status": "DESIGNED",
+ "family": "zip",
+ "inputs": {
+  "dst0": [
+   257,
+   258,
+   259,
+   260,
+   513,
+   514,
+   515,
+   516,
+   769,
+   770,
+   771,
+   772,
+   1025,
+   1026,
+   1027,
+   1028
+  ],
+  "dst1": [
+   257,
+   258,
+   259,
+   260,
+   513,
+   514,
+   515,
+   516,
+   769,
+   770,
+   771,
+   772,
+   1025,
+   1026,
+   1027,
+   1028
+  ]
+ },
+ "shift": null,
+ "chain": [],
+ "note": "",
+ "category": "directed",
+ "negative": false,
+ "out_shape": {
+  "n_out": 2,
+  "n_words_out": 16,
+  "order": [
+   "dst0",
+   "dst1"
+  ]
+ }
+}

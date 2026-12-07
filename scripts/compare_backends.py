@@ -133,6 +133,57 @@ def compare_sections(a, b):
     return verdict, "; ".join(detail)
 
 
+def elf_functions(path):
+    """{symbol: bytes} for the STT_FUNC symbols of an ELF64 relocatable object.
+
+    The bytes are exactly st_size long, i.e. WITHOUT the inter-function
+    alignment padding that compare_sections() keeps.  The two backends align
+    functions differently (Buddy-llc: 4 bytes, inserts a 2-byte `nop`; Ruyi:
+    2 bytes), so a multi-function object can be DIFF_SIZE at section level
+    while every instruction is identical (D-039).
+    """
+    with open(path, "rb") as f:
+        data = f.read()
+    if data[:4] != b"\x7fELF" or data[4] != 2 or data[5] != 1:
+        raise ValueError("%s: not an ELF64 little-endian file" % path)
+    e_shoff, = struct.unpack_from("<Q", data, 0x28)
+    e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", data, 0x3A)
+    hdrs = [struct.unpack_from("<IIQQQQIIQQ", data, e_shoff + i * e_shentsize) for i in range(e_shnum)]
+    funcs = {}
+    for h in hdrs:
+        if h[1] != 2:                                   # SHT_SYMTAB
+            continue
+        strtab = data[hdrs[h[6]][4]:hdrs[h[6]][4] + hdrs[h[6]][5]]      # sh_link -> strtab section
+        entsize = h[9] or 24
+        for k in range(h[5] // entsize):
+            st_name, st_info, st_other, st_shndx, st_value, st_size = struct.unpack_from("<IBBHQQ", data, h[4] + k * entsize)
+            if (st_info & 0xf) != 2 or st_size == 0 or st_shndx >= e_shnum:   # STT_FUNC, sized, defined
+                continue
+            sym = strtab[st_name:strtab.index(b"\x00", st_name)].decode()
+            if h[1] == 2 and hdrs[st_shndx][1] == 8:                     # function in a NOBITS section: nothing to compare
+                continue
+            funcs[sym] = data[hdrs[st_shndx][4] + st_value:hdrs[st_shndx][4] + st_value + st_size]
+    return funcs
+
+
+def compare_functions(bo, ro):
+    """Function-by-function comparison.  Returns (verdict, detail).
+    verdicts: IDENTICAL | DIFF_FUNC | MISSING_FUNC."""
+    fa, fr = elf_functions(bo), elf_functions(ro)
+    only_a, only_b = sorted(set(fa) - set(fr)), sorted(set(fr) - set(fa))
+    if only_a or only_b:
+        return "MISSING_FUNC", "functions only in buddy=%s only in ruyi=%s" % (only_a, only_b)
+    diffs = []
+    for sym in sorted(fa):
+        if fa[sym] != fr[sym]:
+            ua, ub = riscv_units(fa[sym]), riscv_units(fr[sym])
+            n = sum(1 for k in range(min(len(ua), len(ub))) if ua[k][1] != ub[k][1])
+            diffs.append("%s:%d vs %d bytes, %d units differ" % (sym, len(fa[sym]), len(fr[sym]), n))
+    if diffs:
+        return "DIFF_FUNC", "; ".join(diffs)
+    return "IDENTICAL", "%d functions byte-identical: %s" % (len(fa), ", ".join("%s(%d)" % (k, len(fa[k])) for k in sorted(fa)))
+
+
 def _flip_word(ba, idx):
     bb = bytearray(ba)
     for k in range(4):
@@ -221,17 +272,22 @@ def main():
             out.append([r["probe"], "MISSING_OBJECT", "buddy.o=%s ruyi.o=%s" % (os.path.exists(bo), os.path.exists(ro))])
             continue
         verdict, detail = compare_sections(elf_code_sections(bo), elf_code_sections(ro))
+        fverdict, fdetail = compare_functions(bo, ro)          # D-039: instruction bytes per function, padding excluded
         words_status[words_file(bo, os.path.join(d, "buddy.words"))] += 1
         words_status[words_file(ro, os.path.join(d, "ruyi.words"))] += 1
-        out.append([r["probe"], verdict, detail,
+        out.append([r["probe"], verdict, detail, fverdict, fdetail,
                     {"buddy_o_sha256": sha256_file(bo), "ruyi_o_sha256": sha256_file(ro),
                      "ll_sha256": sha256_file(os.path.join(d, "buddy.ll"))}])
     stem = args.out or os.path.join(args.run, "backend_compare")
     vc = Counter(e[1] for e in out)
+    fc = Counter(e[3] for e in out if len(e) > 4)
     block = {
         "method": "raw bytes of every SHF_EXECINSTR section of buddy.o vs ruyi.o (ELF64 parsed in Python; "
                   ".eh_frame/CFI and non-alloc metadata excluded); unit split: low 2 bits == 11 => 32-bit, else 16-bit",
-        "probes": len(out), "verdicts": dict(vc),
+        "method_functions": "per STT_FUNC symbol (st_size bytes, i.e. WITHOUT inter-function alignment padding): "
+                            "Buddy-llc aligns functions to 4 bytes (2-byte nop), Ruyi to 2 bytes -> section-level DIFF_SIZE "
+                            "can be alignment only (D-039)",
+        "probes": len(out), "verdicts": dict(vc), "function_verdicts": dict(fc),
         "buddy_objdump": "old-Ruyi %s -d --mattr=%s (only disassembler accepting both objects; evidence only)"
                          % (OLD_OBJDUMP, OD_MATTR),
         "old_objdump_sha256": sha256_file(OLD_OBJDUMP) if os.path.exists(OLD_OBJDUMP) else "MISSING",
@@ -241,11 +297,14 @@ def main():
     }
     json.dump(block, open(stem + ".json", "w"), indent=1)
     with open(stem + ".txt", "w") as f:
-        f.write("probe\tverdict\tdetail\n")
+        f.write("probe\tverdict\tdetail\tfunc_verdict\tfunc_detail\n")
         for e in out:
-            f.write("%s\t%s\t%s\n" % (e[0], e[1], e[2]))
+            if len(e) > 4:
+                f.write("%s\t%s\t%s\t%s\t%s\n" % (e[0], e[1], e[2], e[3], e[4]))
+            else:
+                f.write("%s\t%s\t%s\n" % (e[0], e[1], e[2]))
     print("self-test:", "ALL PASS (%d checks)" % len(st) if block["self_test_all_pass"] else st)
-    print("compared %d probes -> %s.json  verdicts: %s  words: %s" % (len(out), stem, dict(vc), dict(words_status)))
+    print("compared %d probes -> %s.json  section verdicts: %s  function verdicts: %s  words: %s" % (len(out), stem, dict(vc), dict(fc), dict(words_status)))
     return 0 if block["self_test_all_pass"] else 1
 
 

@@ -1,0 +1,75 @@
+{
+ "case_id": "R7-mreducemin_row-u32.near_overflow",
+ "instruction": "mreducemin.row",
+ "spec_section": "\u00a76.105 (p.143)",
+ "operand_contract": "md, ms1",
+ "dtype": "u32",
+ "index_dtype": "n/a",
+ "shape": "4x4 (N=4, AME_NELEM=16, unit=32)",
+ "layout": "row-major logical square",
+ "input_generation_policy": "directed pattern",
+ "seed": null,
+ "boundary_category": "near_overflow",
+ "expected_behavior": "D[i,:] = min over the row of A_D (ms1 converted to Md[md]); result broadcast to every column of that row; FP: first element seeds the fold, ascending order, comparisons in the destination domain; any NaN -> canonical quiet NaN; -0/+0 tie -> -0",
+ "oracle_method": "EXACT_BITWISE",
+ "coverpoints": [
+  "CP-REDUCE-NEAR_OVERFLOW",
+  "CP-REDUCE-PER_LINE_DIFF",
+  "CP-REDUCE-DTYPE",
+  "CP-REDUCE-DIR_PAIR"
+ ],
+ "legality": "LEGAL",
+ "priority": "P1",
+ "status": "DESIGNED",
+ "family": "reduce",
+ "inputs": {
+  "dst": [
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559
+  ],
+  "src": [
+   2147483547,
+   2147483551,
+   2147483555,
+   2147483559,
+   4294967196,
+   4294967192,
+   4294967188,
+   4294967184,
+   2147483547,
+   2147483551,
+   2147483555,
+   2147483559,
+   4294967196,
+   4294967192,
+   4294967188,
+   4294967184
+  ]
+ },
+ "shift": null,
+ "chain": [],
+ "note": "near_overflow",
+ "category": "directed",
+ "negative": false,
+ "out_shape": {
+  "n_out": 1,
+  "n_words_out": 16,
+  "order": [
+   "src"
+  ]
+ }
+}

@@ -256,3 +256,80 @@
 - 提交后复核：旧项目 `sha256sum -c old_project_full.sha256` → **rc=0，10525/10525**，文件数 10525；工具链 `environment_snapshot.sha256` → **rc=0**；快照 manifest → **233/233**；`Ztt-v0.6.fulltext.txt` 仍在本地（只读，sha256 `7d66f377a1453129…`）、已被忽略、`git log --all` 中 **0 次**提交；`*.pdf` 历史 0 次；仓库 5 个提交、0 个 remote。
 - 是否影响旧文件：否。
 - 状态：**Phase 1 完成。停止。等待人工确认（B1–B5）后再进入 Phase 2。**
+
+<!-- Phase 2 (2026-12-07 02:36 – ) -->
+
+## 2026-12-07 02:43 — Phase 2 — 开工：范围核定、基线复核与规范原文回核
+
+- 操作目的：用户批准进入 Phase 2（B5）。开工前重读任务书 Phase 2 原文（ln 330–467）、§18 Phase 2 补充（ln 1290–1303）、§16.2 gem5 证据要求（ln 1222–1239）、§17 ownership（ln 1241–1254）、§6 记录规范（ln 822–869）；复核仓库与哈希状态；把 Phase 1 中"规范已抄录、行为未测"的条款回原文逐字核实。
+- 检查的文件：任务书 v1.1（上述行号）；`git log`（6 个提交，工作树干净，无 remote）；旧项目全量哈希 **rc=0，10525/10525**；工具链 `environment_snapshot.sha256` **rc=0**；`docs/instruction_semantics.md`；`records/01_spec_and_dtype_review.md` §5；`records/00_phase_report.md` §3。
+- 回核的规范原文（`docs/_spec_extract/Ztt-v0.6.fulltext.txt`，行号）：§6.27 shift（2028–2050）`D[i,j] = (0 <= j+c < N) ? A[i,j+c] : zero(Md[md])`；§6.25 gather（1982–2006）dtype 不一致 → unsupported-datatype-tuple（UN，非异常）；§6.113 scatter（4052–4073）"ascending logical row-major order … reads the result staged by the preceding contribution"；§6.100 reduce-add（3695–3723）"No semantic-zero term is introduced"、FP 结合树实现定义；§6.28 unzip（2050–2082）"ms1 and ms2 must name distinct M registers; an equal pair raises an Illegal Instruction exception before any register is read or written"。
+- 新增文件：无（本条之前）。
+- 执行命令：`sha256sum -c … --quiet`；`git status/log`；`sed -n` 读原文；一次 MLIR 探针 `/tmp/opencode/p2_alias_probe/alias.mlir`（见下）。
+- 使用的工具版本：buddy-opt LLVM 24.0.0git；新 Ruyi clang 24.0.0git（`ruyi-xame/build/bin`，tarball 快照 `542365c9`，无 .git——这是 Phase 0 记录的既定事实，非环境变化）；旧 Ruyi clang 24.0.0git `d51ccae5`；gem5 25.1.1.1-dev（compiled Nov 18 2026）；Python 3.12.14。
+- 输入/输出 run_id：n/a（尚未运行用例）。
+- 结果：
+  1. **Ruyi 基线虚惊**：`git rev-parse` 对 `ruyi-xame` 无输出——因该目录从来不是 git 仓库（tarball），与 D-020 第 3 条一致；目录时间戳仍为 12 月 3 日。已查实，非问题。
+  2. **Phase 1 语义文档措辞更正**（`docs/instruction_semantics.md` §1.5）："No semantic-zero term is introduced" 原译"不引入语义零项"未说明后果；更正为"不以语义零作初值/附加项"，并写明后果（FP 列 `[−0,−0,−0,−0]` 的和须为 `−0`）。这是 Phase 3 oracle 的硬约束。
+  3. **规范核实结论**：scatter 重复索引的顺序**规范已定义**（不是 `SPEC_UNCLEAR`）→ D-031；gather/shift 的 dtype 不一致走 UN 而非异常；zip 的 `ms1==ms2` 是 20 条指令中**唯一**的 Illegal Instruction 路径。
+  4. **`ms1==ms2` 不可经 Dialect 构造**（D-032）：探针 `ame.mcolunzip.ew %x, %x`（同一 SSA 值）verify/lower rc=0；Buddy 与 Ruyi 两个后端都把它物化为两个**不同**的物理寄存器（`mcolunzip.ew m0, m1`）。后端不会产生相同寄存器号的编码。该负向用例登记为 `NOT_CONSTRUCTIBLE_VIA_DIALECT`。
+  5. **gem5 执行轨迹可用**（关闭 Phase 0 的 G2 缺口方法）：`gem5.opt -d <m5out> --debug-flags=Exec --debug-file=exec.log ame_config.py …`（debug 选项必须在 Python 脚本**之前**，否则 `argparse` 报 unrecognized arguments、rc=2——首次尝试即如此，已改正）。BF16 reduce 探针实测：rc=0，`exec.log` 28660 行 / 3.3 MB / 1.4 s；目标 PC `0x80000b08` 命中 2 次，轨迹行含 `ztt_mreducemin_col : Matrix : D={…}`（连结果矩阵都有）。
+- 发现的问题：本条 1（虚惊）、4（不可构造）、5（参数位置）均为过程发现；无工具链缺陷。
+- 修改的文件：`docs/instruction_semantics.md`（§1.5 措辞更正）；`records/decisions.md`（追加 D-029…D-033）。
+- 是否影响旧文件：否（探针与轨迹输出均在 `/tmp/opencode/p2_*`，旧项目 0 写入）。
+- 下一步：实现用例设计规格模块（每条指令专属 coverpoints + directed cases）→ 生成器 → 双后端编译 + gem5 执行 harness → 覆盖矩阵与用例清单 → 设计记录与阶段报告。
+
+## 2026-12-07 03:00 — Phase 2 — 用例设计规格与结构自检
+
+- 操作目的：实现 Phase 2 的核心交付——每条指令**专属**的 coverpoint 目录与 directed / constraint-based random 用例（任务书 ln 332–353：`不能只套一个通用矩阵模板`）。
+- 新增文件：`src/generators/design_base.py`（dtype/descriptor、由 `struct` 推导并在 import 时断言的 FP 位模式常量、4×4 矩阵与 packed 打包模型、索引模式、86 个 coverpoint 目录）；`src/generators/case_builders.py`（6 个族各自的 builder；1266 个用例）；`src/generators/selfcheck_design.py`（S1–S9 + G1–G4 结构不变量自检）。
+- 执行命令：`cd src/generators && python3 selfcheck_design.py` → **PASS，0 errors，12 warnings**。
+- 结果：
+  - 用例数 **1266**（20 条指令；gather 2×60、id 2×3、shift 2×45、zip 4×29、reduce 6×90–99、scatter 4×94）；其中 random **150**（全部带 seed）、负向 **14**（gather/scatter 的 FP 索引 ×12、id 的 FP 目的 ×2）。
+  - coverpoint **86 个全部被命中**（G1）；每条指令在其每个规范支持的 dtype 上均有用例（G2）；row/column 伙伴的用例后缀集合完全一致（G3）。
+  - 输入全部以**原始位模式**构造（`u32` 字），FP 常量由 `struct` 推导（`fp_encode` 对不可精确表示的值抛错），`rnd_elems` 禁止对 FP dtype 使用整数专用约束（防止"把整数当位模式"这类错误进入期望值）。
+- 过程问题（自伤，如实记录）：
+  1. 首版 `case_design.py` 一次写得过长，`build_reduce` 之后出现大量语法垃圾——**已删除并重写**为三个小文件，改为"写一小段、立即用解释器校验"。
+  2. FP 常量手算错误 2 处（f16 2^-11、bf16 2^-63），被 import 时自检与 `struct` 交叉核对抓到；随后自检**断言式子本身**又错了两次（尾数掩码算错、把"最大有限数"的指数条件写成"指数全 1"）——用 Python 逐子表达式打印定位后改正。常量本身最终 24/24 与 `struct` 一致。
+  3. 机械替换 `pack(idx_elems(...))` → `pack_idx(...)` 时括号配对反复出错，用正则盲改 4 次无效；最终用 `edit` 的 `replaceAll` 对具体字符串精确替换解决。教训：括号类修改不做盲改正则。
+  4. `edit` 工具 3 次漏传 `path` 参数（与 Phase 1 同一坑）。
+  5. builder 的真实缺陷（由自检抓到）：scatter `mixed_sign` 的负数未掩码为 u32（72 例）；引用了不存在的 `CP-SCATTER-MAG_MIX`（10 例）；oracle 说明文字误传进 `oracle=`（6 例）；reduce FP `add_order_dep` 与 scatter `staged_rounding` 对位模式做 Python 取负 `-C["big"]`（得到错误位模式）——新增 `neg(dt, v)`（翻转符号位）修正。全部修复后自检 PASS。
+- 发现的问题：无工具链缺陷。
+- 12 条 G2 警告（shift/zip/reduce 无负向用例）：这三族对 i32/u32/f32 在规范层**没有可构造的非法 tuple**；其唯一非法情形（FP16/BF16 packed）已由 Phase 1 的 30 个 UN 探针覆盖。作为设计判断登记 → D-034。
+- 是否影响旧文件：否。
+- 下一步：登记 D-034 → 生成器（MLIR + check.c + 输入字节）→ 双后端编译 + gem5 执行 harness → 覆盖矩阵 / 用例清单 → 设计记录。
+
+## 2026-12-07 03:30 — Phase 2 — 生成器 / 运行 harness / 正式全量运行（1258 例）
+
+- 操作目的：把 1258 个用例规格变成可执行探针，双后端编译、链接、gem5 执行并采集 §16.2/§17/§18 证据。
+- 新增文件：`src/generators/gen_cases.py`（用例 → MLIR + check.c + inputs.json + case.json；签名单一来源 `probe_params()`）；`src/runner/run_phase2.py`（并行 runner：lower/translate/llc/旧 Ruyi 汇编/新 Ruyi IR→asm→obj/链接/objdump/gem5+Exec 轨迹；每例 `result.json`；`run_meta.json` 含工具版本、gem5/配置/runtime glue 哈希、完整命令）；`tests/phase2/cases/{gather_id_shift,zip_unzip,reduction,scatter}/<case_id>/`（5033 文件）。
+- 修改文件：`scripts/compare_backends.py`（新增函数级对比层，段级方法与结论不变，D-039）。
+- 执行命令：`python3 src/generators/gen_cases.py --out tests/phase2`；`python3 src/runner/run_phase2.py --cases tests/phase2 --run results/phase2_runs/r7-p2-20261207T032243Z --jobs 24`；`python3 scripts/compare_backends.py --run results/phase2_runs/r7-p2-20261207T032243Z`。
+- 工具版本：Buddy-MLIR v0.1.9（buddy-opt LLVM 24.0.0git）；新 Ruyi clang 24.0.0git（tarball 542365c9）；旧 Ruyi clang 24.0.0git（AME_llvm d51ccae5）；gem5 25.1.1.1-dev（sha256 与 `records/environment_snapshot.sha256` 一致）。全部记录于 `run_meta.json`。
+- run_id：`r7-p2-20261207T032243Z`（结果目录 `results/phase2_runs/r7-p2-20261207T032243Z/`，约 543 MB，含未入库的 .o/.elf/m5out）。
+- 结果：
+  - **1258/1258 完成**：`COMPILED_RUN` 1238，`UN_OBSERVED` 20（全部负向用例，amestatus 恰为 0x1，md 未写）；0 个 COMPILE/LINK/RUN FAIL。耗时 114 s（24 并发）。
+  - 证据交叉核对（1258 例）：DUT 在 Exec 轨迹中恰好命中 1 次 ×1258；轨迹 PC 与静态反汇编 PC 一致 ×1258；无 trap；profile 行 `N=4 UDS=32 owner=0 MS=1` ×1258；acquire 后 owner=1、release 后 ameown=0 ×1258；输入数组回读与设计字节一致（id 指令无输入，记 N/A_NO_INPUTS）。
+  - `gem5_backend`：Buddy-LLVM ×1255，**Ruyi-LLVM ×3**（D-037 回退：Buddy 对象 `R_RISCV_HI20 out of range` 链接失败，lld 错误原文保留在 `result.json`）。
+  - 双后端机器码：段级 `DIFF_SIZE` ×1258（纯对齐填充，D-039）；**函数级 `IDENTICAL` ×1255，`DIFF_FUNC` ×3**（即 D-037 的 3 例，各差 1 条常量池寻址指令）。
+- 发现的问题：
+  1. **harness 自伤（已修）**：check.c 调用顺序与 MLIR 签名分别推导，gather 三个指针轮转错位，所有阶段 rc=0 仍"成功"——由每族抽样解码对照抓到（D-038）。改为 `probe_params()` 单一来源后修正。
+  2. `const` 输入数组传给 `uint32_t *` 触发 `-Werror`（改用显式转换，同 Phase 1 模板）。
+  3. `input_integrity` 对无输入的 id 指令误报 False（改 N/A_NO_INPUTS；6 条派生字段已按正确逻辑重算，原始证据未动）。
+  4. 后端差异（非 bug，D-037/D-039）：Buddy-llc 默认 small code model 的常量池绝对寻址 vs Ruyi medany 的 PC 相对寻址；以及函数对齐 4 vs 2 字节。
+  5. 设计文字错误（已修，D-038）：scatter `expected_behavior` 曾把坐标写反；`staged_rounding`/`max_chain` 的"同一坐标四元素"需按方向选取。
+- 是否影响旧文件：否（全部输出在新工作区；工具链/旧目录只读）。
+- 下一步：生成 `data/coverage_matrix.csv`、`data/test_case_manifest.jsonl`、`docs/test_strategy.md`、`records/02_test_design.md`；入库策略（.o/.elf/m5out 不入库，hash 入 manifest）；Phase 2 报告与提交。
+
+## 2026-12-07 03:42 — Phase 2 — 数据产品（coverage matrix / manifest / test_strategy / 02_test_design）与元数据修正
+
+- 操作目的：把 1258 例的设计与运行证据聚合成任务书要求的 4 个交付物；交叉核对文档中的每个数字。
+- 新增文件：`scripts/build_phase2_data.py`；`data/coverage_matrix.csv`、`data/coverage_matrix.md`、`data/test_case_manifest.jsonl`（1258 行 × 70 键）；`docs/test_strategy.md`；`records/02_test_design.md`。
+- 执行命令：`python3 scripts/build_phase2_data.py --cases tests/phase2 --run results/phase2_runs/r7-p2-20261207T032243Z` → exit 0，87/87 COVERED，0 PROBLEM。
+- 结果：
+  - manifest 的 §6 `status` 对全部 1258 例取 `INCONCLUSIVE`（oracle 未建，D-040）；Phase 2 执行词汇在 `phase2_status`。
+  - **元数据修正（D-041）**：`s_-9223372036854775808`（6 例）的 c = 0 而非 INT32_MIN，coverpoint 改 `SHIFT_ZERO`（gem5 实测与 `s_0` 逐字相同，实现正确）；12 个随机 shift 用例的 coverpoint 按实际 c 分类；scatter `tie_signed_zero`（4 例）描述按 add/max 区分。重新生成后 MLIR/check.c/inputs.json **0 字节差异**（逐文件比对），只同步 case.json 到 `tests/phase2` 与运行目录副本（180 文件，副本与真值 0 差异）。
+  - 负向 20 例验证：md 未写 & amestatus==1 & 无 trap & owner 正常 = 20/20；gather 负向常量输入保持 6/6。
+- 发现的问题：随机 seed 跨族重合 6 处（gather row vs shift row，见 02_test_design §5 #3），不影响可复现性，本轮不改；`inputs.json` 不自含 seed（02_test_design §5 #4）。
+- 是否影响旧文件：否。
+- 下一步：提交前检查（secret / 大文件 / __pycache__）、旧项目哈希复核、Phase 2 报告、提交并等待用户确认。

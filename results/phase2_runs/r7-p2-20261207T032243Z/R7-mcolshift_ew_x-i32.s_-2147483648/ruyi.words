@@ -1,0 +1,24 @@
+
+results/phase2_runs/r7-p2-20261207T032243Z/R7-mcolshift_ew_x-i32.s_-2147483648/ruyi.o:	file format elf64-littleriscv
+
+Disassembly of section .text:
+
+0000000000000000 <probe_mcolshift_ew_x>:
+       0: 40000637     	lui	a2, 0x40000
+       4: 02060613     	addi	a2, a2, 0x20
+       8: a236002b     	msettyp	m0, a2
+       c: a385802b     	mls.rm	m0, a1
+      10: a23600ab     	msettyp	m1, a2
+      14: a38500ab     	mls.rm	m1, a0
+      18: 80000537     	lui	a0, 0x80000
+      1c: 6815002b     	mcolshift.ew.x	m0, a0, m1
+      20: a3b5802b     	mss.rm	m0, a1
+      24: 8082         	ret
+
+0000000000000026 <ame_test_acquire>:
+      26: a490052b     	ame.acquire	a0, zero
+      2a: 8082         	ret
+
+000000000000002c <ame_test_release>:
+      2c: a4a0002b     	ame.release
+      30: 8082         	ret

@@ -1,0 +1,77 @@
+{
+ "case_id": "R7-mrowshift_ew_x-u32.random0",
+ "instruction": "mrowshift.ew.x",
+ "spec_section": "\u00a76.109 (p.147)",
+ "operand_contract": "md, rs1(scalar), ms2(data)",
+ "dtype": "u32",
+ "index_dtype": "n/a",
+ "shape": "4x4 (N=4, AME_NELEM=16, unit=32)",
+ "layout": "row-major logical square",
+ "input_generation_policy": "constraint-based random (seeded; final bytes saved)",
+ "seed": 2026121850,
+ "boundary_category": "random shift in [-12,12] / random 32-bit / random 64-bit",
+ "expected_behavior": "c = low 32 bits of rs1 interpreted as signed two's-complement; D[i,j] = (0 <= i+c < N) ? A[i, i+c] : zero(Md[md]); no wrap-around; zero = +0 for FP, 0 for integers; md fully overwritten",
+ "oracle_method": "EXACT_BITWISE",
+ "coverpoints": [
+  "CP-SHIFT-SHIFT_LOW32",
+  "CP-SHIFT-SRC_IDENT",
+  "CP-SHIFT-DST_SENTINEL",
+  "CP-SHIFT-DTYPE",
+  "CP-SHIFT-DIR_PAIR",
+  "CP-SHIFT-SHIFT_MIN_NZ"
+ ],
+ "legality": "LEGAL",
+ "priority": "P1",
+ "status": "DESIGNED",
+ "family": "shift",
+ "inputs": {
+  "dst": [
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559
+  ],
+  "src": [
+   2427491353,
+   150473731,
+   488298314,
+   1402445172,
+   1844612998,
+   3186006851,
+   3817402703,
+   3376036316,
+   3897220991,
+   3863538708,
+   278335043,
+   1076266612,
+   466478468,
+   2519201479,
+   3192322987,
+   3288313169
+  ]
+ },
+ "shift": 1,
+ "chain": [],
+ "note": "rs1 = 1 (0x1); c = low32 = 1",
+ "category": "random",
+ "negative": false,
+ "out_shape": {
+  "n_out": 1,
+  "n_words_out": 16,
+  "order": [
+   "src"
+  ]
+ }
+}

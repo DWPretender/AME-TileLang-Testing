@@ -1,0 +1,75 @@
+{
+ "case_id": "R7-mreducemax_row-bf16.random1",
+ "instruction": "mreducemax.row",
+ "spec_section": "\u00a76.103 (p.141)",
+ "operand_contract": "md, ms1",
+ "dtype": "bf16",
+ "index_dtype": "n/a",
+ "shape": "4x4 (N=4, AME_NELEM=16, unit=32)",
+ "layout": "row-major logical square; packed x2 (16-bit elements)",
+ "input_generation_policy": "constraint-based random (seeded; final bytes saved)",
+ "seed": 2026134051,
+ "boundary_category": "random small integers (exact sums)",
+ "expected_behavior": "D[i,:] = max over the row of A_D (ms1 converted to Md[md]); result broadcast to every column of that row; FP: first element seeds the fold, ascending order, comparisons in the destination domain; any NaN -> canonical quiet NaN; -0/+0 tie -> +0",
+ "oracle_method": "EXACT_BITWISE",
+ "coverpoints": [
+  "CP-REDUCE-PER_LINE_DIFF",
+  "CP-REDUCE-DTYPE",
+  "CP-REDUCE-DIR_PAIR",
+  "CP-REDUCE-PACKED_SQ1"
+ ],
+ "legality": "LEGAL",
+ "priority": "P1",
+ "status": "DESIGNED",
+ "family": "reduce",
+ "inputs": {
+  "dst": [
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559
+  ],
+  "src": [
+   1090568064,
+   1048592128,
+   3235921536,
+   3231760544,
+   1082179968,
+   3204497632,
+   1084276800,
+   3204464768,
+   1084244192,
+   1084244352,
+   1077985344,
+   1048625216,
+   1073791360,
+   3204464896,
+   3225468800,
+   1077985344
+  ]
+ },
+ "shift": null,
+ "chain": [],
+ "note": "",
+ "category": "random",
+ "negative": false,
+ "out_shape": {
+  "n_out": 1,
+  "n_words_out": 16,
+  "order": [
+   "src"
+  ]
+ }
+}

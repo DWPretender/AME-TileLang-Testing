@@ -1,0 +1,29 @@
+
+results/phase2_runs/r7-p2-20261207T032243Z/R7-mrowzip_ew-i32.rt_zu/buddy.o:	file format elf64-littleriscv
+
+Disassembly of section .text:
+
+0000000000000000 <probe_mrowzip_ew>:
+       0: 40000837     	lui	a6, 0x40000
+       4: 02080813     	addi	a6, a6, 0x20
+       8: a238002b     	msettyp	m0, a6
+       c: a385002b     	mls.rm	m0, a0
+      10: a23800ab     	msettyp	m1, a6
+      14: a38580ab     	mls.rm	m1, a1
+      18: 7010002b     	mrowzip.ew	m0, m1
+      1c: a3b6002b     	mss.rm	m0, a2
+      20: a3b680ab     	mss.rm	m1, a3
+      24: c610002b     	mrowunzip.ew	m0, m1
+      28: a3b7002b     	mss.rm	m0, a4
+      2c: a3b780ab     	mss.rm	m1, a5
+      30: 8082         	ret
+      32: 0001         	nop
+
+0000000000000034 <ame_test_acquire>:
+      34: a490052b     	ame.acquire	a0, zero
+      38: 8082         	ret
+      3a: 0001         	nop
+
+000000000000003c <ame_test_release>:
+      3c: a4a0002b     	ame.release
+      40: 8082         	ret

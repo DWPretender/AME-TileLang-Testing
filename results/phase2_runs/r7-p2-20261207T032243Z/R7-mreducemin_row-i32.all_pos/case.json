@@ -1,0 +1,74 @@
+{
+ "case_id": "R7-mreducemin_row-i32.all_pos",
+ "instruction": "mreducemin.row",
+ "spec_section": "\u00a76.105 (p.143)",
+ "operand_contract": "md, ms1",
+ "dtype": "i32",
+ "index_dtype": "n/a",
+ "shape": "4x4 (N=4, AME_NELEM=16, unit=32)",
+ "layout": "row-major logical square",
+ "input_generation_policy": "directed pattern",
+ "seed": null,
+ "boundary_category": "all_pos",
+ "expected_behavior": "D[i,:] = min over the row of A_D (ms1 converted to Md[md]); result broadcast to every column of that row; FP: first element seeds the fold, ascending order, comparisons in the destination domain; any NaN -> canonical quiet NaN; -0/+0 tie -> -0",
+ "oracle_method": "EXACT_BITWISE",
+ "coverpoints": [
+  "CP-REDUCE-ALL_POS",
+  "CP-REDUCE-DTYPE",
+  "CP-REDUCE-DIR_PAIR"
+ ],
+ "legality": "LEGAL",
+ "priority": "P1",
+ "status": "DESIGNED",
+ "family": "reduce",
+ "inputs": {
+  "dst": [
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559
+  ],
+  "src": [
+   10,
+   13,
+   16,
+   19,
+   17,
+   20,
+   23,
+   26,
+   24,
+   27,
+   30,
+   33,
+   31,
+   34,
+   37,
+   40
+  ]
+ },
+ "shift": null,
+ "chain": [],
+ "note": "all_pos",
+ "category": "directed",
+ "negative": false,
+ "out_shape": {
+  "n_out": 1,
+  "n_words_out": 16,
+  "order": [
+   "src"
+  ]
+ }
+}

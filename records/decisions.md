@@ -264,3 +264,140 @@
 - 决策：`.gitignore` 增加 `docs/_spec_extract/*.fulltext.txt`；文件本地保留、只读；说明与哈希写入 `docs/SPEC_EXTRACT.md`。`data/instruction_manifest.csv` 的 `spec_fulltext_line`/`spec_pdf_page` 与 `scripts/build_phase1_data.py` 的页脚断言读取该文件——在本机有效，在无该文件的克隆中这两列不可复核（已在 `docs/SPEC_EXTRACT.md` 注明）。语义结论所依赖的原文片段已抄录在 `docs/instruction_semantics.md`，随仓库入库。
 - 过程记录：登记哈希时手打错 1 位（`…ae452…`），经与文件核对发现并改为由文件写入。登记在案。
 - 决策人：OpenCode（依据 D-017 的一致解释）；用户若希望提取件入库（本地或私有仓库），可撤销本条——届时它尚未进入任何历史。日期：2026-12-05。状态：CLOSED（口径）；推送前检查项沿用 D-017（OPEN，待管理员）。
+
+---
+
+<!-- Phase 2 (2026-12-07 02:36 – ) -->
+
+## D-029 — 用户决定：批准进入 Phase 2；B1–B4 按已知悉处理
+
+- 事实：Phase 1 报告列出 B1（D-021 reduce×packed）、B2（D-023 FP reduce-add oracle 约束）、B3（F-01 历史 scatter 顺序）、B4（D-028 全文提取件不入库）、B5（批准 Phase 2）。用户回复"开始Phase2吧"（2026-12-07），未对 B1–B4 提出异议。
+- 解释：B5 = 批准。B1–B4 = 用户已知悉且未反对；Phase 2 按 D-021 / D-023 / D-022 / D-028 执行。
+- 替代解释：B1–B4 仍为 OPEN，等逐条确认。否定：用户在收到完整列表后直接批准进入下一阶段，逐条阻塞与用户意图不符。
+- 保留：B1、B2 涉及 oracle 范围，若用户后续提出异议，受影响的用例在 Phase 3 调整（Phase 2 只产出用例规格，不产出判定）。
+- 决策人：用户（B5）；OpenCode 登记 B1–B4 状态。日期：2026-12-07。状态：CLOSED。
+
+## D-030 — Phase 2 的范围：用例规格 + 编译/运行证据，不做数值判定
+
+- 规范原文和位置：任务书 §4 Phase 2（ln 330–467）："为每条指令建立 test plan……每条测试用例至少包含 `case_id`…`status`"；输出 `docs/test_strategy.md`、`data/coverage_matrix.csv`、`data/test_case_manifest.jsonl`、`records/02_test_design.md`。§18 Phase 2 补充（ln 1290–1303）：每个用例新增 `mlir_sha256`…`owner_release_status`。Phase 3（ln 469–498）才建 reference model 与 oracle。
+- 当前解释：Phase 2 交付**可执行的用例规格**（含输入字节、期望行为的文字/算式描述、coverpoints、legality），并为满足 §18 把每个用例**实际生成、过双后端编译链、链接、在 gem5 上执行一次**，以取得各项哈希与状态。Phase 2 **不**用参考模型判定数值对错；gem5 一栏只记录"是否执行/是否 trap/amestatus/输出字节"，判定留给 Phase 3。
+- 替代解释 A：Phase 2 只写文档，不执行。否定：§18 要求的 `mlir_sha256`/`buddy_object_sha256`/`backend_compare_verdict`/`gem5_status` 只有真正编译运行后才有，写不出来只能填 `NA`，违背"每个 case 绑定双后端证据"。
+- 替代解释 B：Phase 2 顺带写参考模型并判定。否定：任务书把 oracle 明确放在 Phase 3，且要求"每个 Phase 结束停止等待确认"；提前判定会绕过 Phase 3 的 gate。
+- 决策：按当前解释。
+- 决策人：OpenCode。日期：2026-12-07。状态：CLOSED。
+
+## D-031 — scatter 重复索引不是 `SPEC_UNCLEAR`：规范已定义确定顺序
+
+- 规范原文和位置：§6.113–6.116（fulltext ln 4061、4094、4127、4161）："Source elements are processed in **ascending logical row-major order**. The first contribution to a destination coordinate reads that coordinate's pre-instruction md value; a later contribution to the same coordinate reads the result **staged by the preceding contribution**. ms1 and ms2 retain their pre-instruction source values throughout." add 另有："every binary addition is rounded to Md[md] before its result is used by a later contribution to the same destination coordinate."
+- 任务书原文：§4.2.4（ln 460）："重复索引场景必须依据规范定义累积/冲突语义。若规范未定义并发冲突顺序，不得假定固定执行顺序；将该场景列为 `SPEC_UNCLEAR`，先做规范澄清。"
+- 当前解释：规范**已经**定义了冲突顺序（升序行主序 + 前一贡献的暂存结果），因此重复索引场景是**确定的**，`legality = LEGAL`，期望行为可精确写出；oracle 必须按该顺序逐贡献累加（整数：模 2^32；FP：每步舍入到 `Md[md]`）。不触发任务书的 `SPEC_UNCLEAR` 分支。
+- 替代解释 A：任何重复索引都列 `SPEC_UNCLEAR`。否定：任务书的条件是"**若**规范未定义"，而此处已定义。
+- 替代解释 B：实现可以按任意顺序处理重复贡献。否定：与原文"ascending logical row-major order……reads the result staged by the preceding contribution"直接矛盾；该句正是为了消除顺序自由度。
+- 证据：原文；gem5 源码 `zttExecuteScatter` 逐行主序循环（`ztt_arith.isa` 2014–2160 一带，Phase 1 只读核对）。
+- 对 oracle 的含义：整数 scatadd 的重复索引结果与顺序**无关**（模加可交换），但 FP scatadd 的结果**与顺序有关**（每步舍入）→ FP 重复索引用例必须按规范顺序建模，且可用于区分"是否逐步舍入"。
+- 决策人：OpenCode。日期：2026-12-07。状态：CLOSED。
+
+## D-032 — `ms1 == ms2` 的 Illegal Instruction 用例无法经 Dialect 路径构造
+
+- 规范原文和位置：§6.28/6.29/6.110/6.111（fulltext ln 2065、2098、3970、4002）："ms1 and ms2 must name distinct M registers; an equal pair raises an Illegal Instruction exception before any register is read or written." §6.1.1：仅由编码字段决定的约束 → Illegal Instruction（第 2 级），先于 dtype 检查。
+- 事实（本轮实测，`/tmp/opencode/p2_alias_probe/alias.mlir`）：MLIR 中给 zip 的两个操作数传**同一个 SSA 值**（`ame.mcolunzip.ew %x, %x`），`buddy-opt` verify/lower rc=0，intrinsic `llvm.riscv.ztt.mcolunzip.ew(%3, %3)`；Buddy 与 Ruyi 两个后端都把它物化为**两个不同的物理寄存器**（`mcolunzip.ew m0, m1`，m1 由 `mls.1r` 重新加载）。即：后端不会生成 `ms1 == ms2` 的编码。历史负向清单 N21（`operand_alias`）的 `expect_stage` 也为 `-`。
+- 当前解释：该约束针对**编码字段**（寄存器编号），而 Dialect → LLVM → 后端这条链没有表达"同一寄存器号"的手段；寄存器分配器不会把两个操作数分到同一寄存器。因此**在不得手写机器码、不得修改工具链的前提下，该 Illegal Instruction 用例不可构造**。
+- 替代解释 A：在汇编层手写 `.word`/`.insn` 构造该编码再链接运行。否定：这绕过了被测的 Dialect 路径（任务书的对象是 Dialect 工具链，不是手写汇编），且属于"自行构造工具链不产生的输入"——若要做应单列为**手写汇编专项**并由用户决定，不在 Phase 2 默认范围。
+- 替代解释 B：用 `llvm.inline_asm` 在 MLIR 内嵌该指令。否定：同 A；且 intrinsic/内联汇编混合会改变"双后端对比"的含义。
+- 决策：在用例清单中登记该 coverpoint，`legality = ILLEGAL`（规范层），`status = NOT_CONSTRUCTIBLE_VIA_DIALECT`，`priority = P3`，并在 `02_test_design.md` 列为证据缺口；**不**记为"已覆盖"。同值不同寄存器的 zip（`m0, m1` 内容相同）作为**合法**用例覆盖（规范允许，结果确定）。
+- 附带发现（供用户知悉）：两个后端对"同一 SSA 值用作两个操作数"的处理一致——都重新物化到第二个寄存器，代码字节是否相同由 Phase 2 的双后端对比给出。
+- 决策人：OpenCode；A/B 两个替代方案是否另立专项 → **待用户决定**。日期：2026-12-07。状态：CLOSED（Phase 2 范围内）；OPEN（手写汇编专项）。
+
+## D-033 — FP reduce-add 的 Phase 2 用例分两类：顺序无关（可精确判定）与顺序相关（仅记录）
+
+- 规范原文和位置：§6.100/6.101（ln 3695–3723 一带）："For a standard floating-point destination, the converted elements … are the leaves of an **implementation-defined association tree**. Every tree node adds two Md[md] values, rounds the result to Md[md]…For every other accepted destination, the first converted element initializes the running result and the remaining converted elements are consumed in ascending row-index order."
+- 关联：D-023（Phase 1 登记，B2 已知悉）。
+- 当前解释：FP reduce-add 用例按输入是否使**所有结合顺序结果相同**分两类：
+  - **A 类（顺序无关）**：输入使任意结合树得到逐位相同的结果（例：小整数精确和；全部为同一符号的零；含 NaN 的列——任一顺序都得 canonical qNaN）。这类用例 Phase 3 可**精确判定**。
+  - **B 类（顺序相关）**：输入使不同结合顺序产生不同舍入结果（例：大幅值与小幅值混合、`1e8 + (-1e8) + 1` 型）。这类用例 Phase 3 **不判定单一期望值**，只记录 DUT 输出，并校验它属于"全部合规结合顺序的结果集合"（Phase 3 用穷举 5 种二叉树形状计算集合）；集合外才判 FAIL。
+- 替代解释：给 B 类设固定容差。否定：任务书 Phase 3 原文"不得用过窄容差误报……不可仅为消除 FAIL 而调大容差"；且规范未给数值误差预算，容差无来源。
+- 证据：Phase 1 快查 18 探针（仅 A 类输入）960/960 一致——不能据此推断 gem5 的结合顺序。
+- 整数 reduce-add（i32/u32）：规范确定（首元素初始化、升序消费、模 2^32），Phase 3 精确判定，不分两类。
+- 决策人：OpenCode。日期：2026-12-07。状态：CLOSED（Phase 2 分类口径）；B 类的集合校验实现 → Phase 3。
+
+## D-034 — shift / zip / reduce 三族不设 dtype 负向用例（Phase 1 的 UN 探针即为其证据）
+
+- 规范原文和位置：§6.27/6.109（shift）与 §6.28/6.29/6.110/6.111（zip）："Packed datatypes are unsupported"；§6.100–6.105（reduce）未写 packed 限制（D-021 判为支持）。dtype 违规一律走 unsupported-datatype-tuple（UN），**不是异常**。
+- 当前解释：在本机（unit=32）上，shift/zip/reduce 对 i32/u32/f32 的全部组合都是规范支持的；唯一非法的 dtype 情形是 16 位 packed 类型（FP16/BF16/Int16）用于 shift/zip。这类"packed 用于 1D 非 reduce 指令 → UN=1"的行为已由 Phase 1 的 30 个 gem5 探针实测（`results/phase1_dtype_probe/gem5/full/`，30/30 UN=1，与规范零冲突）。Phase 2 不重复生成这些负向用例，而是在覆盖矩阵中把对应 coverpoint 的证据**引用**到 Phase 1 的探针。
+- 替代解释：Phase 2 为 shift/zip 各补 FP16/BF16 负向用例。否定：与 Phase 1 证据完全重复（同一 MLIR 结构、同一 descriptor、同一 gem5 模型），只增加运行量不增加信息；任务书要求"降低组合爆炸"。
+- 注意：reduce **没有** packed 负向（packed 对它合法）；zip 的 `ms1==ms2` Illegal Instruction 不可经 Dialect 构造（D-032）。
+- 决策人：OpenCode。日期：2026-12-07。状态：CLOSED。
+
+## D-035 — 用例的 `status` 词汇与 Phase 2 结束时的取值
+
+- 任务书 §8（ln 911 一带）与 Phase 6 定义 case 状态：\`PASS / FAIL / INCONCLUSIVE / UNSUPPORTED / NOT_RUN\`；§6.3 要求"不得把 UNSUPPORTED/NOT_RUN/INCONCLUSIVE 写成 PASS"。
+- 当前解释：Phase 2 **不做数值判定**（D-030），因此 Phase 2 结束时**任何用例都不得为 PASS**。取值口径：
+  - \`DESIGNED\`：已生成、尚未编译/执行；
+  - \`COMPILED_RUN\`：双后端编译成功、gem5 执行完成、输出了 OUT 行与轨迹命中（**仅表示证据齐备，不表示正确**）；
+  - \`COMPILE_FAIL_BUDDY\` / \`COMPILE_FAIL_RUYI\`：某后端编译失败（记录阶段）；
+  - \`RUN_FAIL\`：gem5 未正常退出 / 未命中目标指令 / 无 OUT；
+  - \`NOT_RUN\`：未执行；
+  - 负向用例另有 \`UN_OBSERVED\`（amestatus.UN=1 已观测，**不是** PASS；PASS/FAIL 判定属 Phase 3）。
+  \`PASS/FAIL/INCONCLUSIVE\` 由 Phase 3 的 oracle 写入。
+- 替代解释：Phase 2 直接把"gem5 输出与手算期望一致"写成 PASS。否定：Phase 2 没有独立参考模型（Phase 3 才建），手算不是 oracle；且会把"编译成功"与"正确"混为一谈。
+- 决策人：OpenCode。日期：2026-12-07。状态：CLOSED。
+
+## D-036 — P1-4 修正：packed 索引元素类型（Int16 / Uint8，本机 unit=32）对 gather/scatter 是 `SPEC_UNSUPPORTED`
+
+- 规范原文和位置：§6.25（fulltext ln 1993–1994）：**"md, ms1, and ms2 each contain exactly one logical square. Packed datatypes are unsupported."** Md[ms2] shall be an integer datatype；随后（ln 1996–1998）"The low 32 raw bits of each ms2 index element form an unsigned U32 value; higher element bits are ignored, and an element narrower than 32 bits is zero-extended." §6.107、§6.113–6.116 同构。
+- Phase 1 的记录（P1-4）："索引 dtype 只测 i32/u32；规范允许任意整数（含 <32 位零扩展）→ 覆盖边界，Phase 2 视范围决定"。
+- 当前解释（修正）："Packed datatypes are unsupported" 这一句适用于**全部三个操作数**，包括索引操作数 ms2。在本机（AME_UNIT_DATATYPE_SIZE=32）上，Int16 与 Uint8 是 packed（pack_factor 2 / 4），因此它们作为索引矩阵是 **unsupported datatype tuple → UN=1，目的不写**。"an element narrower than 32 bits is zero-extended" 描述的是**非 packed 的窄整数**（例如 unit=16 实现上的 Int16、unit=8 上的 Int8）如何形成 U32，不是对 packed 索引的许可。
+- 证据（本轮实测，`/tmp/opencode/p2_idxdt/`，MLIR `!llvm.target<"riscv.ztt.matrix", i16|i8, 4, 4>` 作索引）：Dialect verify/lower/translate/llc 全部 rc=0（即 Dialect 层**可以构造** packed 索引），生成 `mcolgather.ew m0, m1, m2`；gem5 执行：**i16 → AMESTATUS=0x1，u8 → AMESTATUS=0x1**，dst 16 格全部保持 sentinel `deadbeef`（目的未写）。与规范一致，零冲突。
+- 替代解释 A：窄索引类型合法，"零扩展"即其语义。否定：与同段第一句"Packed datatypes are unsupported"直接矛盾；且 gem5 实测 UN=1。
+- 替代解释 B：本机无法构造"非 packed 的窄整数索引"，因此"窄于 32 位零扩展"这一 coverpoint 在本机 **不可构造**（unit=32 下不存在非 packed 的 <32 位整数类型）。**采纳为事实记录**：该 coverpoint 标 `NOT_CONSTRUCTIBLE_ON_UNIT32`，不记为已覆盖。
+- 决策：Phase 2 中 gather/scatter 的 i16 / u8 索引用例全部改为**负向用例**（`legality=ILLEGAL`，`oracle=AMESTATUS_ONLY`，期望 UN=1 且目的不写），coverpoint 归入 `IDX_DTYPE`（索引 dtype 广度：i32/u32 合法；i16/u8 为 packed → 不支持）。
+- 决策人：OpenCode。日期：2026-12-07。状态：CLOSED。
+
+## D-037 — Buddy 对象链接失败时回退到 Ruyi 对象链接 + gem5（`gem5_backend=Ruyi-LLVM`），两种链接状态分别记录
+
+- 现象：Phase 2 首次全量试运行（1258 例）中 **3 例**（`R7-mcolshift_ew_x-i32.random0`、`R7-mcolshift_ew_x-u32.random0`、`R7-mrowshift_ew_x-f32.random0`）Buddy 对象**链接失败**：`ld.lld: error: buddy.o:(function probe_mcolshift_ew_x: .text+0x10): relocation R_RISCV_HI20 out of range: 524289 is not in [-524288, 524287]; references '.LCPI0_0'`。
+- 根因（只读分析 `buddy.s` / `ruyi.s` / `link.ld`）：这 3 例的随机 64 位 shift 标量无法由 `lui/addi/slli` 序列在少量指令内合成，llc 把它放进常量池 `.LCPI0_0`。**Buddy-llc**（历史管线 `-mtriple=riscv64 -target-abi=lp64d -mattr=+m,+xame,+xame-gem5`，无 `-mcmodel` → 默认 small code model）生成**绝对寻址** `lui a3, %hi(.LCPI0_0)` / `ld a2, %lo(.LCPI0_0)(a3)`，需要 `R_RISCV_HI20`（±512 KiB）；`link.ld` 把常量池放在距 `.text` 524289 字节处 → 超范围。**新 Ruyi**（`-mcmodel=medany`）生成 PC 相对 `auipc a3, %pcrel_hi(.LCPI0_0)` → 正常链接。能链接的随机 shift（如 383583363）是因为该值可被指令序列合成，未进常量池。
+- 当前解释：这是 **Buddy-llc 默认 code model 与历史 `link.ld` 布局的交互**，不是规范问题、不是 Dialect 问题、不是这 3 个 shift 值的语义问题（规范只看低 32 位）。不修改历史管线（`pilot/run.sh` 的 llc 参数不加 `-mcmodel`），不修改 `link.ld`。
+- 替代解释 A：给 Buddy-llc 加 `-mcmodel=medium`。否定：偏离被冻结的历史编译管线，且会改变所有 1258 例的 Buddy 机器码基线。替代解释 B：把这 3 例标 `LINK_FAIL` 结案。否定：Ruyi 对象可链接可运行，有证据可用，不应用"未运行"掩盖。替代解释 C：改随机 shift 的生成约束避开常量池。否定：随机 64 位标量正是 `SHIFT_LOW32` coverpoint 的要义。
+- 决策：runner 的链接阶段**先试 Buddy 对象**（历史路线，`gem5_backend=Buddy-LLVM`）；若链接失败且 Ruyi 对象已编译，则用**同一旧 Ruyi 链接器与同一链接参数**链接 Ruyi 对象并上 gem5，`gem5_backend=Ruyi-LLVM`。result.json 同时保留 `buddy_link_status=FAIL`（含 lld 错误原文）与 `ruyi_link_status=OK`；按 §16.2，**不得**声称 Buddy ELF 完成了 gem5 验证。status 仍按 D-035 取 `COMPILED_RUN`（证据齐备），`gem5_backend` 字段是区分依据。
+- 证据：`/tmp/opencode/p2_run_fb/`（scratch）；正式证据见 Phase 2 正式运行目录。Ruyi 对象与旧 Ruyi 链接器 ABI 兼容（`rv64gc_xame` 对象被 `rv64gcv_boscztt` 链接命令接受，rc=0）。
+- 后续（Phase 3+ 待定）：是否把这 3 例的 Buddy 侧机器码对比结果单独标注（`backend_compare_verdict` 仍可比，两 `.o` 都在）。
+- 决策人：OpenCode。日期：2026-12-07。状态：CLOSED（实现）；用户知悉即可。
+
+## D-038 — Phase 2 的 harness 健全性检查不等于 oracle 判定
+
+- 背景：runner 首版把 check.c 的调用顺序 `(out0, src, indices)` 与 MLIR 签名 `(src, indices, out0)` 分别推导，导致 gather 的三个指针**轮转错位**（dst 寄存器读到 indices、src 读到 sentinel、结果写到 `in_indices`），而所有阶段 rc=0、status=COMPILED_RUN——**编译成功 ≠ 运行正确**的活例子。
+- 当前解释：Phase 2 虽不做数值判定（D-030），但必须对**harness 自身**做健全性核对，否则 1258 例的证据全部无效。采取的做法：(a) 签名单一来源 `probe_params()`，MLIR 与 check.c 都从它派生；(b) 每族抽样 1–3 例，把 OUT 解码后与规范语义的**直觉预期**对照（id 的 0..3 广播、shift 的补零方向、zip 的交错与 round-trip 还原、reduce 的每线归约与 packed 双方块、scatter 的 `D[idx[i,j], j]` / `D[i, idx[i,j]]` 坐标）；(c) 自动化交叉核对（PC 匹配、输入完整性、owner 状态、LEGAL 用例 UN=0、ILLEGAL 用例 UN=1、DUT 命中恰 1 次、app exit）。
+- 替代解释：这些抽样对照就是 oracle，可据此写 PASS。**否定**：抽样 + 人眼 + 直觉不是独立参考模型，Phase 3 才建 oracle；Phase 2 任何用例不得为 PASS（D-035）。
+- 顺带修正：scatter 的 `expected_behavior` 文本曾把坐标写反（`D[idx[i,j], i]`），对照 §6.113 Operation 原文 `D[idx[i,j], j] += A[i,j]` 后改正；`staged_rounding` / `max_chain` 的"四个贡献落到同一坐标"在 col 方向应取行 0 的 4 个元素、row 方向应取列 0 的 4 个元素，已按方向分别构造。
+- 决策人：OpenCode。日期：2026-12-07。状态：CLOSED。
+
+## D-039 — 多函数对象的段级机器码对比把"函数对齐填充差异"判为 DIFF_SIZE；增加函数级（STT_FUNC）对比层
+
+- 现象：Phase 2 正式运行（1258 例）用 Phase 1 的 `scripts/compare_backends.py` 段级对比，结果 **1258/1258 `DIFF_SIZE`**（`.text` 58 vs 54），而 Phase 1 的 130 个探针是 130/130 `IDENTICAL`。
+- 根因（只读分析 `buddy.o` / `ruyi.o` 的反汇编与符号表）：两后端对**同一 `.ll`** 生成的**所有真实指令逐字节相同**。差异全部是**函数间对齐填充**：Buddy-llc 把函数对齐到 4 字节，在 `ame_test_acquire` 的 `c.ret`（2 字节）后插入 2 字节 `nop`（`0x0001`），并补齐 `.text` 尾部；Ruyi 对齐到 2 字节，不填充。Phase 1 的 `.o` 只含**一个**函数（`probe_*`，ownership helper 未编入对比对象）→ 无函数间填充 → IDENTICAL；Phase 2 的 MLIR 按 §17 含 ownership helper → `.o` 有 3 个函数 → 出现填充差异。
+- 当前解释：段级对比的 `DIFF_SIZE` 在多函数对象上**不能区分手指令差异与对齐差异**。这不是后端语义差异，也不改变 Phase 1 的结论（单函数对象无此问题）。
+- 决策：`compare_backends.py` **新增函数级对比层** `compare_functions()`（按 ELF 符号表的 `STT_FUNC` 符号切出 `st_size` 字节，逐函数比较，天然不含对齐填充），每条记录同时保留段级 `verdict` 与函数级 `func_verdict`，JSON 中分别汇总。原段级方法与结论**原样保留**，不改写历史。函数级层自测 3/3：(a) 对 `ruyi.o` 副本翻转 probe 内一个字 → `DIFF_FUNC`；(b) 原始对象对 → `IDENTICAL`；(c) 与 Phase 1 单函数对象比 → `MISSING_FUNC`。
+- 结果：函数级 **1255/1258 `IDENTICAL`**，3 例 `DIFF_FUNC`（各差 1 条指令）——恰为 D-037 的 3 个 shift 常量池用例（Buddy `lui %hi(.LCPI0_0)` vs Ruyi `auipc %pcrel_hi(.LCPI0_0)`）。同一根因同时解释了机器码差异与 Buddy 侧链接失败。
+- 替代解释：把段级 `DIFF_SIZE` 直接当作"后端机器码不一致"上报。否定：会掩盖 1255 例指令完全一致的事实，且与 Phase 1 结论表面矛盾而无解释。
+- 口径：`IDENTICAL`（任一层级）只证明两后端对同一 IR 的机器码相同，**不等于** gem5 语义正确（§16.2）；Phase 2 的 status 不因此改变（D-035）。
+- 决策人：OpenCode。日期：2026-12-07。状态：CLOSED。
+
+## D-040 — Phase 2 结束时 manifest 的 §6 `status` 取 `INCONCLUSIVE`；Phase 2 执行词汇放 `phase2_status`
+
+- 规范原文：任务书 ln 723「case 状态：PASS / FAIL / INCONCLUSIVE / UNSUPPORTED / NOT_RUN」；ln 308「`INCONCLUSIVE`：环境、oracle 或执行原因无法判定」；ln 1407「不将 `UNSUPPORTED`、`NOT_RUN`、`INCONCLUSIVE` 伪装为 PASS」。
+- 当前解释：Phase 2 不建 oracle（D-030），但 1258 例已在 gem5 上**实际执行**并采集完整证据——取 `NOT_RUN` 不实（已运行）；取 `PASS` 违反 D-035；`INCONCLUSIVE` 的定义"oracle … 无法判定"精确描述当前状态（oracle 未建）。
+- 替代解释 A：用自造词 `DESIGNED` / `COMPILED_RUN` 作 §6 `status`。否定：不在规范词汇内，下游统计（§19 的 PASS/FAIL/INCONCLUSIVE 计数）无法消费。替代解释 B：全部 `NOT_RUN`。否定：与运行证据矛盾。
+- 决策：`data/test_case_manifest.jsonl` 的 `status` 字段按 §6 词汇取值：已执行用例（Phase 2 词汇 `COMPILED_RUN` / `UN_OBSERVED`）→ **`INCONCLUSIVE`**，`status_reason` 写明"oracle not built yet (Phase 3)"；若 Phase 2 词汇为 `NOT_RUN` / `*_FAIL` → `NOT_RUN`。设计期词汇 `DESIGNED` 移入 `design_status`；Phase 2 执行词汇保留在 `phase2_status`（D-035）。`tests/phase2/.../case.json` 内的 `status=DESIGNED` 是设计产物原值，**不改写**，以 `scripts/build_phase2_data.py` 的映射为准。
+- 负向用例（20 例）同样 `INCONCLUSIVE`：观察到 UN=1 是预期行为的**观察**，不是 oracle 判定；Phase 3 用 `AMESTATUS_ONLY` oracle 判定。
+- 决策人：OpenCode。日期：2026-12-07。状态：CLOSED。
+
+## D-041 — shift 用例 coverpoint 元数据修正（INT64_MIN → `SHIFT_ZERO`；随机用例按实际 c 分类）；scatter `tie_signed_zero` 描述按 add/max 区分
+
+- 现象 1：`R7-m{col,row}shift.ew.x-<dt>.s_-9223372036854775808`（6 例）的 `boundary_category` 写 "low 32 bits = 0 -> INT32_MIN"（自相矛盾），coverpoint 标 `SHIFT_OUT + SHIFT_INT32_MIN`。规范 §6.27：c = rs1 **低 32 位**有符号解释；INT64_MIN 的低 32 位 = 0 → **c = 0（恒等）**。gem5 实测输出与 `s_0` 逐字相同、`amestatus=0`——**实现正确，设计元数据错误**。
+- 现象 2：随机 shift 用例（12 例）coverpoint 硬编码 `SHIFT_OUT`，但随机 c 可能落在 `[-N, N)`。
+- 现象 3：scatter `f32.tie_signed_zero`（4 例）的 `boundary_category` 对 max 指令也写成 add 的公式。
+- 当前解释：三处均为**纯元数据错误**；输入字节、MLIR、check.c、case_id、运行证据全部不受影响（重新生成后 MLIR/check.c/inputs.json **0 字节差异**，已逐文件比对）。
+- 决策：修正 builder（并在 builder 内加断言：`c==0 ⇔ SHIFT_ZERO`、`|c|≥N ⇔ SHIFT_OUT`；随机用例按实际 c 计算 coverpoint；`note` 写出 rs1 原值与 c），重新生成 case.json，同步到 `tests/phase2`（设计真值）与运行目录副本（`result.json` 不含这些字段，无需改）。运行目录副本与设计真值逐文件一致（0 差异）。修正后 coverpoint 87/87 仍 COVERED；`SHIFT_INT32_MIN` 现在精确地只由 6 个真正的 INT32_MIN 用例命中。
+- 替代解释：不修正，在文档里加注。否定：coverpoint 是 Phase 3 oracle 与变异测试的选择依据，错的 coverpoint 会让 `SHIFT_ZERO`/`SHIFT_OUT` 的"覆盖"声明失真。
+- 决策人：OpenCode。日期：2026-12-07。状态：CLOSED。

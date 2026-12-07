@@ -1,0 +1,17 @@
+
+0000000080000c24 <probe_mcolscatadd_ew>:
+80000c24: 20300737     	lui	a4, 0x20300
+80000c28: 12070713     	addi	a4, a4, 0x120
+80000c2c: a237002b     	msettyp	m0, a4
+80000c30: a385002b     	mls.rm	m0, a0
+80000c34: a23700ab     	msettyp	m1, a4
+80000c38: a38580ab     	mls.rm	m1, a1
+80000c3c: 40000537     	lui	a0, 0x40000
+80000c40: 02050513     	addi	a0, a0, 0x20
+80000c44: a235012b     	msettyp	m2, a0
+80000c48: a386012b     	mls.rm	m2, a2
+80000c4c: 7420802b     	mcolscatadd.ew	m0, m1, m2
+80000c50: a3b6802b     	mss.rm	m0, a3
+80000c54: 8082         	ret
+80000c56: 0001         	nop
+

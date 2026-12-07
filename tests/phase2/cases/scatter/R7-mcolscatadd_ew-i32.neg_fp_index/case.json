@@ -1,0 +1,92 @@
+{
+ "case_id": "R7-mcolscatadd_ew-i32.neg_fp_index",
+ "instruction": "mcolscatadd.ew",
+ "spec_section": "\u00a76.114 (p.152)",
+ "operand_contract": "md(src+dst), ms1(values), ms2(indices)",
+ "dtype": "i32",
+ "index_dtype": "f32",
+ "shape": "4x4 (N=4, AME_NELEM=16, unit=32)",
+ "layout": "row-major logical square",
+ "input_generation_policy": "directed pattern",
+ "seed": null,
+ "boundary_category": "negative: FP index matrix",
+ "expected_behavior": "SPEC \u00a76.113\u20136.116: 'Md[ms2] shall be an integer datatype; otherwise the operation is an unsupported datatype tuple.' -> amestatus.UN = 1, md NOT written (dst keeps its pre-instruction value); NO exception",
+ "oracle_method": "AMESTATUS_ONLY",
+ "coverpoints": [
+  "CP-SCATTER-NEG_FP_IDX"
+ ],
+ "legality": "ILLEGAL",
+ "priority": "P2",
+ "status": "DESIGNED",
+ "family": "scatter",
+ "inputs": {
+  "dst": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "values": [
+   7,
+   7,
+   7,
+   7,
+   7,
+   7,
+   7,
+   7,
+   7,
+   7,
+   7,
+   7,
+   7,
+   7,
+   7,
+   7
+  ],
+  "indices": [
+   0,
+   1065353216,
+   1073741824,
+   1077936128,
+   0,
+   1065353216,
+   1073741824,
+   1077936128,
+   0,
+   1065353216,
+   1073741824,
+   1077936128,
+   0,
+   1065353216,
+   1073741824,
+   1077936128
+  ]
+ },
+ "shift": null,
+ "chain": [],
+ "note": "",
+ "category": "directed",
+ "negative": true,
+ "out_shape": {
+  "n_out": 1,
+  "n_words_out": 16,
+  "order": [
+   "dst",
+   "values",
+   "indices"
+  ]
+ }
+}

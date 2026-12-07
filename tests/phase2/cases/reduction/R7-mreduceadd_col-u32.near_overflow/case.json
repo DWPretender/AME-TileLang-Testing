@@ -1,0 +1,75 @@
+{
+ "case_id": "R7-mreduceadd_col-u32.near_overflow",
+ "instruction": "mreduceadd.col",
+ "spec_section": "\u00a76.100 (p.138)",
+ "operand_contract": "md, ms1",
+ "dtype": "u32",
+ "index_dtype": "n/a",
+ "shape": "4x4 (N=4, AME_NELEM=16, unit=32)",
+ "layout": "row-major logical square",
+ "input_generation_policy": "directed pattern",
+ "seed": null,
+ "boundary_category": "near_overflow",
+ "expected_behavior": "D[:,j] = sum over the column of A_D (ms1 converted to Md[md]); result broadcast to every row of that column; integer: first element initialises, remaining consumed in ascending index order, wrap mod 2^32; FP: implementation-defined association tree, each node rounded to Md[md], NO semantic-zero term ([-0]*4 -> -0)",
+ "oracle_method": "EXACT_BITWISE",
+ "coverpoints": [
+  "CP-REDUCE-NEAR_OVERFLOW",
+  "CP-REDUCE-PER_LINE_DIFF",
+  "CP-REDUCE-DTYPE",
+  "CP-REDUCE-DIR_PAIR"
+ ],
+ "legality": "LEGAL",
+ "priority": "P1",
+ "status": "DESIGNED",
+ "family": "reduce",
+ "inputs": {
+  "dst": [
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559
+  ],
+  "src": [
+   2147483547,
+   2147483551,
+   2147483555,
+   2147483559,
+   4294967196,
+   4294967192,
+   4294967188,
+   4294967184,
+   2147483547,
+   2147483551,
+   2147483555,
+   2147483559,
+   4294967196,
+   4294967192,
+   4294967188,
+   4294967184
+  ]
+ },
+ "shift": null,
+ "chain": [],
+ "note": "near_overflow",
+ "category": "directed",
+ "negative": false,
+ "out_shape": {
+  "n_out": 1,
+  "n_words_out": 16,
+  "order": [
+   "src"
+  ]
+ }
+}
