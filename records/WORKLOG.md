@@ -764,3 +764,10 @@
 5. 临时克隆里做对照，**每次运行前**都要确认被测脚本是工作树版本（`cmp`），负向场景要先确认“破坏确实发生”（删除的文件要真的存在），`2>/dev/null` 会吞掉“破坏未发生”的证据。
 
 **停点**：三项执行完毕，证据归档，待提交（见下一节提交后复核）。按任务书 §8 **停在 Phase 6，等待用户人工检查后再进入 Phase 7**。待用户复核：R7-003 / R7-004 的 §18 分类；R7-002 的状态词汇；4 个上游 issue 是否提交 GitHub（由管理员在另一台机器决定）。
+
+### 2026-12-07 11:39 — “都执行”后续提交后复核（`b697d2e0b`）
+
+- 提交 `b697d2e0b`：145 个新增文件（8.6 MB，最大为 3.3 MB 的 `sweep.jsonl` 原始证据；`.gitignore` 已排除 m5out / `.o` / `.elf` / 完整 `.dis`）+ 7 个修改文件。append-only 证明：WORKLOG `-0 / +32`、decisions `-0 / +14`、triage `-0 / +47`（历史行零删除；R7-001 改 1 行状态、README 改 3 行索引 / 状态段，均经审阅）。提交后工作树干净。
+- 在**已提交状态**重跑：`check_phase5_closeout.py` **39/39**（4 条 git 断言逐条 PASS；HEAD 中 `run_phase2.py` 的 blob == pin `87d59db7ae1e0adac71ac80d8bbc8388f1b413f3`）；`check_phase_errata.py` 三个清单均与注册一致（phase3 FAILED=2、phase4 0、phase5 3）；旧项目 10525 / 环境 15 哈希 rc=0；历史 run `r7-p2-20261207T032243Z`、`data/`、`tests/` 零改动；无 `__pycache__` 残留。
+- 本节本身是一次仅含 WORKLOG 追加的小提交（append-only）。
+- **停点不变**：按任务书 §8 停在 Phase 6，等待用户人工检查后再进入 Phase 7。
