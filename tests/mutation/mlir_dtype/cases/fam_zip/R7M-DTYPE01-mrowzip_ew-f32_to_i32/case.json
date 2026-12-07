@@ -1,0 +1,80 @@
+{
+ "case_id": "R7M-DTYPE01-mrowzip_ew-f32_to_i32",
+ "instruction": "mrowzip.ew",
+ "spec_section": "\u00a76.111 (p.149)",
+ "operand_contract": "ms1(src+dst), ms2(src+dst)",
+ "dtype": "f32",
+ "index_dtype": "n/a",
+ "shape": "4x4 (N=4, AME_NELEM=16, unit=32)",
+ "layout": "row-major logical square",
+ "input_generation_policy": "constraint-based random (seeded; final bytes saved)",
+ "seed": 2026122951,
+ "boundary_category": "random 32-bit bit patterns (f32: incl. NaN/Inf payloads)",
+ "expected_behavior": "ms1[2i,j] = A[i,j]; ms1[2i+1,j] = B[i,j]; ms2[2i,j] = A[i+N/2,j]; ms2[2i+1,j] = B[i+N/2,j] (row zip); every element is copied bit-for-bit in the common datatype representation (NaN payloads and signed zeros preserved)",
+ "oracle_method": "EXACT_BITWISE",
+ "coverpoints": [
+  "CP-ZIP-SRC_SPLIT",
+  "CP-ZIP-DTYPE",
+  "CP-ZIP-DIR_PAIR",
+  "CP-ZIP-FP_SPECIAL_BITS"
+ ],
+ "legality": "LEGAL",
+ "priority": "P1",
+ "status": "DESIGNED_MUTANT",
+ "family": "zip",
+ "inputs": {
+  "dst0": [
+   3151870790,
+   833908033,
+   2357910662,
+   2853393196,
+   575078643,
+   1957873798,
+   3500071707,
+   415661769,
+   4265081518,
+   1784896893,
+   664560947,
+   315841575,
+   2829426243,
+   1841333481,
+   884082937,
+   2540057981
+  ],
+  "dst1": [
+   2974179367,
+   1941930438,
+   3778950381,
+   4248858324,
+   2362862575,
+   3542519372,
+   3911620288,
+   492789133,
+   4072594776,
+   1008424324,
+   2995383538,
+   2234035068,
+   3957169833,
+   2197475853,
+   452260002,
+   2130225458
+  ]
+ },
+ "shift": null,
+ "chain": [],
+ "note": "",
+ "category": "random",
+ "negative": false,
+ "out_shape": {
+  "n_out": 2,
+  "n_words_out": 16,
+  "order": [
+   "dst0",
+   "dst1"
+  ]
+ },
+ "phase": "5-mutation-mlir",
+ "mutant_of": "R7-mrowzip_ew-f32.random1",
+ "mutant_id": "M-DTYPE-01",
+ "mutant_change": "data descriptor f32 (0x20300120) -> i32 (0x40000020); instruction / element type / harness / inputs unchanged"
+}

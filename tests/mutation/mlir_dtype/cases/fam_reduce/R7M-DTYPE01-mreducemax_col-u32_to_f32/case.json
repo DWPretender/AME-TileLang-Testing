@@ -1,0 +1,78 @@
+{
+ "case_id": "R7M-DTYPE01-mreducemax_col-u32_to_f32",
+ "instruction": "mreducemax.col",
+ "spec_section": "\u00a76.102 (p.140)",
+ "operand_contract": "md, ms1",
+ "dtype": "u32",
+ "index_dtype": "n/a",
+ "shape": "4x4 (N=4, AME_NELEM=16, unit=32)",
+ "layout": "row-major logical square",
+ "input_generation_policy": "constraint-based random (seeded; final bytes saved)",
+ "seed": 2026132001,
+ "boundary_category": "random small integers (exact sums)",
+ "expected_behavior": "D[:,j] = max over the column of A_D (ms1 converted to Md[md]); result broadcast to every row of that column; FP: first element seeds the fold, ascending order, comparisons in the destination domain; any NaN -> canonical quiet NaN; -0/+0 tie -> +0",
+ "oracle_method": "EXACT_BITWISE",
+ "coverpoints": [
+  "CP-REDUCE-PER_LINE_DIFF",
+  "CP-REDUCE-DTYPE",
+  "CP-REDUCE-DIR_PAIR"
+ ],
+ "legality": "LEGAL",
+ "priority": "P1",
+ "status": "DESIGNED_MUTANT",
+ "family": "reduce",
+ "inputs": {
+  "dst": [
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559
+  ],
+  "src": [
+   1,
+   0,
+   8,
+   4294967290,
+   2,
+   6,
+   4294967288,
+   1,
+   8,
+   4,
+   4,
+   4294967291,
+   4294967291,
+   7,
+   4294967289,
+   4294967295
+  ]
+ },
+ "shift": null,
+ "chain": [],
+ "note": "",
+ "category": "random",
+ "negative": false,
+ "out_shape": {
+  "n_out": 1,
+  "n_words_out": 16,
+  "order": [
+   "src"
+  ]
+ },
+ "phase": "5-mutation-mlir",
+ "mutant_of": "R7-mreducemax_col-u32.random1",
+ "mutant_id": "M-DTYPE-01",
+ "mutant_change": "data descriptor u32 (0x00000020) -> f32 (0x20300120); instruction / element type / harness / inputs unchanged"
+}

@@ -1,0 +1,79 @@
+{
+ "case_id": "R7M-DTYPE01-mcolzip_ew-u32_to_f32",
+ "instruction": "mcolzip.ew",
+ "spec_section": "\u00a76.29 (p.67)",
+ "operand_contract": "ms1(src+dst), ms2(src+dst)",
+ "dtype": "u32",
+ "index_dtype": "n/a",
+ "shape": "4x4 (N=4, AME_NELEM=16, unit=32)",
+ "layout": "row-major logical square",
+ "input_generation_policy": "constraint-based random (seeded; final bytes saved)",
+ "seed": 2026121901,
+ "boundary_category": "random 32-bit bit patterns (f32: incl. NaN/Inf payloads)",
+ "expected_behavior": "ms1[i,2j] = A[i,j]; ms1[i,2j+1] = B[i,j]; ms2[i,2j] = A[i,N/2+j]; ms2[i,2j+1] = B[i,N/2+j] (column zip); row zip: ms1[2i,j] = A[i,j]; ms1[2i+1,j] = B[i,j]; ms2[2i,j] = A[i+N/2,j]; ms2[2i+1,j] = B[i+N/2,j]; every element is copied bit-for-bit in the common datatype representation (NaN payloads and signed zeros preserved)",
+ "oracle_method": "EXACT_BITWISE",
+ "coverpoints": [
+  "CP-ZIP-SRC_SPLIT",
+  "CP-ZIP-DTYPE",
+  "CP-ZIP-DIR_PAIR"
+ ],
+ "legality": "LEGAL",
+ "priority": "P1",
+ "status": "DESIGNED_MUTANT",
+ "family": "zip",
+ "inputs": {
+  "dst0": [
+   4048737418,
+   2203485111,
+   1131998286,
+   1657965785,
+   1420360961,
+   2730675178,
+   1070686637,
+   3275594273,
+   431409423,
+   1016458376,
+   2405973827,
+   2697412852,
+   957660106,
+   3027241682,
+   3418828689,
+   2692539092
+  ],
+  "dst1": [
+   2570428952,
+   2299786656,
+   2940229917,
+   2054090607,
+   3650620346,
+   3190566813,
+   3410864220,
+   3052283138,
+   2309112873,
+   3270099622,
+   2031012355,
+   2761632357,
+   301392911,
+   8469314,
+   2921398142,
+   3642151004
+  ]
+ },
+ "shift": null,
+ "chain": [],
+ "note": "",
+ "category": "random",
+ "negative": false,
+ "out_shape": {
+  "n_out": 2,
+  "n_words_out": 16,
+  "order": [
+   "dst0",
+   "dst1"
+  ]
+ },
+ "phase": "5-mutation-mlir",
+ "mutant_of": "R7-mcolzip_ew-u32.random1",
+ "mutant_id": "M-DTYPE-01",
+ "mutant_change": "data descriptor u32 (0x00000020) -> f32 (0x20300120); instruction / element type / harness / inputs unchanged"
+}

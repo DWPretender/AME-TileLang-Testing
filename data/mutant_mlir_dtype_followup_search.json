@@ -1,0 +1,253 @@
+[
+ {
+  "case_id": "R7M-DTYPE01-mcolscatadd_ew-i32_to_u32",
+  "instruction": "mcolscatadd.ew",
+  "orig_dtype": "i32",
+  "new_dtype": "u32",
+  "search": "ORACLE_CANNOT_DISTINGUISH",
+  "probes": 400
+ },
+ {
+  "case_id": "R7M-DTYPE01-mcolscatadd_ew-u32_to_i32",
+  "instruction": "mcolscatadd.ew",
+  "orig_dtype": "u32",
+  "new_dtype": "i32",
+  "search": "ORACLE_CANNOT_DISTINGUISH",
+  "probes": 400
+ },
+ {
+  "case_id": "R7M-DTYPE01-mcolscatmax_ew-f32_to_i32",
+  "instruction": "mcolscatmax.ew",
+  "orig_dtype": "f32",
+  "new_dtype": "i32",
+  "search": "ORACLE_CAN_DISTINGUISH",
+  "followup_case": "R7M-DTYPE01F-mcolscatmax_ew-f32_to_i32-f6",
+  "probe": {
+   "policy": "boundary_last_element",
+   "policy2": "head_heavy",
+   "index_policy": "index_reverse",
+   "seed": 6
+  },
+  "oracle_orig_first_word": "7f7fffff",
+  "oracle_new_first_word": "7f7fffff",
+  "n_diff_words": 2
+ },
+ {
+  "case_id": "R7M-DTYPE01-mreduceadd_col-i32_to_u32",
+  "instruction": "mreduceadd.col",
+  "orig_dtype": "i32",
+  "new_dtype": "u32",
+  "search": "ORACLE_CANNOT_DISTINGUISH",
+  "probes": 400
+ },
+ {
+  "case_id": "R7M-DTYPE01-mreduceadd_col-u32_to_i32",
+  "instruction": "mreduceadd.col",
+  "orig_dtype": "u32",
+  "new_dtype": "i32",
+  "search": "ORACLE_CANNOT_DISTINGUISH",
+  "probes": 400
+ },
+ {
+  "case_id": "R7M-DTYPE01-mreduceadd_row-i32_to_u32",
+  "instruction": "mreduceadd.row",
+  "orig_dtype": "i32",
+  "new_dtype": "u32",
+  "search": "ORACLE_CANNOT_DISTINGUISH",
+  "probes": 400
+ },
+ {
+  "case_id": "R7M-DTYPE01-mreduceadd_row-u32_to_i32",
+  "instruction": "mreduceadd.row",
+  "orig_dtype": "u32",
+  "new_dtype": "i32",
+  "search": "ORACLE_CANNOT_DISTINGUISH",
+  "probes": 400
+ },
+ {
+  "case_id": "R7M-DTYPE01-mreducemax_col-f32_to_i32",
+  "instruction": "mreducemax.col",
+  "orig_dtype": "f32",
+  "new_dtype": "i32",
+  "search": "ORACLE_CAN_DISTINGUISH",
+  "followup_case": "R7M-DTYPE01F-mreducemax_col-f32_to_i32-f1",
+  "probe": {
+   "policy": "alternating_sign",
+   "policy2": "zero",
+   "index_policy": "index_reverse",
+   "seed": 1
+  },
+  "oracle_orig_first_word": "41800000",
+  "oracle_new_first_word": "41800000",
+  "n_diff_words": 8
+ },
+ {
+  "case_id": "R7M-DTYPE01-mreducemax_row-f32_to_i32",
+  "instruction": "mreducemax.row",
+  "orig_dtype": "f32",
+  "new_dtype": "i32",
+  "search": "ORACLE_CAN_DISTINGUISH",
+  "followup_case": "R7M-DTYPE01F-mreducemax_row-f32_to_i32-f14",
+  "probe": {
+   "policy": "all_negative",
+   "policy2": "near_zero",
+   "index_policy": "index_max_legal",
+   "seed": 14
+  },
+  "oracle_orig_first_word": "8d800000",
+  "oracle_new_first_word": "f1800000",
+  "n_diff_words": 16
+ },
+ {
+  "case_id": "R7M-DTYPE01-mrowscatadd_ew-i32_to_u32",
+  "instruction": "mrowscatadd.ew",
+  "orig_dtype": "i32",
+  "new_dtype": "u32",
+  "search": "ORACLE_CANNOT_DISTINGUISH",
+  "probes": 400
+ },
+ {
+  "case_id": "R7M-DTYPE01-mrowscatadd_ew-i32_to_f32",
+  "instruction": "mrowscatadd.ew",
+  "orig_dtype": "i32",
+  "new_dtype": "f32",
+  "search": "ORACLE_CAN_DISTINGUISH",
+  "followup_case": "R7M-DTYPE01F-mrowscatadd_ew-i32_to_f32-f0",
+  "probe": {
+   "policy": "near_zero",
+   "policy2": "dense_nonzero",
+   "index_policy": "index_all_zero",
+   "seed": 0
+  },
+  "oracle_orig_first_word": "26c6612f",
+  "oracle_new_first_word": "23c6612f",
+  "n_diff_words": 4
+ },
+ {
+  "case_id": "R7M-DTYPE01-mrowscatadd_ew-u32_to_i32",
+  "instruction": "mrowscatadd.ew",
+  "orig_dtype": "u32",
+  "new_dtype": "i32",
+  "search": "ORACLE_CANNOT_DISTINGUISH",
+  "probes": 400
+ },
+ {
+  "case_id": "R7M-DTYPE01-mrowscatadd_ew-u32_to_f32",
+  "instruction": "mrowscatadd.ew",
+  "orig_dtype": "u32",
+  "new_dtype": "f32",
+  "search": "ORACLE_CAN_DISTINGUISH",
+  "followup_case": "R7M-DTYPE01F-mrowscatadd_ew-u32_to_f32-f0",
+  "probe": {
+   "policy": "near_zero",
+   "policy2": "dense_nonzero",
+   "index_policy": "index_all_zero",
+   "seed": 0
+  },
+  "oracle_orig_first_word": "26c6612f",
+  "oracle_new_first_word": "23c6612f",
+  "n_diff_words": 4
+ },
+ {
+  "case_id": "R7M-DTYPE01-mrowscatmax_ew-f32_to_i32",
+  "instruction": "mrowscatmax.ew",
+  "orig_dtype": "f32",
+  "new_dtype": "i32",
+  "search": "ORACLE_CAN_DISTINGUISH",
+  "followup_case": "R7M-DTYPE01F-mrowscatmax_ew-f32_to_i32-f6",
+  "probe": {
+   "policy": "boundary_last_element",
+   "policy2": "head_heavy",
+   "index_policy": "index_reverse",
+   "seed": 6
+  },
+  "oracle_orig_first_word": "7f000000",
+  "oracle_new_first_word": "7f000000",
+  "n_diff_words": 1
+ },
+ {
+  "case_id": "R7M-DTYPE01-mrowscatmax_ew-f32_to_u32",
+  "instruction": "mrowscatmax.ew",
+  "orig_dtype": "f32",
+  "new_dtype": "u32",
+  "search": "ORACLE_CAN_DISTINGUISH",
+  "followup_case": "R7M-DTYPE01F-mrowscatmax_ew-f32_to_u32-f0",
+  "probe": {
+   "policy": "near_zero",
+   "policy2": "dense_nonzero",
+   "index_policy": "index_all_zero",
+   "seed": 0
+  },
+  "oracle_orig_first_word": "23c6612f",
+  "oracle_new_first_word": "80000000",
+  "n_diff_words": 3
+ },
+ {
+  "case_id": "R7M-DTYPE01-mrowscatmax_ew-i32_to_u32",
+  "instruction": "mrowscatmax.ew",
+  "orig_dtype": "i32",
+  "new_dtype": "u32",
+  "search": "ORACLE_CAN_DISTINGUISH",
+  "followup_case": "R7M-DTYPE01F-mrowscatmax_ew-i32_to_u32-f0",
+  "probe": {
+   "policy": "near_zero",
+   "policy2": "dense_nonzero",
+   "index_policy": "index_all_zero",
+   "seed": 0
+  },
+  "oracle_orig_first_word": "23c6612f",
+  "oracle_new_first_word": "80000000",
+  "n_diff_words": 3
+ },
+ {
+  "case_id": "R7M-DTYPE01-mrowscatmax_ew-i32_to_f32",
+  "instruction": "mrowscatmax.ew",
+  "orig_dtype": "i32",
+  "new_dtype": "f32",
+  "search": "ORACLE_CAN_DISTINGUISH",
+  "followup_case": "R7M-DTYPE01F-mrowscatmax_ew-i32_to_f32-f6",
+  "probe": {
+   "policy": "boundary_last_element",
+   "policy2": "head_heavy",
+   "index_policy": "index_reverse",
+   "seed": 6
+  },
+  "oracle_orig_first_word": "7f000000",
+  "oracle_new_first_word": "7f000000",
+  "n_diff_words": 1
+ },
+ {
+  "case_id": "R7M-DTYPE01-mrowscatmax_ew-u32_to_i32",
+  "instruction": "mrowscatmax.ew",
+  "orig_dtype": "u32",
+  "new_dtype": "i32",
+  "search": "ORACLE_CAN_DISTINGUISH",
+  "followup_case": "R7M-DTYPE01F-mrowscatmax_ew-u32_to_i32-f0",
+  "probe": {
+   "policy": "near_zero",
+   "policy2": "dense_nonzero",
+   "index_policy": "index_all_zero",
+   "seed": 0
+  },
+  "oracle_orig_first_word": "80000000",
+  "oracle_new_first_word": "23c6612f",
+  "n_diff_words": 3
+ },
+ {
+  "case_id": "R7M-DTYPE01-mrowscatmax_ew-u32_to_f32",
+  "instruction": "mrowscatmax.ew",
+  "orig_dtype": "u32",
+  "new_dtype": "f32",
+  "search": "ORACLE_CAN_DISTINGUISH",
+  "followup_case": "R7M-DTYPE01F-mrowscatmax_ew-u32_to_f32-f0",
+  "probe": {
+   "policy": "near_zero",
+   "policy2": "dense_nonzero",
+   "index_policy": "index_all_zero",
+   "seed": 0
+  },
+  "oracle_orig_first_word": "80000000",
+  "oracle_new_first_word": "23c6612f",
+  "n_diff_words": 3
+ }
+]

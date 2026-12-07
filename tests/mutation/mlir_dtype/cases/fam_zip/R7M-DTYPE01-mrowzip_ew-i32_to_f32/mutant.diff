@@ -1,0 +1,11 @@
+--- zip_unzip/R7-mrowzip_ew-i32.random1/input.with-ownership.mlir
++++ cases/fam_zip/R7M-DTYPE01-mrowzip_ew-i32_to_f32/input.with-ownership.mlir
+@@ -10,7 +10,7 @@
+       %out0_ptr: !llvm.ptr,
+       %out1_ptr: !llvm.ptr
+   ) {
+-    %desc = arith.constant 1073741856 : i64  // Int32 0x40000020
++    %desc = arith.constant 540016928 : i64  // FP32 0x20300120
+     %dst0_u = llvm.mlir.undef : !m
+     %dst0_t = ame.msettyp %dst0_u, %desc : (!m, i64) -> !m
+     %dst0 = ame.mls.rm %dst0_t, %dst0_ptr : (!m, !llvm.ptr) -> !m

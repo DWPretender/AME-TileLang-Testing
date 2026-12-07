@@ -1,0 +1,11 @@
+--- scatter/R7-mrowscatadd_ew-f32.idx_identity.dst_mixed_sign/input.with-ownership.mlir
++++ cases/fam_scatter/R7M-DTYPE01-mrowscatadd_ew-f32_to_i32/input.with-ownership.mlir
+@@ -10,7 +10,7 @@
+       %indices_ptr: !llvm.ptr,
+       %out0_ptr: !llvm.ptr
+   ) {
+-    %desc = arith.constant 540016928 : i64  // FP32 0x20300120
++    %desc = arith.constant 1073741856 : i64  // Int32 0x40000020
+     %xdesc = arith.constant 1073741856 : i64  // Int32 0x40000020
+     %dst_u = llvm.mlir.undef : !m
+     %dst_t = ame.msettyp %dst_u, %desc : (!m, i64) -> !m

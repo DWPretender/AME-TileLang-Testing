@@ -1,0 +1,127 @@
+{
+ "run_id": "r7-p2-20261207T064156Z",
+ "started_utc": "2026-12-07T06:41:56.992829+00:00",
+ "cases_root": "tests/mutation/mlir_dtype",
+ "n_cases": 116,
+ "jobs": 8,
+ "buddy_toolchain_id": "Buddy-MLIR v0.1.9 (/home/dw/AME_Dialect_env/buddy-v0.1.9/bin) buddy-opt 'LLVM version 24.0.0git'",
+ "ruyi_toolchain_id": {
+  "new_ruyi": "Ruyi XAME clang 24.0.0git, tarball 542365c9 (/home/dw/AME_Dialect_env/ruyi-xame/build/bin) 'Target: unknown'",
+  "old_ruyi": "OpenXiangShan/AME_llvm d51ccae5 'Target: unknown'"
+ },
+ "gem5": {
+  "path": "/home/dw/AME_gem5-ztt/build/RISCV/gem5.opt",
+  "sha256": "230da6a00e70d15ccf9e6ffbe8cbc303d69eba24aeeaf93e5d0f65af3a2f14eb",
+  "config": "/home/dw/AME_gem5-ztt/example/ame_config.py",
+  "config_sha256": "8f7b55f8c97f2eb1163e8c97219826b86423badf08f68b5428bf89bc04c347a6",
+  "build_info": "Build information:\n\ngem5 version 25.1.1.1-dev\ncompiled Nov 18 2026 03:44:44\nbuild options:\n    ARMLMD_LICENSE_COUNT = 0\n    ARMLMD_LICENSE_FILE = \n    BATCH = False\n    BATCH_CMD = \n    BUILD_GPU = False\n    BUILD_ISA = True\n    BUILD_TLM = False\n    HAVE_CAPSTONE = False\n    HAVE_DEPRECATED_NAMESPACE = True\n    HAVE_FENV = True\n    HAVE_HDF5 = False\n    HAVE_KVM = True\n    HAVE_PERF_ATTR_EXCLUDE_"
+ },
+ "runtime_glue": {
+  "crt0.S": "d7243a66fdc36c3997baf501b2e5f657f64c9434c9c6e6acb629533c76e2a946",
+  "runtime.c": "14745cdc195566cc2e3078a2de28db183440641156480cacfb4b6bc3e091d9f3",
+  "link.ld": "3fccb4a3519ab084791c031aefe64501d4d6cc29006f338b9e0eb0a7594046a8",
+  "isa/main.c": "e9f7dca5907faa621d44e2f1748447f8c95f4d036d090701bd9ce24b203a5bc9",
+  "isa/trap.S": "5fda30d44a3913aa91a0b88dd220d82302975dabe64b75557f61bd517aac0808"
+ },
+ "commands": {
+  "lower": [
+   "--lower-ame",
+   "--expand-strided-metadata",
+   "--convert-arith-to-llvm",
+   "--finalize-memref-to-llvm",
+   "--convert-func-to-llvm=use-bare-ptr-memref-call-conv",
+   "--reconcile-unrealized-casts"
+  ],
+  "buddy_llc": [
+   "-filetype=asm",
+   "-mtriple=riscv64",
+   "-target-abi=lp64d",
+   "-mattr=+m,+xame,+xame-gem5"
+  ],
+  "old_ruyi_march": [
+   "--target=riscv64-unknown-elf",
+   "-march=rv64gcv_boscztt",
+   "-mboscztt-profile=ame-gem5",
+   "-mabi=lp64d"
+  ],
+  "new_ruyi_ir": [
+   "--target=riscv64-unknown-elf",
+   "-march=rv64gc_xame",
+   "-Xclang",
+   "-target-feature",
+   "-Xclang",
+   "+xame-gem5",
+   "-mabi=lp64d",
+   "-mcmodel=medany",
+   "-O2",
+   "-Wno-override-module",
+   "-x",
+   "ir",
+   "-S"
+  ],
+  "new_ruyi_asm": [
+   "--target=riscv64-unknown-elf",
+   "-march=rv64gc_xame",
+   "-Xclang",
+   "-target-feature",
+   "-Xclang",
+   "+xame-gem5",
+   "-mabi=lp64d"
+  ],
+  "link_flags": [
+   "-O2",
+   "-g",
+   "-Wall",
+   "-Wextra",
+   "-Werror",
+   "-ffreestanding",
+   "-fno-builtin",
+   "-mcmodel=medany",
+   "-fno-unwind-tables",
+   "-fno-asynchronous-unwind-tables",
+   "-ffunction-sections",
+   "-fdata-sections",
+   "-fno-vectorize",
+   "-fno-slp-vectorize",
+   "-DCASE_CUSTOM",
+   "-I/home/dw/AME_gem5-ztt/example/common/include",
+   "-I/home/dw/AME_Dialect_testing/isa",
+   "/home/dw/AME_gem5-ztt/example/common/crt0.S",
+   "/home/dw/AME_gem5-ztt/example/common/runtime.c",
+   "/home/dw/AME_Dialect_testing/isa/main.c",
+   "/home/dw/AME_Dialect_testing/isa/trap.S"
+  ],
+  "link_tail": [
+   "-fuse-ld=lld",
+   "-nostdlib",
+   "-static",
+   "-Wl,-T,/home/dw/AME_gem5-ztt/example/common/link.ld",
+   "-Wl,--gc-sections",
+   "-Wl,--build-id=none"
+  ],
+  "gem5": [
+   "-d",
+   "<m5out>",
+   "--debug-flags=Exec",
+   "--debug-file=exec.log",
+   "/home/dw/AME_gem5-ztt/example/ame_config.py",
+   "--cpu",
+   "minor",
+   "--mem-size",
+   "128MiB",
+   "--cmd",
+   "<elf>"
+  ]
+ },
+ "gem5_backend": "Buddy-LLVM (buddy-llc asm -> old-Ruyi assembler -> link -> gem5; the Ruyi object is compared, NOT run on gem5)",
+ "profile": "ame-gem5 (+xame-gem5)",
+ "march_buddy": "rv64gcv_boscztt",
+ "march_ruyi": "rv64gc_xame",
+ "mattr": "+m,+xame,+xame-gem5",
+ "abi": "lp64d",
+ "opt_level": {
+  "buddy_llc": "default",
+  "ruyi_ir": "-O2",
+  "link": "-O2"
+ }
+}

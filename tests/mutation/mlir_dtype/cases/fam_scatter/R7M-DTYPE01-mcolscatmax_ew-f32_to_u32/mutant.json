@@ -1,0 +1,27 @@
+{
+ "case_id": "R7M-DTYPE01-mcolscatmax_ew-f32_to_u32",
+ "mutant_id": "M-DTYPE-01",
+ "instruction": "mcolscatmax.ew",
+ "source_case": "R7-mcolscatmax_ew-f32.idx_identity.dst_mixed_sign",
+ "source_dir": "scatter/R7-mcolscatmax_ew-f32.idx_identity.dst_mixed_sign",
+ "orig_dtype": "f32",
+ "new_dtype": "u32",
+ "orig_desc": "0x20300120",
+ "new_desc": "0x00000020",
+ "n_descriptor_lines_replaced": 1,
+ "pre": {
+  "path": "tests/phase2/cases/scatter/R7-mcolscatmax_ew-f32.idx_identity.dst_mixed_sign/input.with-ownership.mlir",
+  "sha256": "d8ae9b26396736792949e61007dcadb54cbe8850d9e46691a9208fd2bc9bc891"
+ },
+ "post": {
+  "path": "tests/mutation/mlir_dtype/cases/fam_scatter/R7M-DTYPE01-mcolscatmax_ew-f32_to_u32/input.with-ownership.mlir",
+  "sha256": "33a4552fa1ba1bdbed6429375208e5e1286943fc12a952d186ca914fedadf6f4"
+ },
+ "diff_sha256": "8ec22f85e7d33fa9df024256259527442fdd126a0048ced150d9b24ca0bcdae3",
+ "harness": {
+  "check_c_sha256": "42e850b46184fa43b4edfe18f35eaacd2a5fff4d6ee3427869ed245fce87a949",
+  "inputs_json_sha256": "47dc76cec0b83a5b8b1b9b843fbb845be782c43f4e9ae36ffb320e2dba14759c",
+  "identical_to_source": true
+ },
+ "status": "BUILT"
+}

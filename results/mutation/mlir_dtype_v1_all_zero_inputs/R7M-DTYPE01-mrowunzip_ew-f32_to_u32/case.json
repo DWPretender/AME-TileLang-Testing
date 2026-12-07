@@ -1,0 +1,79 @@
+{
+ "case_id": "R7M-DTYPE01-mrowunzip_ew-f32_to_u32",
+ "instruction": "mrowunzip.ew",
+ "spec_section": "\u00a76.110 (p.148)",
+ "operand_contract": "ms1(src+dst), ms2(src+dst)",
+ "dtype": "f32",
+ "index_dtype": "n/a",
+ "shape": "4x4 (N=4, AME_NELEM=16, unit=32)",
+ "layout": "row-major logical square",
+ "input_generation_policy": "directed pattern",
+ "seed": null,
+ "boundary_category": "all_zero",
+ "expected_behavior": "ms1[i,j] = A[2i,j]; ms1[i+N/2,j] = B[2i,j]; ms2[i,j] = A[2i+1,j]; ms2[i+N/2,j] = B[2i+1,j] (row unzip); every element is copied bit-for-bit in the common datatype representation (NaN payloads and signed zeros preserved)",
+ "oracle_method": "EXACT_BITWISE",
+ "coverpoints": [
+  "CP-ZIP-SRC_ALL_ZERO",
+  "CP-ZIP-DTYPE",
+  "CP-ZIP-DIR_PAIR"
+ ],
+ "legality": "LEGAL",
+ "priority": "P1",
+ "status": "DESIGNED_MUTANT",
+ "family": "zip",
+ "inputs": {
+  "dst0": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "dst1": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "shift": null,
+ "chain": [],
+ "note": "unzip (de-interleave)",
+ "category": "directed",
+ "negative": false,
+ "out_shape": {
+  "n_out": 2,
+  "n_words_out": 16,
+  "order": [
+   "dst0",
+   "dst1"
+  ]
+ },
+ "phase": "5-mutation-mlir",
+ "mutant_of": "R7-mrowunzip_ew-f32.all_zero",
+ "mutant_id": "M-DTYPE-01",
+ "mutant_change": "data descriptor f32 (0x20300120) -> u32 (0x00000020); instruction / element type / harness / inputs unchanged"
+}

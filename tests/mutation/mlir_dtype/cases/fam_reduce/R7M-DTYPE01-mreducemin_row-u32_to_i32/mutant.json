@@ -1,0 +1,27 @@
+{
+ "case_id": "R7M-DTYPE01-mreducemin_row-u32_to_i32",
+ "mutant_id": "M-DTYPE-01",
+ "instruction": "mreducemin.row",
+ "source_case": "R7-mreducemin_row-u32.random1",
+ "source_dir": "reduction/R7-mreducemin_row-u32.random1",
+ "orig_dtype": "u32",
+ "new_dtype": "i32",
+ "orig_desc": "0x00000020",
+ "new_desc": "0x40000020",
+ "n_descriptor_lines_replaced": 1,
+ "pre": {
+  "path": "tests/phase2/cases/reduction/R7-mreducemin_row-u32.random1/input.with-ownership.mlir",
+  "sha256": "b501e11cf20e89d69fe0bef17f58aaab0ff2bcb505657772f75e26190d7c7d6a"
+ },
+ "post": {
+  "path": "tests/mutation/mlir_dtype/cases/fam_reduce/R7M-DTYPE01-mreducemin_row-u32_to_i32/input.with-ownership.mlir",
+  "sha256": "fde5355197908127cd63d025b6cf1e5c6160f80c68c447d8fc94112dcff0a981"
+ },
+ "diff_sha256": "10984bfa419ce5693d2d0a6b25b3446833621843f9674fc13d8309c3322d7098",
+ "harness": {
+  "check_c_sha256": "ef1f2f18359a68fc24864856a6eea051c88fd9272db9667b2c278c398cdc4855",
+  "inputs_json_sha256": "1fbb4e41a4984804aca932481ec98e4c2716600f5be2d5f9ea661ce731d967df",
+  "identical_to_source": true
+ },
+ "status": "BUILT"
+}

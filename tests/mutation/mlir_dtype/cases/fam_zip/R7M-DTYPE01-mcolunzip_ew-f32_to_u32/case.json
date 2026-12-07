@@ -1,0 +1,80 @@
+{
+ "case_id": "R7M-DTYPE01-mcolunzip_ew-f32_to_u32",
+ "instruction": "mcolunzip.ew",
+ "spec_section": "\u00a76.28 (p.66)",
+ "operand_contract": "ms1(src+dst), ms2(src+dst)",
+ "dtype": "f32",
+ "index_dtype": "n/a",
+ "shape": "4x4 (N=4, AME_NELEM=16, unit=32)",
+ "layout": "row-major logical square",
+ "input_generation_policy": "constraint-based random (seeded; final bytes saved)",
+ "seed": 2026127901,
+ "boundary_category": "random 32-bit bit patterns (f32: incl. NaN/Inf payloads)",
+ "expected_behavior": "ms1[i,j] = A[i,2j]; ms1[i,N/2+j] = B[i,2j]; ms2[i,j] = A[i,2j+1]; ms2[i,N/2+j] = B[i,2j+1] (column unzip); every element is copied bit-for-bit in the common datatype representation (NaN payloads and signed zeros preserved)",
+ "oracle_method": "EXACT_BITWISE",
+ "coverpoints": [
+  "CP-ZIP-SRC_SPLIT",
+  "CP-ZIP-DTYPE",
+  "CP-ZIP-DIR_PAIR",
+  "CP-ZIP-FP_SPECIAL_BITS"
+ ],
+ "legality": "LEGAL",
+ "priority": "P1",
+ "status": "DESIGNED_MUTANT",
+ "family": "zip",
+ "inputs": {
+  "dst0": [
+   3593514383,
+   1244891426,
+   1151615976,
+   3086689589,
+   1657204434,
+   3094448771,
+   1846954460,
+   3102231822,
+   2362757569,
+   1485908798,
+   2670934260,
+   4232217919,
+   650388683,
+   583243470,
+   2041258895,
+   409654274
+  ],
+  "dst1": [
+   1635764749,
+   2940725492,
+   192971829,
+   4020213095,
+   1158406477,
+   3450859191,
+   3968767418,
+   3712170774,
+   463156786,
+   3568414971,
+   1086993197,
+   939422241,
+   2851420395,
+   3246771192,
+   4289213113,
+   3102155034
+  ]
+ },
+ "shift": null,
+ "chain": [],
+ "note": "",
+ "category": "random",
+ "negative": false,
+ "out_shape": {
+  "n_out": 2,
+  "n_words_out": 16,
+  "order": [
+   "dst0",
+   "dst1"
+  ]
+ },
+ "phase": "5-mutation-mlir",
+ "mutant_of": "R7-mcolunzip_ew-f32.random1",
+ "mutant_id": "M-DTYPE-01",
+ "mutant_change": "data descriptor f32 (0x20300120) -> u32 (0x00000020); instruction / element type / harness / inputs unchanged"
+}

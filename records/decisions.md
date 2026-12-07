@@ -481,3 +481,25 @@
 - 当前解释：对抗方阵 M[i][j] = seq[(i+j) mod 4]——每行、每列都是 seq 的旋转。Phase 4 的 Oracle 预检：`reduction_adversarial` 在 f16/bf16/f32 × row/col **6 格全部非单值**（set_size_max = 3）。
 - 影响：Phase 3 报告 §7 的「结合树形不可判定」现在有了可观察的数据；DUT 的实际输出落在集合的哪个元素上，将作为**观察**记录（规范 implementation-defined，不构成 FAIL）。
 - 决策人：OpenCode。日期：2026-12-07。状态：CLOSED。
+
+## D-052 — Phase 5 变异对象：新工作区的 mutant DUT 模型（语义层副本），不改后端
+
+- 规范原文和位置：§5.1「第一轮只允许在新工作区生成独立的 mutant case、mutant reference model 或 mutant MLIR 副本。禁止修改：Buddy / LLVM / Clang / gem5 源码或二进制；当前 AME 后端 TableGen、Dialect ODS、lowering 源码；历史正确 MLIR 和 JSON；历史 reference model 和历史结果」；§5.2「上述是候选 fault model，不代表每个变异都一定合法、可编译或在规范中有定义」。
+- 事实：§5.2 的 23 个算子描述的是指令语义层错误（axis swap / index off-by-one / operator swap …）。真实 DUT（Buddy/Ruyi 后端产出的机器码）在 gem5 中执行；对真实后端注入 fault 需要 §5.1 的单独方案 + 用户批准，不在本轮范围。
+- 当前解释：变异对象 = `src/mutation/operators/` 下的 mutant DUT 模型。每个算子**显式定义错误的计算路径**（如 M-AXIS-01 对 `mcolgather.ew` = 用 `gather_row` 代替 `gather_col`），正确原语 import 自 Phase 3 模型（不复制、不修改）。mutant 不是"oracle 输出 + 篡改"。判定走 §5.4 三方对照，测试输入为 Phase 2/4 的真实 gem5 输入。
+- 非等价性门（§5.2 第 5 条、§8 停止条件"变异操作无法证明是有效、非等价 fault"）：每个算子必须附构造性 witness——一个具体输入使 mutant 输出 ≠ oracle 输出；witness 由程序搜索并写入 manifest。无 witness 的算子归 `UNRESOLVED`，不进入分母。
+- 替代解释 A：复制整个模型再注入错误。否定：500 行重复代码使"mutant 与 oracle 是否独立"难以审计。替代解释 B：对真实后端打补丁。否定：§5.1 明确禁止。
+- M-DTYPE-01（descriptor 错误）在模型层无对应物 → 作为 MLIR 层 mutant（§5.1 允许的"mutant MLIR 副本"）单独处理，走真实后端 + gem5，不与模型层 mutant 混算。
+- 决策人：OpenCode。日期：2026-12-07。状态：CLOSED。
+
+## D-053 — Phase 5：MLIR 层 M-DTYPE-01 的分类规则
+
+- 规范原文和位置：§5.3「Unparseable/uncompilable → STILLBORN（不计入 kill）；等价 → EQUIVALENT（不入分母）；无法判定 → UNRESOLVED」；§5.4「单输入 INDISTINGUISHED ≠ EQUIVALENT」；Ztt §2.4.4「It discovers whether an exact operation/datatype tuple is supported by executing that operation and checking amestatus.UN」。
+- 事实：(a) `mid.ew` 的 int→fp mutant 在 gem5 上 amestatus.UN=1、输出保持哨兵；(b) 纯数据移动指令（gather/shift/zip/unzip）的 32 位 descriptor 互换在真实运行中输出逐位不变；(c) i32↔u32 的 `reduceadd`/`scatadd` 在真实运行中输出逐位不变，且 oracle 搜索 400 探针 0 可区分；(d) 若干 reduce/scatter mutant 在代表输入上不可区分，但在 oracle 搜索到的判别性输入上被真实 gem5 杀死，且 DUT 输出精确等于 mutant dtype 的 oracle。
+- 当前解释：
+  1. amestatus.UN=1 + 输出 ≠ 原类型 oracle → **KILLED**，`kill_mechanism=AMESTATUS_UN_AND_OUTPUT`。理由：mutant 编译通过、在 gem5 上执行到 DUT（可达），硬件按规范机制拒绝了错误 tuple，测试集（oracle + 状态位）识别出它；不属于 §5.3 的 STILLBORN（可编译）/ INCONCLUSIVE（有明确判定）。
+  2. **EQUIVALENT（证明）**仅授予：(i) 纯 32 位数据移动族（输出字是输入位的置换，与 descriptor 无关，对所有输入成立）；(ii) i32↔u32 的整数加法（模 2^32 回卷与符号无关，对所有输入成立，oracle 搜索 0 可区分 + 断言守卫）。
+  3. 其它首轮不可区分的 arithmetic mutant 一律做定向反例搜索 + 真实 follow-up 运行，不以单输入 PASS 判 EQUIVALENT。
+- 替代解释 A：把 UN=1 归为 INVALID_INPUT。否定：输入本身合法（源 case 是 LEGAL 且基线 PASS），非法的是 mutant 注入的 tuple，这正是被测的 fault。替代解释 B：把首轮 PASS 全部记 EQUIVALENT。否定：§5.4 明文禁止。
+- 教训入档：guest 侧 `check.c` 硬编码输入（`inputs.json` 仅是记录）——生成新输入的 case 必须用 `gen_cases.render_check_c` 重新渲染 harness；首版 follow-up 因此作废一次（`results/mutation/mlir_dtype_followup_v0_INVALID_old_harness/` 保留）。
+- 决策人：OpenCode。日期：2026-12-07。状态：CLOSED。

@@ -1,0 +1,78 @@
+{
+ "case_id": "R7M-DTYPE01-mreducemin_row-f32_to_i32",
+ "instruction": "mreducemin.row",
+ "spec_section": "\u00a76.105 (p.143)",
+ "operand_contract": "md, ms1",
+ "dtype": "f32",
+ "index_dtype": "n/a",
+ "shape": "4x4 (N=4, AME_NELEM=16, unit=32)",
+ "layout": "row-major logical square",
+ "input_generation_policy": "directed pattern",
+ "seed": null,
+ "boundary_category": "all_zero",
+ "expected_behavior": "D[i,:] = min over the row of A_D (ms1 converted to Md[md]); result broadcast to every column of that row; FP: first element seeds the fold, ascending order, comparisons in the destination domain; any NaN -> canonical quiet NaN; -0/+0 tie -> -0",
+ "oracle_method": "EXACT_BITWISE",
+ "coverpoints": [
+  "CP-REDUCE-ALL_ZERO",
+  "CP-REDUCE-DTYPE",
+  "CP-REDUCE-DIR_PAIR"
+ ],
+ "legality": "LEGAL",
+ "priority": "P1",
+ "status": "DESIGNED_MUTANT",
+ "family": "reduce",
+ "inputs": {
+  "dst": [
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559
+  ],
+  "src": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "shift": null,
+ "chain": [],
+ "note": "all_zero",
+ "category": "directed",
+ "negative": false,
+ "out_shape": {
+  "n_out": 1,
+  "n_words_out": 16,
+  "order": [
+   "src"
+  ]
+ },
+ "phase": "5-mutation-mlir",
+ "mutant_of": "R7-mreducemin_row-f32.all_zero",
+ "mutant_id": "M-DTYPE-01",
+ "mutant_change": "data descriptor f32 (0x20300120) -> i32 (0x40000020); instruction / element type / harness / inputs unchanged"
+}

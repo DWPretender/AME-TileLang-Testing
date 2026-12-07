@@ -1,0 +1,11 @@
+--- reduction/R7-mreducemin_col-i32.random1/input.with-ownership.mlir
++++ cases/fam_reduce/R7M-DTYPE01-mreducemin_col-i32_to_u32/input.with-ownership.mlir
+@@ -7,7 +7,7 @@
+       %src_ptr: !llvm.ptr,
+       %out0_ptr: !llvm.ptr
+   ) {
+-    %desc = arith.constant 1073741856 : i64  // Int32 0x40000020
++    %desc = arith.constant 32 : i64  // Uint32 0x00000020
+     %dst_u = llvm.mlir.undef : !m
+     %dst_t = ame.msettyp %dst_u, %desc : (!m, i64) -> !m
+     %dst = ame.mls.rm %dst_t, %out0_ptr : (!m, !llvm.ptr) -> !m

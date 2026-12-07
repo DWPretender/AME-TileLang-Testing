@@ -1,0 +1,59 @@
+{
+ "case_id": "R7M-DTYPE01-mrowid_ew-u32_to_f32",
+ "instruction": "mrowid.ew",
+ "spec_section": "\u00a76.108 (p.146)",
+ "operand_contract": "md",
+ "dtype": "u32",
+ "index_dtype": "n/a",
+ "shape": "4x4 (N=4, AME_NELEM=16, unit=32)",
+ "layout": "row-major logical square",
+ "input_generation_policy": "directed pattern",
+ "seed": null,
+ "boundary_category": "dst sentinel",
+ "expected_behavior": "D[i,j] = i (zero-based row index 0..3) for every element; sentinel fully overwritten",
+ "oracle_method": "EXACT_BITWISE",
+ "coverpoints": [
+  "CP-ID-VAL_PATTERN",
+  "CP-ID-DST_SENTINEL",
+  "CP-ID-DTYPE",
+  "CP-ID-DIR_PAIR"
+ ],
+ "legality": "LEGAL",
+ "priority": "P1",
+ "status": "DESIGNED_MUTANT",
+ "family": "id",
+ "inputs": {
+  "dst": [
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559
+  ]
+ },
+ "shift": null,
+ "chain": [],
+ "note": "",
+ "category": "directed",
+ "negative": false,
+ "out_shape": {
+  "n_out": 1,
+  "n_words_out": 16,
+  "order": []
+ },
+ "phase": "5-mutation-mlir",
+ "mutant_of": "R7-mrowid_ew-u32.sentinel",
+ "mutant_id": "M-DTYPE-01",
+ "mutant_change": "data descriptor u32 (0x00000020) -> f32 (0x20300120); instruction / element type / harness / inputs unchanged"
+}

@@ -524,3 +524,58 @@
 - `records/phase4_files.sha256`：2341 条（19 个主文件 + 2322 个 case.json），`sha256sum -c` rc=0。
 - 提交内容审计：`results/phase4_runs` 将提交 53710 个文本证据文件（log/json/asm/words/mlir/probe_fn dis/ll/c），与 Phase 2 同构；`.o`/`.elf`/完整 `.dis`/exec.log 被 .gitignore 排除；无 >1 MB 文件。
 - 下一步：**停止，等待用户确认后再进入 Phase 5**（不自动进入）。
+
+## 2026-12-07 06:50 — Phase 5 开始 — 语义变异测试：任务书阅读、输入盘点、方案决策
+
+- 用户指令："开始Phase 5测试"。Phase 5 结束后停止，等待确认后再进入 Phase 6。
+- 任务书阅读（只读 `OPENCODE_TASK_SPEC_AME_R7_MUTATION_TESTING_v1.1.md`）：Phase 5 ln 557–673（5.1 安全边界 / 5.2 R7 变异算子目录 23 个 / 5.3 结果分类与 mutation score / 5.4 三方对照 A-B-C / 5.5 八项检查与五个输出）；§18 Phase 5 补充 ln 1328–1335（语义 mutation 与后端差分严格分开，`SAME_LENGTH_DIFFERENT` / `DIFFERENT_LENGTH` 不是自动 KILLED）；§8 停止条件 ln 924–935（"变异操作无法证明是有效、非等价 fault"必须暂停）；§9 首轮门槛第 6 项（至少四类指令各一组语义 mutant）。
+- 输入盘点：`src/mutation/`、`results/mutation/`、`tests/mutation/` 仅为 Phase 0 的 `.gitkeep` 骨架；旧项目的"4 种变异均被抓到"无留证（D-007，不引用）。现有测试集 = Phase 2 的 1258 例 + Phase 4 的 2322 例，全部已在 gem5 执行且基线 Oracle PASS（A = PASS 已成立）。
+- **方案决策（D-052，详见 decisions.md）**：
+  1. 变异对象 = 新工作区中的**测试语义层副本**（§5.1 允许）：`src/mutation/operators/` 下的 mutant DUT 模型，按 §5.2 目录逐算子实现错误语义；**不修改** Buddy/LLVM/gem5、TableGen/ODS/lowering、任何历史 MLIR/JSON/reference model/结果。
+  2. mutant 的错误计算路径由算子**显式定义**（如 axis swap = 用 row 原语代替 col 原语），正确原语来自 Phase 3 已验证模型（import，不复制）；mutant **不是**"oracle 结果 + 篡改"。
+  3. **非等价性门**：每个算子必须附构造性 witness（具体输入上 mutant 输出 ≠ oracle 输出）；无 witness 的算子不进入 campaign（§5.2 第 5 条 / §8 停止条件的应对）。
+  4. 判定 = §5.4 三方对照：A（gem5 基线 vs oracle，已有）→ B（mutant vs oracle）→ C（基线 vs mutant 逐位）。测试输入 = Phase 2/4 的真实 gem5 输入（3580 例）。
+  5. `M-DTYPE-01`（descriptor 错误）在模型层无对应物 → 作为 **MLIR 层 mutant**（mutant MLIR 副本，改 descriptor 属性）单独处理，走真实后端 + gem5；不与模型层 mutant 混算。
+  6. 后端差分（§18）与 mutation score 严格分开：本阶段的 KILLED 只来自"mutant 输出 vs 独立 oracle"。
+
+## 2026-12-07 07:10 — Phase 5 — 子任务 1：变异算子目录 + mutant DUT 模型 + 非等价性门
+
+- `src/mutation/operators/catalog.py`：任务书 §5.2 的 23 个算子 ID 逐一处理——20 个建模（每个有唯一 ID、定义、适用指令、预期影响、legality 谓词、示例，`check_catalog` 结构自检通过）；2 个如实记录为模型层不适用：`M-DTYPE-01`（descriptor 错误，模型层无对应物 → 转 MLIR 层 mutant 单独处理）、`M-DTYPE-02`（累加精度降级：R7 的算术只有 FP reduce-add / scatadd，其精度固定为 Md[md]、只有结合树形 implementation-defined，不存在合法的"其它精度" → UNRESOLVED）。
+- `src/mutation/operators/mutant_model.py`：mutant DUT（语义层副本，D-052）。每个算子类是**显式的错误计算路径**，调用 Phase 3 模型的已验证原语（import，不复制、不修改）：M-AXIS-01 = 用 AXIS_TWIN 指令的原语；M-INDEX-01 = 索引 (idx+1) mod N；M-RED-03 = 折叠 vals[1:]；M-SCAT-01 = 覆盖而非累加；M-SCAT-03 = 重复索引只保留首个贡献；M-STORE-02 = 首个输出寄存器保留指令前镜像……mutant **不是**"oracle 输出 + 篡改"。
+- `M-RED-04` 的适用范围收窄为 max/min（add 用首元素初始化，"改初值为 0 并折叠全部 4 个"与原语义等价 → 不能进分母，已在目录 definition 中写明 EQUIVALENT 论证）。
+- FP reduce-add 上漏元素的 mutant（M-RED-03）只有 3 个叶子：Phase 3 模型的 5 树函数正确地断言 4 叶子并拒绝；mutant 侧用模型自己的通用树枚举（`_trees` / `evaluate_tree`）对 3 叶子枚举 Catalan(2)=2 棵树（`_fold_any`），不改模型。
+- **非等价性门** `src/mutation/operators/witness.py` → `data/mutant_witnesses.json`：对每个 (算子 × 指令 × SPEC_SUPPORTED dtype) 三元组用定向探针（ramp / identity / 转置 identity / 26 个 stress 策略 / 索引策略 / 17 个 shift 标量 / 随机填充）搜索构造性 witness。结果：**388 / 388 有 witness，0 UNRESOLVED**。witness 记录 probe 序号、首个差异元素、输入/oracle 输出/mutant 输出的 sha256。
+- **门的反向验证**：把 oracle 自身当作 null mutant 喂给门 → 388 个三元组 **0 个** witness（门对恒等情况不误报）。
+- 开发中我自己的错误（均已修）：(a) `mutant_applies` 用空 case 调 legality，导致全部 shift 算子被误判为不适用（门首次运行报 18 个 UNRESOLVED）——先怀疑门本身，逐层调试后发现；(b) `find_witness` 的 `max_probes` 按枚举索引而非实际尝试数计，shift 探针排在末尾被截断；(c) M-STORE-02 对 packed dtype 只取了第一个逻辑方块（16 元素而非 32），形状断言抓到；(d) witness 对 packed FP reduce-add 的输出误做了 unpack（模型返回的已是元素列表）；(e) 两次 edit 的 oldString 范围大于意图（删掉了相邻函数头），重读发现并修复——再次印证"编辑后必须重读"。
+- 是否影响旧文件：否（Phase 3 模型、Phase 4 策略库均只读 import）。
+
+## 2026-12-07 07:40 — Phase 5 — 子任务 2：模型层 campaign（3548 个真实 gem5 输入 × 388 mutant）+ 审计
+
+- `src/mutation/run_campaign.py` → `data/mutant_manifest.jsonl`（每 mutant 一行：status / 三方对照计数 / killing case 的 id·seed·input hash·首个差异字 / 存活样本）、`data/mutant_summary.json`。
+- 测试集 = 现有测试集的真实 gem5 输入：Phase 3 manifest 1238 合法例（去 12 个 chain 例）= 1226 + Phase 4 manifest 2322 例 = **3548**，A（gem5 基线 vs oracle）全部 PASS。
+- B 判定**复用 Phase 3 Oracle 的同一组函数**（`compare_exact` / `compare_assoc_set` / `to_output_words` / `inputs_hash`，import，不改），不存在第二套判定标准。C = 基线输出 vs mutant 输出的逐 32 位字比较（NaN 以原始模式比较）。
+- 结果：**388 mutant：KILLED 388 / SURVIVED 0 / STILLBORN 0 / EQUIVALENT 0 / INCONCLUSIVE 0 / UNRESOLVED 0；Mutation Score = 388 / 388 = 1.0000**。(mutant × input) 对：SPEC_VIOLATION 16411，INDISTINGUISHED 4297，EXACT_DIVERGENCE_ONLY 0。
+- 对"满分"的审计（不直接采信）：(a) 只有 58/388 个 mutant 在**每个**合法输入上都被杀，其余 330 个在部分输入上 INDISTINGUISHED（对称源、identity 索引、常数源、scatter 的恒等写入）——判定不是无条件 FAIL；(b) kill 方法分布 EXACT_BITWISE 1766 / FP_ASSOC_SET 150；(c) 各 dtype 均有 kill（bf16/f16/f32/i32/u32）；(d) M-STORE-02 的 229 个 INDISTINGUISHED 全部是"dst 镜像 == 期望输出"的输入（scatmax 的 dst 已 ≥ 全部 values、scatadd 的 values 全 0、zip/unzip 的 all_zero 类），是真实的不可区分输入，不是判定错误。
+- 本轮修复的自身 bug（修复前的首轮结果 70 STILLBORN / 测试集只有 Phase 4——未采信，先查原因）：(1) `_idx()` 未调用 `effective_index`：Phase 4 stress case 的索引高位是可忽略垃圾位（如 `ce35abbf`），scatter 算子越界、index 算子语义偏离目录定义——已改为先取有效索引；**该修复改变了 M-INDEX-*/M-SCAT-* 的实际语义，witness 门与 campaign 均在修复后重跑**；(2) `operands_of()` 未装入 `dst` 镜像（M-STORE-02 需要指令前镜像）；(3) Phase 3 manifest 的 oracle 判定在顶层而非 `oracle` 子字典——统一两种结构后 Phase 2 的 1226 例进入测试集；(4) witness 输出路径少了一级（写到 `src/data/`），已移到 `data/` 并删除误建目录。
+- 是否影响旧文件：否。Phase 2/3/4 的 manifest、case.json、结果目录全部只读。
+
+## 2026-12-07 07:55 — Phase 5 — 子任务 3：MLIR 层 M-DTYPE-01（mutant MLIR 副本，真实后端 + gem5）
+
+- `src/mutation/gen_mlir_dtype_mutants.py` → `tests/mutation/mlir_dtype/`（116 个 mutant case，Phase 2 runner 的目录布局）+ `data/mutant_mlir_dtype_manifest.json`（每个 mutant 的 pre/post MLIR sha256、unified diff sha256、harness 与源 case 逐字节相同的断言）。构造：复制一个已执行的 Phase 2 case，只替换 `ame.msettyp` 的 data descriptor 立即数（i32↔u32↔f32，每种 (指令 × dtype) 取一个代表 case × 2 个目标类型 = 58 × 2 = 116），指令、`!m` 元素类型、check.c、输入全部不变。机器码对比确认：mutant 与源 case 的 DUT 指令序列除 `lui/addi` 装入的 descriptor 外完全相同。
+- 真实管线运行 `results/mutation/mlir_dtype_v2/`（`src/runner/run_phase2.py` 原样使用）：116/116 COMPILED_RUN，gem5 rc 0、无 trap、DUT 命中 1、owner OK → 无 STILLBORN。
+- 首轮代表 case 用了 `all_zero`（`results/mutation/mlir_dtype_v1_all_zero_inputs/`，保留作记录）：全零输入下 int/fp 的 add/max/min 结果相同，36 个 reduce mutant 全部"等价"——这是**我的选例缺陷**（输入无判别力），不是等价证明。改用有判别力的输入（`random1` / `dst_mixed_sign` / `s_1` / `sentinel`）重做 v2。
+- v2 判定 `src/mutation/judge_mlir_dtype.py`（复用 Phase 3 oracle 函数，判 mutant 输出 vs **原始 dtype** 的 oracle）：KILLED 45，首轮不可区分 71。
+  - KILLED 45 = 4 个 `mid.ew` int→fp（**amestatus.UN = 1，输出保持哨兵**——硬件拒绝 FP 目的，与 Phase 1 矩阵 "FP dst for id = SPEC_UNSUPPORTED" 一致）+ 41 个输出不同。
+  - 不可区分 71 = 36 个纯数据移动（gather/shift/zip/unzip，预期等价）+ 8 个 i32↔u32 的 add（预期等价）+ 27 个 reduce/scatter 的其它组合。
+- **单输入不可区分 ≠ EQUIVALENT**（§5.4）：对 27 个中的 19 个 arithmetic 组合做定向反例搜索 `src/mutation/search_dtype_counterexample.py`：oracle 在 400 个探针内能区分的 11 个 → 生成 follow-up 真实 case（`tests/mutation/mlir_dtype_followup/`）；不能区分的 8 个全部是 i32↔u32 的 add（**真等价**：模 2^32 加法与符号无关；搜索中加了断言守卫该论证）。另 8 个 mrowscatmax 等价候选中，oracle 自身在该输入下 i32/u32/f32 三种类型结果相同（已验证）→ 属于输入性质，归入 19 个搜索对象。
+- **作废一次 follow-up 运行**（`results/mutation/mlir_dtype_followup_v0_INVALID_old_harness/`，保留作记录）：首版 follow-up 只改了 `inputs.json`、原样复制了 `check.c`，而 **guest 侧 check.c 硬编码输入**（历史契约 isa/main.c）——gem5 实际跑的是旧输入，11 个"KILLED"无效（信号：`dut==oracle(new)` 全部为 False）。修正为用 Phase 2 的 `gen_cases.render_check_c` 重新渲染 harness，并在判定脚本里加 harness 完整性检查。
+- 有效 follow-up `results/mutation/mlir_dtype_followup_v1/`：11/11 COMPILED_RUN、UN=0；**11/11 KILLED 且 DUT 输出 == mutant dtype 的 oracle**（闭环证据：故障确实注入并生效，且 ≠ 原类型 oracle）。
+- 最终 `src/mutation/finalize_mlir_dtype.py` → `data/mutant_mlir_dtype_final.jsonl`：**116 mutant：KILLED 56 / SURVIVED 0 / EQUIVALENT 60（52 纯位搬运 + 8 整数 add，均有证明）/ STILLBORN 0 / INCONCLUSIVE 0 / UNRESOLVED 0**。MLIR 层 mutation score = 56 / 56 = 1.0000，与模型层分数、后端差分**分开报告**（§18）。
+- 架构观察（非符合性判定）：gem5 的 reduce/scatter 语义由寄存器 descriptor 字段决定（follow-up 11/11 输出精确等于 mutant 类型 oracle），与 Ztt 机器编码不含类型位的设计一致。
+- 是否影响旧文件：否。历史 Phase 2 case 只读；`run_phase2.py`、`gen_cases.py` 只读 import。
+
+## 2026-12-07 08:05 — Phase 5 — 子任务 4：单指令隔离 + 最小化（§5.5 第 7 条）
+
+- `src/mutation/minimise_kills.py` → `data/mutant_minimal_counterexamples.json`：对 20 个算子类各取一个代表 KILLED mutant（优先 i32），从真实 killing case 出发逐字简化输入（0 → 1 → 2 → 3，保留 kill 的替换才接受），得到最小反例。
+- 结果：非零字数 16–44 → **0–2**；每条记录含单条指令、变异定义、shift、最小输入、首个差异字。M-RED-04 的最小输入是全零（oracle max = 0，mutant 错误种子 = INT_MAX）；M-STORE-02 的最小化表明其 kill **不依赖哨兵**（dst 原值 0 ≠ gather 结果 1）。
+- 本轮自身 bug（首版结果 18/20 全零且 first_diff=None，未采信）：`killed()` 沿用了**原始输入**的 oracle 去判**简化后输入**的 mutant 输出——判定标准与输入不一致，全零输入被误判为"仍被杀"。修正为对每个 trial 输入重算同一输入的 oracle，并加断言"最小输入必须 kill"。新增 `src/mutation/common.py`（first_diff / fmt_diff / n_diff）消除三处手写的 `next((...))` 表达式（此前因括号写错三次）。
