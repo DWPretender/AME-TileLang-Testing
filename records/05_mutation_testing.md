@@ -17,35 +17,37 @@
 | Phase 4 | `data/stress_case_manifest.phase4.jsonl`（oracle 判定在 `oracle` 子字典） | 2322 | 2322 |
 | **合计** | | | **3548** |
 
-chain（zip↔unzip 往返）例超出单指令 mutant 模型，排除并如实记录。
+chain（zip↔unzip 往返）例超出单指令 mutant 模型，**主动排除**：`R7-m{col,row}{zip,unzip}_ew-{i32,u32,f32}.{rt_uz,rt_zu}` 共 12 个，每个探针执行两条指令（`chain` 字段在 `case.json` 中，如 `["mcolzip.ew"]`）。Phase 3 Oracle 对它们全部 PASS；排除由 `run_campaign.load_cases()` 执行。**"往返恒等"不属于本阶段 Mutation Score 的证明范围**——zip/unzip 的单指令用例（304 个输入）已进入测试集且相关 6 个算子全部 KILLED，但往返性质本身没有被变异评估。完整论证见 `records/phase_reports/05_phase_report.md` §3.1。
+
+**三个计数不是一回事**：输入 **3548** 个、mutant **388** 个、实际 (mutant, 输入) 评估对 **20708** 个。评估**不是**完整笛卡尔积（388 × 3548 = 1 376 624）：每个 mutant 只在其指令 × dtype 匹配、且通过算子 legality 谓词的输入上评估。逐 mutant 核对：评估数 = 匹配的合法输入数（0 个不符、0 个空跑）。逐算子的评估对数见 §3.1。
 
 ## 3. 模型层 campaign（`results/mutation/` 之外的纯 Python 运行，`data/`）
 
 ### 3.1 算子目录与 mutant 数
 
-| 算子 | 错误路径 | 指令数 | mutant 数（× dtype） |
-|---|---|---:|---:|
-| M-AXIS-01 | 用 AXIS_TWIN 指令的原语 | 18 | 64 |
-| M-INDEX-01 | 索引 (idx+1) mod N | 6 | 18 |
-| M-INDEX-02 | 索引逐线反转 | 6 | 18 |
-| M-INDEX-03 | 索引替换为 identity | 6 | 18 |
-| M-SHIFT-01 | shift 取负 | 2 | 6 |
-| M-SHIFT-02 | shift +1 | 2 | 6 |
-| M-SHIFT-03 | 越界填充用 src[0] 而非 zero(Md[md]) | 2 | 6 |
-| M-ZIP-01 | 交织对内偶奇互换 | 4 | 12 |
-| M-ZIP-02 | zip(B, A) | 2 | 6 |
-| M-ZIP-03 | unzip 输出互换 | 2 | 6 |
-| M-RED-01 | reduce 轴互换 | 6 | 30 |
-| M-RED-02 | add↔max↔min | 6 | 30 |
-| M-RED-03 | 折叠 vals[1:] | 6 | 30 |
-| M-RED-04 | max/min 错误种子 ±maxf / INT_MAX / INT_MIN（add 不适用：等价） | 4 | 20 |
-| M-SCAT-01 | scatadd 覆盖而非累加 | 2 | 6 |
-| M-SCAT-02 | scatmax → min | 2 | 6 |
-| M-SCAT-03 | 重复索引只保留首个贡献 | 4 | 12 |
-| M-SCAT-04 | scatter 轴互换 | 4 | 12 |
-| M-STORE-01 | 多输出目的互换 | 4 | 12 |
-| M-STORE-02 | 首个输出保留指令前镜像 | 20 | 70 |
-| **合计** | 20 类 | | **388** |
+| 算子 | 错误路径 | 指令数 | (指令, dtype) 格 | mutant 数 | 评估对 (mutant, 输入) | SPEC_VIOLATION | INDISTINGUISHED |
+|---|---|---:|---:|---:|---:|---:|---:|
+| M-AXIS-01 | 用 AXIS_TWIN 指令的原语 | 18 | 64 | 64 | 3092 | 2525 | 567 |
+| M-INDEX-01 | 索引 (idx+1) mod N | 6 | 18 | 18 | 1646 | 1281 | 365 |
+| M-INDEX-02 | 索引逐线反转 | 6 | 18 | 18 | 1646 | 1046 | 600 |
+| M-INDEX-03 | 索引替换为 identity | 6 | 18 | 18 | 1646 | 1147 | 499 |
+| M-SHIFT-01 | shift 取负 | 2 | 6 | 6 | 344 | 175 | 169 |
+| M-SHIFT-02 | shift +1 | 2 | 6 | 6 | 456 | 293 | 163 |
+| M-SHIFT-03 | 越界填充用 src[0] 而非 zero(Md[md]) | 2 | 6 | 6 | 344 | 313 | 31 |
+| M-ZIP-01 | 交织对内偶奇互换 | 4 | 12 | 12 | 304 | 273 | 31 |
+| M-ZIP-02 | zip(B, A) | 2 | 6 | 6 | 152 | 138 | 14 |
+| M-ZIP-03 | unzip 输出互换 | 2 | 6 | 6 | 152 | 131 | 21 |
+| M-RED-01 | reduce 轴互换 | 6 | 30 | 30 | 1134 | 904 | 230 |
+| M-RED-02 | add↔max↔min | 6 | 30 | 30 | 1134 | 979 | 155 |
+| M-RED-03 | 折叠 vals[1:] | 6 | 30 | 30 | 1134 | 618 | 516 |
+| M-RED-04 | max/min 错误种子 ±maxf / INT_MAX / INT_MIN（add 不适用：等价） | 4 | 20 | 20 | 744 | 683 | 61 |
+| M-SCAT-01 | scatadd 覆盖而非累加 | 2 | 6 | 6 | 488 | 474 | 14 |
+| M-SCAT-02 | scatmax → min | 2 | 6 | 6 | 488 | 485 | 3 |
+| M-SCAT-03 | 重复索引只保留首个贡献 | 4 | 12 | 12 | 976 | 603 | 373 |
+| M-SCAT-04 | scatter 轴互换 | 4 | 12 | 12 | 976 | 762 | 214 |
+| M-STORE-01 | 多输出目的互换 | 4 | 12 | 12 | 304 | 262 | 42 |
+| M-STORE-02 | 首个输出保留指令前镜像 | 20 | 70 | 70 | 3548 | 3319 | 229 |
+| **合计** | 20 类 | | | **388** | **20708** | **16411** | **4297** |
 
 未建模：M-DTYPE-01（转 MLIR 层）、M-DTYPE-02（UNRESOLVED：R7 无合法"其它精度"可构造）。
 
@@ -121,7 +123,7 @@ chain（zip↔unzip 往返）例超出单指令 mutant 模型，排除并如实�
 | 状态 | 数量 | 说明 |
 |---|---:|---|
 | KILLED | **56** | 45 首轮（4 个 `mid.ew` int→fp 为 amestatus.UN=1 + 哨兵输出；41 个输出不同）+ 11 follow-up（**DUT 输出 == mutant dtype 的 oracle**，闭环） |
-| EQUIVALENT（证明） | 60 | 52 纯 32 位位搬运 + 8 整数 add（模 2^32 与符号无关；Oracle 400 探针 0 可区分） |
+| EQUIVALENT（证明） | 60 | **48 纯 32 位位搬运**（gather / shift / zip / unzip：输出是输入位的置换，与 descriptor 类型无关）**+ 4 `mid.ew` i32↔u32**（§6.26/§6.108：id 不读源操作数，只写零基索引 j/i ∈ {0,1,2,3}，两种整型下位模式相同且与输入无关）**+ 8 整数 add**（reduceadd / scatadd 的 i32↔u32：模 2^32 回卷与符号无关；Oracle 400 探针 0 可区分）。勘误 2026-12-07：原文写"52 纯位搬运 + 8 整数 add"，把 4 个 id mutant 并入了位搬运类，论证不成立（id 的输出不是输入的置换）；总数 60 不变 |
 | SURVIVED | 0 | |
 | STILLBORN / INCONCLUSIVE / UNRESOLVED | 0 | |
 | **MLIR 层 Mutation Score** | **56 / 56 = 1.0000** | 与模型层、后端差分分开报告 |

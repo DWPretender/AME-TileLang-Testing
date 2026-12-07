@@ -8,10 +8,10 @@
 1. **算子目录** `src/mutation/operators/catalog.py`：任务书 §5.2 的 22 个 ID 逐一处理——**20 个建模**（唯一 ID、定义、适用指令、预期影响、legality 谓词、示例，结构自检通过），覆盖**全部 20 条指令、10 个指令族**（§9 第 6 项要求至少四类）。2 个如实记录不建模：M-DTYPE-01 转 MLIR 层、M-DTYPE-02 为 UNRESOLVED（R7 无合法"其它精度"可构造）。
 2. **mutant DUT 模型** `src/mutation/operators/mutant_model.py`（D-052）：语义层副本，每个算子走**显式错误的计算路径**，原语 import 自 Phase 3 已验证模型（不复制、不修改）。mutant 不是"oracle 输出 + 篡改"。
 3. **非等价性门** `src/mutation/operators/witness.py`：每个 (算子 × 指令 × dtype) 三元组搜索构造性 witness。**388 / 388 HAS_WITNESS，0 UNRESOLVED**；反向验证 null mutant → 0 witness。§8 停止条件"无法证明有效、非等价"未触发。
-4. **模型层 campaign** `src/mutation/run_campaign.py`：**3548 个真实 gem5 输入**（Phase 2：1226，Phase 4：2322；A 全部 PASS）× 388 mutant，三方对照 A/B/C（B 复用 Phase 3 Oracle 的同一组函数）。
+4. **模型层 campaign** `src/mutation/run_campaign.py`：**388 mutant** 在 **3548 个真实 gem5 输入**（Phase 2：1226，Phase 4：2322；A 全部 PASS）上评估。**不是完整笛卡尔积**：每个 mutant 只在其指令 × dtype 匹配、且通过算子 legality 谓词的输入上评估，实际 (mutant, 输入) 评估对 **20708**（见 §5 与 `records/05_mutation_testing.md` §3.1 的逐算子对数）。三方对照 A/B/C（B 复用 Phase 3 Oracle 的同一组函数）。
 5. **MLIR 层 M-DTYPE-01**（真实后端 + gem5）：116 个 mutant MLIR 副本（只改 `ame.msettyp` 的 data descriptor 立即数），Phase 2 runner 原样运行，116/116 COMPILED_RUN、DUT 可达；定向反例搜索 + 11 个 follow-up 真实运行闭环。
 6. **单指令隔离 + 最小化**（§5.5 第 7 条）：20 个算子类的最小反例，非零字数 16–44 → 0–2。
-7. **STILLBORN / EQUIVALENT 单独审计**（§5.5 第 8 条）：模型层 0 / 0；MLIR 层 60 个 EQUIVALENT 全部有证明（52 纯位搬运 + 8 整数 add）。
+7. **STILLBORN / EQUIVALENT 单独审计**（§5.5 第 8 条）：模型层 0 / 0；MLIR 层 60 个 EQUIVALENT 全部有证明（48 纯位搬运 + 4 `mid.ew` i32↔u32 + 8 整数 add；论证见 `docs/mutation_methodology.md` §9）。
 8. 文档：`docs/mutation_methodology.md`、`records/05_mutation_testing.md`、`data/mutant_*`（manifest / witnesses / 最小反例 / MLIR 各阶段结果）。
 
 ## 2. 核心结论
@@ -26,9 +26,27 @@
 
 - **M-DTYPE-02**（累加精度降级）UNRESOLVED：不入任何分母。R7 唯一的算术（FP reduce-add / scatadd）精度固定为 Md[md]，只有结合树形 implementation-defined（Ztt §6.100），不存在可构造的"其它精度"。
 - **真实后端 fault 注入**未做（§5.1 要求单独方案 + 用户批准）。本轮 MLIR 层 mutant 是"MLIR 副本"路径，不是后端补丁。
-- chain（zip↔unzip 往返）12 例超出单指令 mutant 模型，未进入测试集（如实记录）。
+- **12 个 zip/unzip round-trip 用例被主动排除，"往返恒等"不属于 Mutation Score 的证明范围。** 详见下方专段。
 - 模型层 mutant 证明的是测试集对**语义错误类**的敏感性，不是对任意硬件 bug（时序 / 总线 / 寄存器文件）的敏感性。
 - 4 个 `amestatus.UN` KILLED 依赖 Phase 2 runner 记录 `AMESTATUS=` 行；若 runner 输出契约改变需重验。
+
+### 3.1 被主动排除的 12 个 zip/unzip round-trip 用例
+
+**是哪 12 个**：`R7-m{col,row}{zip,unzip}_ew-{i32,u32,f32}.{rt_uz,rt_zu}`——4 条指令 × 3 dtype = 12 个。每个探针执行**两条**指令（`unzip` 后紧跟 `zip`，或反之），验证 `zip(unzip(A,B)) == (A,B)` 逐位还原。它们是 Phase 2 的合法用例，Phase 3 Oracle 判定全部 PASS（EXACT_BITWISE / +FP_SPECIAL）。`case.json` 中以 `chain` 字段标记（`["mcolzip.ew"]` 等）；Phase 3 manifest 行本身的 `chain` 为 None，链信息在 case 文件里。
+
+**排除原因**：Phase 5 的 mutant 模型是**单指令**的——一个 mutant 把一条指令的正确原语换成错误原语（D-052）。对两条指令的链注入 mutant 有两种定义，本轮都没有采用：
+
+- 只变异第一条指令、第二条保持正确：mutant 的输出是"错误原语的结果再过一次正确的逆操作"。它的非等价性**无法用现有 witness 门证明**——门是对单指令 (mutant 输出 vs Oracle 输出) 搜索反例的，链上没有对应的单指令 Oracle 契约；某些单指令错误在链上是否被逆操作抵消，本轮没有分析，也不作断言。
+- 两条都变异：没有对应的 fault model（§5.2 的算子都是单指令语义错误）。
+
+因此这 12 例不进入 3548 的测试集（1238 − 12 = 1226）。排除由 `run_campaign.load_cases()` 执行（读 `case.json` 的 `chain` 字段），非等价性门与 campaign 都不使用它们。
+
+**该属性不属于当前 Mutation Score 的证明范围——明确声明**：
+
+- 1.0000 的分数**不**证明"测试集能发现 zip/unzip 往返恒等性的破坏"。
+- zip/unzip 的**单指令**用例（非 chain）**已**进入测试集：304 个输入（Phase 2: 104，Phase 4: 200），覆盖 4 指令 × 3 dtype。作用于 zip/unzip 的 6 个算子（M-AXIS-01、M-ZIP-01/02/03、M-STORE-01/02，共 60 个 mutant）在这些输入上全部 KILLED。所以"zip/unzip 族的单指令语义没有测试集漏洞"这个结论成立，但它的依据是单指令用例，**不是**往返用例。
+- 往返用例是 Phase 2/3 中 zip/unzip "互逆"性质的**唯一**直接证据。若后续需要把"链式语义错误"纳入变异范围，需要单独定义 fault model 与 witness 门，本轮未做。
+- MLIR 层 M-DTYPE-01 的 58 个源 case 中不含 round-trip 用例（已核对），所以 MLIR 层分数同样不覆盖该属性。
 
 ## 4. 新增 / 修改文件
 
@@ -52,14 +70,20 @@
 
 | 维度 | 数量 |
 |---|---:|
-| 真实测试输入（A = PASS） | 3548（Phase 2：1226 / Phase 4：2322） |
-| 模型层 mutant | 388（20 算子类 × 20 指令 × dtype） |
+| **真实测试输入**（A = PASS 的 gem5 用例） | **3548**（Phase 2：1226 / Phase 4：2322；Phase 2 的 1238 合法例减去 12 个 round-trip，见 §3.1） |
+| **模型层 mutant** | **388**（20 算子类 × 20 指令 × dtype） |
+| **(mutant, 输入) 评估对** | **20708** |
+| ↳ 若为完整笛卡尔积会是 | 388 × 3548 = 1 376 624——**不是**本轮的评估方式 |
+| ↳ 每个 mutant 的评估输入数 | = 其指令 × dtype 匹配且通过算子 legality 的输入数；逐 mutant 核对，0 个 mutant 评估数不符、0 个空跑 |
+| ↳ 评估对数最多的 mutant | M-STORE-02（适用于全部 20 条指令）：每个 3548 |
+| ↳ 评估对数最少的 mutant | M-ZIP-02 / M-ZIP-03（仅 2 条 zip/unzip 指令）：每个 152 |
 | 模型层 KILLED / SURVIVED / STILLBORN / EQUIVALENT / INCONCLUSIVE / UNRESOLVED | 388 / 0 / 0 / 0 / 0 / 0 |
 | 模型层 Mutation Score | **1.0000** |
-| (mutant × 输入) 对：SPEC_VIOLATION / INDISTINGUISHED / EXACT_DIVERGENCE_ONLY | 16411 / 4297 / 0 |
+| 评估对的三方对照：SPEC_VIOLATION / INDISTINGUISHED / EXACT_DIVERGENCE_ONLY | 16411 / 4297 / 0（和 = 20708） |
 | 每个输入上都 killed 的 mutant | 58 / 388 |
 | MLIR 层 mutant（M-DTYPE-01） | 116（+11 follow-up 真实运行） |
 | MLIR 层 KILLED / SURVIVED / EQUIVALENT（证明）/ STILLBORN | 56 / 0 / 60 / 0 |
+| ↳ EQUIVALENT 60 的构成 | 48 纯位搬运（gather / shift / zip / unzip）+ 4 `mid.ew` i32↔u32 + 8 整数 add |
 | MLIR 层 Mutation Score | **1.0000**（分开报告） |
 | MLIR 层 gem5 可达 / amestatus.UN | 127 / 127；4（`mid.ew` int→fp） |
 | 非等价性 witness | 388 / 388（反向验证 0 误报） |

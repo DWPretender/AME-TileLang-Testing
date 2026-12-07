@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""Close-out consistency check (user item 6): every number quoted in the Phase-5
+reports / README / methodology must be reproducible from the data files.
+
+Each check recomputes a value from the raw data and asserts that the documents
+quote exactly that value (and do not quote a known-wrong value).  Documentation
+strings that are checked are the Phase-5 report, the Phase-5 run record, the
+methodology, README and D-052..D-054.  Exit 0 iff all checks pass.
+"""
+import collections
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+D = os.path.join(ROOT, "data")
+DOCS = {p: open(os.path.join(ROOT, p)).read() for p in (
+    "records/phase_reports/05_phase_report.md", "records/05_mutation_testing.md",
+    "docs/mutation_methodology.md", "README.md")}
+DEC = open(os.path.join(ROOT, "records", "decisions.md")).read()
+DEC5 = DEC[DEC.index("## D-052"):]
+results = []
+
+
+def check(name, cond, detail=""):
+    results.append((name, bool(cond), detail))
+
+
+def main():
+    man = [json.loads(l) for l in open(os.path.join(D, "mutant_manifest.jsonl"))]
+    st = collections.Counter(r["status"] for r in man)
+    pairs = collections.Counter()
+    for r in man:
+        pairs.update(r["tri"])
+    fin = [json.loads(l) for l in open(os.path.join(D, "mutant_mlir_dtype_final.jsonl"))]
+    fst = collections.Counter(r["status"] for r in fin)
+    fu = [json.loads(l) for l in open(os.path.join(D, "mutant_mlir_dtype_followup_results.jsonl"))]
+    search = json.load(open(os.path.join(D, "mutant_mlir_dtype_followup_search.json")))
+    W = json.load(open(os.path.join(D, "mutant_witnesses.json")))
+    p3 = [json.loads(l) for l in open(os.path.join(D, "test_case_manifest.phase3.jsonl"))]
+    p4 = [json.loads(l) for l in open(os.path.join(D, "stress_case_manifest.phase4.jsonl"))]
+    n_chain = sum(1 for r in p3 if r["legality"] == "LEGAL" and r["status"] == "PASS" and json.load(open(os.path.join(ROOT, r["case_dir"], "case.json"))).get("chain"))
+    n_p2 = sum(1 for r in p3 if r["legality"] == "LEGAL" and r["status"] == "PASS") - n_chain
+    n_p4 = sum(1 for r in p4 if r["legality"] == "LEGAL" and r["oracle"]["status"] == "PASS")
+    n_in = n_p2 + n_p4
+    n_pairs = sum(pairs.values())
+    k, s = st["KILLED"], st["SURVIVED"]
+    mk, ms = fst["KILLED"], fst["SURVIVED"]
+    full_killed = sum(1 for r in man if r["tri"].get("INDISTINGUISHED", 0) == 0)
+    is_int_add = lambda r: (r["instruction"].split(".")[0].endswith("reduceadd") or r["instruction"].endswith("scatadd.ew")) and {r["orig_dtype"], r["new_dtype"]} <= {"i32", "u32"}
+    eq = [r for r in fin if r["status"] == "EQUIVALENT"]
+    eq_pure = sum(1 for r in eq if r["family"] in ("gather", "shift", "zip"))
+    eq_id = sum(1 for r in eq if r["family"] == "id")
+    eq_add = sum(1 for r in eq if is_int_add(r))
+    km = collections.Counter(r["kill_mechanism"] for r in fin if r["status"] == "KILLED")
+    # ---- test-set / pair counts ----
+    check("test set 3548 = phase2 1226 + phase4 2322 (recomputed from manifests)", (n_p2, n_p4, n_in, n_chain) == (1226, 2322, 3548, 12), str((n_p2, n_p4, n_in, n_chain)))
+    check("388 model-layer mutants, all KILLED, 0 SURVIVED", (len(man), k, s) == (388, 388, 0))
+    check("evaluation pairs = 20708 = 16411 SV + 4297 IND + 0 EDO", (n_pairs, pairs["SPEC_VIOLATION"], pairs["INDISTINGUISHED"], pairs["EXACT_DIVERGENCE_ONLY"]) == (20708, 16411, 4297, 0))
+    check("58/388 mutants killed on every input", full_killed == 58)
+    check("MLIR: 116 mutants KILLED 56 / SURVIVED 0 / EQUIVALENT 60", (len(fin), mk, ms, fst["EQUIVALENT"]) == (116, 56, 0, 60))
+    check("EQUIVALENT 60 = 48 pure movement + 4 id int<->int + 8 int add", (eq_pure, eq_id, eq_add) == (48, 4, 8) and eq_pure + eq_id + eq_add == 60, str((eq_pure, eq_id, eq_add)))
+    check("kill mechanisms 4 AMESTATUS_UN_AND_OUTPUT + 52 OUTPUT_DIFFERS", km["AMESTATUS_UN_AND_OUTPUT"] == 4 and km["OUTPUT_DIFFERS"] == 52)
+    check("follow-up: 11 real runs, 11 KILLED, DUT == oracle(new) on all 11", len(fu) == 11 and all(r["status"] == "KILLED" and r["dut_matches_oracle_of_new_dtype"] for r in fu))
+    sc = collections.Counter(x["search"] for x in search)
+    check("first-run search: 11 ORACLE_CAN_DISTINGUISH + 8 ORACLE_CANNOT_DISTINGUISH", (sc["ORACLE_CAN_DISTINGUISH"], sc["ORACLE_CANNOT_DISTINGUISH"]) == (11, 8))
+    check("witnesses 388 / 388", len(W) == 388 and sum(1 for w in W if w["status"] == "HAS_WITNESS") == 388)
+    # ---- the documents must quote the recomputed values ----
+    rep = DOCS["records/phase_reports/05_phase_report.md"]
+    check("05 report quotes 20708 and 'not a full cartesian product'", "20708" in rep and ("不是完整笛卡尔积" in rep or "非笛卡尔积" in rep))
+    check("05 report quotes the three counts separately (3548 / 388 / 20708)", all(x in rep for x in ("**3548**", "**388**", "**20708**")))
+    check("05 report has the round-trip section with the scope statement", "往返恒等" in rep and "不属于" in rep and "rt_uz" in rep and "rt_zu" in rep and "12" in rep)
+    check("05 report quotes EQUIVALENT decomposition 48 + 4 + 8", "48 纯位搬运" in rep and "4 `mid.ew` i32↔u32" in rep and "8 整数 add" in rep)
+    check("05 report: no stale '52 纯位搬运'", "52 纯位搬运" not in rep and "52 纯 32 位位搬运" not in rep)
+    # The OLD phrasing described the campaign as "3548 inputs × 388 mutants" (a full cross product).
+    # The corrected text legitimately contains "388 × 3548" INSIDE a negation ("not 388 × 3548").
+    # So only the old affirmative sentence patterns are forbidden.
+    OLD = ("输入 × 388 mutant", "输入 × 388 个 mutant", "× 388 mutant，", "× 388 mutant，三方对照", "对全部 3548 个真实输入求值")
+    for p, t in DOCS.items():
+        stale = [o for o in OLD if o in t]
+        check("%s: no old affirmative cross-product phrasing" % p, not stale, str(stale))
+        if p != "README.md":
+            plain = t.replace("**", "")  # markdown bold must not hide the phrase from the check
+            check("%s: explicitly says the evaluation is NOT a cartesian product" % p, ("不是完整笛卡尔积" in plain) or ("非笛卡尔积" in plain) or ("不是 388 × 3548" in plain))
+    rec = DOCS["records/05_mutation_testing.md"]
+    check("05 run record: per-operator table sums to 20708 / 16411 / 4297",
+          "| **合计** | 20 类 | | | **388** | **20708** | **16411** | **4297** |" in rec)
+    check("05 run record: round-trip exclusion + scope statement present", "主动排除" in rec and "往返恒等" in rec and "不属于" in rec)
+    meth = DOCS["docs/mutation_methodology.md"]
+    check("methodology: equivalence table has the id row with 4", "| `mid.ew` 的 i32↔u32 | 4 |" in meth and "| **合计** | **60** |" in meth)
+    check("methodology: first-run candidates 71 = 48+4+8+19", "71" in meth and "19" in meth)
+    check("D-052..D-054 present; D-054 states 20708 non-cartesian + 3580/3560 distinction", "## D-052" in DEC5 and "## D-053" in DEC5 and "## D-054" in DEC5 and "20708" in DEC5 and "3560" in DEC5)
+    # ---- Phase-3 prose statistic (item 1) ----
+    r3 = open(os.path.join(ROOT, "records", "phase_reports", "03_phase_report.md")).read()
+    check("03 report: pairs 2580, PASS 2263, identity n = PASS+FAIL+N_EX+EXC", "2580（声明,用例）对" in r3 and "PASS 2263" in r3 and "n = PASS + FAIL + NOT_EXERCISED + EXC" in r3)
+    # 2159 must only survive inside sentences that QUOTE the old wrong value; it must not be stated as a result any more.
+    check("03 report: 2159 never stated as a result (only quoted inside the erratum)",
+          "**PASS 2159**" not in r3 and "PASS 2159**" not in r3 and "2263（声明,用例）对 | **PASS 2263**" not in r3
+          and all(("2159" in l and ("原报告" in l or "不是 2159" in l)) for l in r3.splitlines() if "2159" in l))
+    check("03 validation: 2580 pairs / 2263 PASS", "2580 (claim, case) pairs" in open(os.path.join(ROOT, "records", "03_oracle_validation.md")).read())
+    # ---- support matrix (item 4) ----
+    import csv
+    fm = list(csv.DictReader(open(os.path.join(D, "datatype_support_matrix.final.csv"))))
+    pend = sum(1 for r in fm if "PENDING" in r["oracle_status"])
+    tot = sum(int(r["oracle_status"].split("=")[1].split(" ")[0]) for r in fm if r["spec_support"] == "SPEC_SUPPORTED" and not r["operand_role"].startswith("INDEX"))
+    check("final matrix: 106 rows, 0 PENDING, DATA PASS sum 3560", (len(fm), pend, tot) == (106, 0, 3560), str((len(fm), pend, tot)))
+    # ---- git: Phase-5 data unchanged since the Phase-5 commit ----
+    import subprocess
+    diff = subprocess.run(["git", "diff", "--stat", "2effc88f2", "--", "data", "results", "tests", "src"], cwd=ROOT, capture_output=True, text=True).stdout
+    new_files = subprocess.run(["git", "status", "--short", "--", "data", "results", "tests", "src"], cwd=ROOT, capture_output=True, text=True).stdout
+    check("git: no tracked data/results/tests/src file changed since 2effc88f2", diff.strip() == "", diff.strip()[-200:])
+    check("git: only datatype_support_matrix.final.csv added under data/", new_files.strip() == "?? data/datatype_support_matrix.final.csv", new_files.strip())
+
+    bad = 0
+    for name, okc, detail in results:
+        print("%s  %s%s" % ("PASS" if okc else "FAIL", name, ("  [%s]" % detail) if (detail and not okc) else ""))
+        bad += not okc
+    print("\n%d checks, %d failed" % (len(results), bad))
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

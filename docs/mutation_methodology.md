@@ -7,6 +7,8 @@
 
 Phase 2–4 的 **3548 个真实 gem5 输入**（Phase 2：1226，Phase 4：2322；全部基线 Oracle PASS）构成了"现有测试集"。Phase 5 不问"DUT 是否正确"（Phase 3/4 已答），而问：**如果 DUT 的语义是错的，现有测试集能不能发现？**
 
+三个计数必须区分：**输入 3548 个、mutant 388 个、(mutant, 输入) 评估对 20708 个**。评估不是完整笛卡尔积——每个 mutant 只在其指令 × dtype 匹配、且通过算子 legality 的输入上评估（对 f16 的 reduce mutant 用 i32 的 gather 输入去测没有定义）。
+
 做法：构造**已知错误**的语义变体（mutant），用现有测试集的全部输入去跑，看 mutant 是否被独立 Oracle 识别（KILLED）。一个 SURVIVED 的 mutant = 一个现有测试集无法识别的错误语义 = 测试集的漏洞。
 
 ## 2. 变异对象（D-052）：语义层副本，不是后端
@@ -15,7 +17,7 @@ Phase 2–4 的 **3548 个真实 gem5 输入**（Phase 2：1226，Phase 4：2322
 
 | 层 | 对象 | 数量 | 执行方式 |
 |---|---|---|---|
-| **模型层** | `src/mutation/operators/mutant_model.py`——与参考模型同构、但每个算子走**显式错误的计算路径** | 388 mutant（20 算子类 × 指令 × dtype） | 纯 Python，对全部 3548 个真实输入求值 |
+| **模型层** | `src/mutation/operators/mutant_model.py`——与参考模型同构、但每个算子走**显式错误的计算路径** | 388 mutant（20 算子类 × 指令 × dtype） | 纯 Python；每个 mutant 在其指令 × dtype 匹配且通过 legality 的真实输入上求值（**非笛卡尔积**，见 §6） |
 | **MLIR 层** | `tests/mutation/mlir_dtype/`——已执行 Phase 2 case 的 **MLIR 副本**，只改 `ame.msettyp` 的 data descriptor 立即数 | 116 mutant（M-DTYPE-01） | **真实后端 + gem5**（Phase 2 runner 原样使用） |
 
 **mutant 不是"oracle 输出 + 篡改"。** 每个模型层算子调用 Phase 3 模型的已验证原语（import，不复制、不修改），但走错误的路径：M-AXIS-01 把 `mcolgather.ew` 的操作数送进 `gather_row`；M-RED-03 折叠 `vals[1:]`；M-SCAT-03 在重复索引上丢弃后续贡献。错误的计算产生**它自己的真实输出**，再像 gem5 DUT 的输出一样被 Oracle 判定。
@@ -81,7 +83,7 @@ Phase 2–4 的 **3548 个真实 gem5 输入**（Phase 2：1226，Phase 4：2322
 
 100% 不直接采信。以下事实表明判定有判别力：
 - 只有 **58 / 388** 个 mutant 在**每个**合法输入上都被杀；其余 330 个在部分输入上 INDISTINGUISHED（对称源、identity 索引、常数源、scatter 的恒等写入）——判定不是无条件 FAIL。
-- (mutant × 输入) 对：SPEC_VIOLATION 16411，INDISTINGUISHED 4297，EXACT_DIVERGENCE_ONLY 0。
+- (mutant, 输入) 评估对共 **20708**（不是 388 × 3548 的笛卡尔积）：SPEC_VIOLATION 16411，INDISTINGUISHED 4297，EXACT_DIVERGENCE_ONLY 0。逐 mutant 核对：评估数 = 其指令 × dtype 匹配且通过 legality 的输入数，0 个不符。
 - kill 方法：EXACT_BITWISE 1766 个 killing case，FP_ASSOC_SET 150 个（FP reduce-add 的集合成员判定）。
 - MLIR 层：60 个 EQUIVALENT 是**证明**出来的，不是"没杀掉"；11 个 mutant 在代表输入上不可区分，但在 Oracle 搜索到的判别性输入上被真实 gem5 杀死，且 **DUT 输出精确等于 mutant dtype 的 Oracle**（闭环：故障确实注入并生效）。
 
@@ -89,8 +91,14 @@ Phase 2–4 的 **3548 个真实 gem5 输入**（Phase 2：1226，Phase 4：2322
 
 | 类 | 数量 | 论证 |
 |---|---|---|
-| 纯数据移动（gather / shift / zip / unzip；id 的 int↔int） | 52 | 输出字是输入位的置换，与 32 位 descriptor 的类型字段无关，**对所有输入**成立；真实运行逐位不变 |
+| 纯数据移动（gather / shift / zip / unzip） | 48 | 输出字是输入位的置换，与 32 位 descriptor 的类型字段无关，**对所有输入**成立；真实运行逐位不变 |
+| `mid.ew` 的 i32↔u32 | 4 | Ztt §6.26 / §6.108：id 指令**不读任何源操作数**，只把零基索引 j（col）或 i（row）∈ {0,1,2,3} 写入 Md[md] 的每个元素；这两个常数在 i32 与 u32 下位模式相同，输出与输入和 descriptor 均无关，**对所有输入**成立 |
 | 整数加法（reduceadd / scatadd 的 i32↔u32） | 8 | 模 2^32 回卷与符号无关，对所有输入成立；Oracle 400 探针 0 可区分（搜索中有断言守卫） |
+| **合计** | **60** | |
+
+勘误 2026-12-07：本表原把 id 的 int↔int（4 个）并入"纯数据移动"一行（写作 52），论证不成立——id 的输出不是输入的置换（它不读输入）。正确的依据是上表第二行；总数 60 不变。`data/mutant_mlir_dtype_final.jsonl` 中这 4 条的 `reason` 字段仍是旧的"pure 32-bit data movement"措辞——该文件是已提交的数据产物，按规则不改写，以本表为准。
+
+`mid.ew` 的 int→fp：**amestatus.UN = 1，输出保持哨兵**——硬件拒绝 FP 目的（Ztt §2.4.4 的 tuple discovery 机制），与 Phase 1 矩阵 "FP dst for id = SPEC_UNSUPPORTED" 一致。归 KILLED（`kill_mechanism = AMESTATUS_UN_AND_OUTPUT`）：mutant 可编译、在 gem5 上到达 DUT，被测试集（Oracle + 状态位）识别；不属于 §5.3 的任何排除类。
 
 `mid.ew` 的 int→fp：**amestatus.UN = 1，输出保持哨兵**——硬件拒绝 FP 目的（Ztt §2.4.4 的 tuple discovery 机制），与 Phase 1 矩阵 "FP dst for id = SPEC_UNSUPPORTED" 一致。归 KILLED（`kill_mechanism = AMESTATUS_UN_AND_OUTPUT`）：mutant 可编译、在 gem5 上到达 DUT，被测试集（Oracle + 状态位）识别；不属于 §5.3 的任何排除类。
 
@@ -100,7 +108,7 @@ Phase 2–4 的 **3548 个真实 gem5 输入**（Phase 2：1226，Phase 4：2322
 
 ## 11. SURVIVED 的定向反例搜索
 
-本轮 SURVIVED = 0，无对象。方法论上已就位：`search_dtype_counterexample.py` 的"Oracle 找判别性输入 → 生成真实 case → gem5 验证"流程即为该步骤的实现，本轮用于 MLIR 层首轮不可区分的 19 个 arithmetic mutant。
+本轮 SURVIVED = 0，无对象。方法论上已就位：`search_dtype_counterexample.py` 的"Oracle 找判别性输入 → 生成真实 case → gem5 验证"流程即为该步骤的实现。本轮用于 MLIR 层首轮 EQUIVALENT_CANDIDATE 71 个中**不属于可证明等价类**的 19 个 arithmetic mutant（71 = 48 纯位搬运 + 4 id int↔int + 8 整数 add + 19 待搜索；19 = 11 Oracle 可区分 → follow-up 真实运行 11/11 KILLED + 8 不可区分，即整数 add）。
 
 ## 12. 开发中被抓出的自身错误（为什么每个数字都要审计）
 
@@ -118,3 +126,4 @@ Phase 2–4 的 **3548 个真实 gem5 输入**（Phase 2：1226，Phase 4：2322
 - 后端差分与 mutation score 是两件事；本阶段没有用"两个后端一致"支持任何 KILLED。
 - M-DTYPE-02 仍为 UNRESOLVED，不入任何分母。
 - `amestatus.UN` 的 4 个 KILLED 依赖 Phase 2 runner 记录了 `AMESTATUS=` 行；若后续 runner 改变输出契约，该判定需重验。
+- **12 个 zip/unzip round-trip 用例（`rt_uz` / `rt_zu`，4 指令 × 3 dtype）被主动排除**：它们每个执行两条指令，超出单指令 mutant 模型（D-052）。"往返恒等"**不在** Mutation Score 的证明范围内。zip/unzip 的单指令用例（304 个输入）已进入测试集且相关 6 个算子全部 KILLED，但往返性质本身未被变异评估；若需覆盖链式语义错误，需单独的 fault model 与 witness 门。完整论证见 `records/phase_reports/05_phase_report.md` §3.1。

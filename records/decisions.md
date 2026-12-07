@@ -503,3 +503,18 @@
 - 替代解释 A：把 UN=1 归为 INVALID_INPUT。否定：输入本身合法（源 case 是 LEGAL 且基线 PASS），非法的是 mutant 注入的 tuple，这正是被测的 fault。替代解释 B：把首轮 PASS 全部记 EQUIVALENT。否定：§5.4 明文禁止。
 - 教训入档：guest 侧 `check.c` 硬编码输入（`inputs.json` 仅是记录）——生成新输入的 case 必须用 `gen_cases.render_check_c` 重新渲染 harness；首版 follow-up 因此作废一次（`results/mutation/mlir_dtype_followup_v0_INVALID_old_harness/` 保留）。
 - 决策人：OpenCode。日期：2026-12-07。状态：CLOSED。
+
+## D-054 — Phase 5 收尾（用户确认原始数据复核后的 6 项）：计数口径、round-trip 排除的范围声明、等价论证修正、矩阵修订版、哈希清单处理
+
+- 触发：用户核对 5 项（12 个 Phase 2 输入、prose 统计、UN_OBSERVED 与负向 PASS、支持矩阵、数字复现）并确认后，要求完成 6 项收尾；约束：不重跑测试、不改历史文件、不改环境、不覆盖结果。
+- 规范原文和位置：§5.3「Mutation Score = KILLED / (KILLED + SURVIVED)」；§5.4「单输入 INDISTINGUISHED ≠ EQUIVALENT」；§5.5 第 7、8 条；§8 停止条件「历史文件哈希变化」；Ztt §6.26 / §6.108（id 指令 Operation 文本：只写零基索引，不读源）。
+- 当前解释（逐项）：
+  1. **Phase 3 prose 统计口径**：`check_prose_claims.py` 的 n 是 (声明, 用例) 对数，恒等式 `n = PASS + FAIL + NOT_EXERCISED + EXC` 逐声明成立；10 条声明 n 之和 2580，PASS 2263 / FAIL 4 / N_EX 313 / EXC 0。原报告"2263 对，PASS 2159"两个数都错：2263 是 PASS 总数（TOTAL 行 n 列打印为空），被误当对数；2159 不可复现，来源不明。第一次勘误时我一度把恒等式写成 `n = PASS + FAIL + EXC`（N_EX 正交）——错，程序逐条核对后撤回。
+  2. **12 个 zip/unzip round-trip 用例（`rt_uz` / `rt_zu` × 3 dtype）主动排除**：每个探针执行两条指令，超出单指令 mutant 模型（D-052）。只变异第一条指令的链式 mutant，其非等价性无法用现有单指令 witness 门证明；两条都变异无对应 fault model。**范围声明**：Mutation Score 1.0000 不证明"测试集能发现往返恒等性的破坏"。zip/unzip 单指令用例 304 个已进入测试集，相关 6 个算子（M-AXIS-01、M-ZIP-01/02/03、M-STORE-01/02，60 个 mutant）全部 KILLED——族级单指令语义无漏洞的结论成立，依据是单指令用例。MLIR 层 58 个源 case 不含 round-trip。
+  3. **三个计数分开表述**：输入 3548、mutant 388、(mutant, 输入) 评估对 20708。评估**不是**完整笛卡尔积（1 376 624）：每个 mutant 只在其指令 × dtype 匹配且通过算子 legality 的输入上评估；逐 mutant 核对评估数 = 匹配合法输入数（0 不符、0 空跑）。报告中原"3548 个输入 × 388 mutant"的写法废止。
+  4. **EQUIVALENT 60 的论证修正**：原写"52 纯位搬运 + 8 整数 add"，把 4 个 `mid.ew` i32↔u32 并入了位搬运类。id 的输出不是输入的置换（它不读源操作数）。正确依据：Ztt §6.26/§6.108，id 只把 j / i ∈ {0,1,2,3} 写入每个元素，i32 与 u32 下位模式相同、与输入无关，对所有输入等价。修正为 48 + 4 + 8；总数不变。`data/mutant_mlir_dtype_final.jsonl` 中这 4 条的 `reason` 字段仍是旧措辞，该文件是已提交的数据产物，不改写，以文档为准。**D-053 第 2 条 (i) 中"id 的 int↔int"的归类据此更正**。
+  5. **支持矩阵修订版**：Phase 1 的 `datatype_support_matrix.csv` 与 Phase 4 的 `.phase4.csv` 的 `oracle_status` 列全部仍是 "PENDING (Phase 3 reference model)"（后者原样继承了前者的 20 列）。历史文件不改；新增 `data/datatype_support_matrix.final.csv`（由 `scripts/build_final_support_matrix.py` 从两份 manifest **计算**得出，含 `oracle_status_source` 列）：SPEC_SUPPORTED 的 70 个 DATA 行 `PASS=n3+n4`，和为 1238 + 2322 = 3560（含 12 个 round-trip；注意 3560 是 Oracle PASS 用例数，不是 Phase 5 变异测试集的 3548）；30 个 UNSUPPORTED 行 `UNSUPPORTED (UN=1; no numeric oracle)`。
+  6. **哈希清单**：`records/phase3_files.sha256` 不改写。因勘误，其中 2 个文档条目（`03_oracle_validation.md`、`03_phase_report.md`）的哈希已变，`sha256sum -c` rc=1 且**仅此 2 项**为已知状态；新哈希已登记于 WORKLOG。同理 Phase 5 清单中本阶段收尾改动的文档条目也会变化，按同规则登记。
+- 替代解释 A：把 12 个 round-trip 用例以"只变异第一条指令"的方式纳入。否定：非等价性不可证明（见第 2 条），纳入会把未证明的 fault 混入分母。替代解释 B：直接把 `oracle_status` 更新写回 Phase 4 矩阵文件。否定：`datatype_support_matrix.phase4.csv` 在 `phase4_files.sha256` 中，是已提交的历史产物；用户要求"保留原始文件并另存修订版本"。替代解释 C：重写 `phase3_files.sha256` 使其 rc=0。否定：用户明确要求保留已知差异记录、不覆盖历史清单；重写会使清单失去"历史快照"的意义。
+- 教训入档：(a) 表格脚本 TOTAL 行的 n 列打印空串，读数时必须逐列对照表头，不能凭印象；(b) "对数 / PASS 数 / 已执行数"是三个不同的量，写报告前用程序从脚本输出重建；(c) 等价论证必须按指令语义分类，不能用一个"位搬运"标签覆盖语义不同的指令；(d) 断言里的期望值要先想清楚它属于哪个集合（3560 vs 3548）。
+- 决策人：OpenCode（按用户 2026-12-07 指示执行）。日期：2026-12-07 08:10。状态：CLOSED。

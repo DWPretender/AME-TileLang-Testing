@@ -61,7 +61,33 @@
 | `check_model_vs_numpy.py` | int 40 000、f32 20 000、f16 20 000、assoc-set 40 000、排列 5 000 | ALL PASS |
 | `compare_oracle.py`（全量） | 1258 | PASS 1258（合法 1238 + 负向 20） |
 | `check_harness_discrimination.py` | 5373 有效变异 + 100 契约破坏 | ALL DETECTED |
-| `check_prose_claims.py` | 2263（声明,用例）对 | **PASS 2263** / NOT_EXERCISED 313 / FAIL 4（= 同一 Phase 2 文字错误，预期）/ EXC 0。（勘误 2026-12-07：原文误写 PASS 2159。该数字无法从脚本输出复现，来源不明——数值上等于 2263 − 104，但这只是巧合还是当初的算错方式已无法确认。脚本实跑：n=2263、PASS=2263、FAIL=4、N_EX=313、EXC=0；恒等式 n = PASS+FAIL+N_EX+EXC 成立） |
+| `check_prose_claims.py` | 2580（声明,用例）对 | PASS 2263 / FAIL 4 / NOT_EXERCISED 313 / EXC 0（见下方口径说明；勘误 2026-12-07） |
+
+**`check_prose_claims.py` 统计口径（勘误 2026-12-07，含对第一次勘误的更正）。** 原报告此处写"2263（声明,用例）对：PASS 2159 / NOT_EXERCISED 313 / FAIL 4"。用户指出三项相加为 2476 ≠ 2263，不自洽。复跑脚本后确认**两个数都写错了**：
+
+- **对数是 2580，不是 2263。** 每条声明对其适用的用例集合各评估一次（一个用例可被多条声明覆盖），10 条声明的 n 之和为 2580。
+- **PASS 是 2263，不是 2159。** 脚本 TOTAL 行的 n 列打印为空，2263 出现在 **PASS 列**；原报告把这个 PASS 总数误当成了"对数"。2159 无法从脚本输出复现，来源不明。
+- **口径恒等式：`n = PASS + FAIL + NOT_EXERCISED + EXC`，对每条声明成立**（程序逐条核对，10/10）。NOT_EXERCISED 是 n 的一个分项（该声明对此用例不适用、未执行），不是正交计数。合计 2263 + 4 + 313 + 0 = 2580 = n 之和。
+
+逐声明构成：
+
+| 声明 | n | PASS | FAIL | N_EX | EXC |
+|---|---:|---:|---:|---:|---:|
+| reduce-add FP：全 −0 线结果为 −0 | 138 | 3 | 0 | 135 | 0 |
+| chained zip/unzip 往返逐位还原 | 116 | 12 | 0 | 104 | 0 |
+| ID：D[i,j] = j / i | 4 | 4 | 0 | 0 | 0 |
+| gather/shift：NaN 载荷、−0/+0、subnormal 逐位复制 | 64 | 2 | 0 | 62 | 0 |
+| md 被完全覆盖：输出寄存器无哨兵字 | 1238 | 1238 | 0 | 0 | 0 |
+| shift：移入元素为 zero(Md[md]) | 90 | 78 | 0 | 12 | 0 |
+| zip/unzip same_value，规范形式 | 4 | 4 | 0 | 0 | 0 |
+| zip/unzip same_value，Phase 2 字面形式（预期 FAIL） | 4 | 0 | 4 | 0 | 0 |
+| reduce：结果沿线广播 | 558 | 558 | 0 | 0 | 0 |
+| scatter：ms1/ms2 保持原值 | 364 | 364 | 0 | 0 | 0 |
+| **合计** | **2580** | **2263** | **4** | **313** | **0** |
+
+- 2580 对中 313 对未执行（声明不适用），实际执行 2267 对：2263 PASS、4 FAIL、0 EXC。
+- 4 个 FAIL 全部是同一个 Phase 2 文字声明错误（`same_value` 的 "outputs identical"，见 §6），是预期结果；脚本 exit 0。
+- 结论不变：所有规范正确的声明在 Oracle 下成立。变的只是报告里的两个计数。
 
 ## 6. 失败与 inconclusive
 

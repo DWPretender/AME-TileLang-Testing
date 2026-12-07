@@ -598,3 +598,47 @@
   - `records/03_oracle_validation.md`  ebf02ad393374d7cf86afdd85ea562ce242e494f51f3126b34f926debdcdf97b
   - `records/phase_reports/03_phase_report.md`  ea7e93f3b7550794b9782f85151ee394f314b333573d61110fa9488cf7b34235
 - 复核 Phase 3 清单时的预期结果：**仅此 2 项 FAILED 即为已知状态**；出现任何第 3 项才是异常。
+
+## 2026-12-07 08:15 — Phase 5 收尾（用户确认原始数据复核后的 6 项指示）— 完成
+
+触发：用户“Phase 5 的原始数据复核结果我已经确认”，要求 6 项收尾，约束：不重跑已有测试、不修改历史版本文件、不重新执行 gem5、不改 LLVM/Ruyi/gem5 环境、不覆盖已有结果。本条记录全部 6 项的做法与核实结果；细节决策见 D-054。
+
+### 第 1 项 — Phase 3 prose claim 统计（2159）
+- 只读复跑 `tests/reference/check_prose_claims.py`（脚本不写任何文件；仅它自己读 manifest/oracle）。实跑 TOTAL 行：n 列打印为空、PASS=2263、FAIL=4、N_EX=313、EXC=0。
+- **发现第一次勘误（提交 `ec260bf88`）仍有两处错**：(a) 当时说“n = PASS+FAIL+N_EX+EXC 成立”是对的，但沿用了“2263 对”这个错误前提；(b) 本次我第一次改写时又把恒等式错写成 `n = PASS+FAIL+EXC`（N_EX 正交）——程序逐条核对 10 条声明后撤回。**正确口径**：n 是 (声明,用例) 对数；`n = PASS+FAIL+NOT_EXERCISED+EXC` 逐声明成立（10/10）；10 条声明 n 之和 **2580**；2263 是 PASS 总数；2159 不可复现、来源不明。
+- 改动（就地勘误，文档类）：`records/phase_reports/03_phase_report.md` §5 表格行改为“2580（声明,用例）对 | PASS 2263 / FAIL 4 / NOT_EXERCISED 313 / EXC 0”，并新增口径说明段 + 逐声明构成表（10 行 + 合计，数字由程序从脚本输出解析）；`records/03_oracle_validation.md` 第 6 项同步。
+- **提交记录更正**：`ec260bf88` 的 message 写 `(n = PASS+FAIL+N_EX+EXC = 2263)`，其中 n 应为 2580（2263 是 PASS）。Git 历史不改写；以本条与随后的收尾提交 message 为准。
+
+### 第 2 项 — 12 个 zip/unzip round-trip 用例的排除
+- 在 05 报告新增 §3.1 专段、`records/05_mutation_testing.md` §2、方法论 §13 中明确记录：是哪 12 个（`R7-m{col,row}{zip,unzip}_ew-{i32,u32,f32}.{rt_uz,rt_zu}`）、为什么排除（单指令 mutant 模型；链上非等价性不可用现有 witness 门证明；两条都变异无 fault model）、由谁排除（`run_campaign.load_cases()` 读 `case.json` 的 `chain`）。
+- **范围声明**：Mutation Score 1.0000 不证明“测试集能发现往返恒等性的破坏”。核实：zip/unzip 单指令输入 304 个（Phase 2: 104，Phase 4: 200）已进入测试集，作用于 zip/unzip 的 6 个算子（M-AXIS-01、M-ZIP-01/02/03、M-STORE-01/02，60 个 mutant）全部 KILLED；MLIR 层 58 个源 case 不含 round-trip。
+- 自我更正：专段初稿写了“M-AXIS-01 式轴互换可能被逆操作抵消”——这是未验证的推测，已删除，只保留可验证论证。
+
+### 第 3 项 — 3548 / 388 / 20708 三个计数
+- 05 报告 §1 第 4 条、§5 数量表（新增“评估对 20708”“若为笛卡尔积会是 1 376 624”“每 mutant 评估输入数规则”“最多/最少”四行）、`records/05` §2 与 §3.1 表（新增 (指令,dtype) 格 / 评估对 / SV / IND 四列，由 manifest 程序生成并断言：每行 mutant 数与指令数同原表、对数 = SV+IND、总和 20708 = 16411 + 4297）、方法论 §1/§2/§8、README Phase 5 行。全部明确写出“不是完整笛卡尔积”。
+
+### 第 4 项 — 支持矩阵过期 oracle_status
+- 发现：`datatype_support_matrix.phase4.csv` 的 `oracle_status` 列也全部是 “PENDING”——它原样继承了 Phase 1 的 20 列。两个历史文件都不改（`.phase4.csv` 在 `phase4_files.sha256` 中；原始文件 sha256 仍为 668f5d46…）。
+- 新增 `data/datatype_support_matrix.final.csv`（106 行 × 39 列）由 `scripts/build_final_support_matrix.py` **计算**得出（不手填）：SPEC_SUPPORTED 的 70 个 DATA 行 `PASS=n3+n4 (phase2 n3 + phase4 n4)`，和为 **3560 = 1238 + 2322**（含 12 个 round-trip 的 Oracle PASS；3560 是 Oracle PASS 用例数，不是 Phase 5 变异测试集的 3548——我最初把断言写成 3548，被脚本拦下后更正）；30 个 UNSUPPORTED 行 `UNSUPPORTED (UN=1; no numeric oracle)`；6 个 INDEX 交叉视图行按 index u32 子集计数；新增 `oracle_status_source` 列。除 `oracle_status` 外所有列与 `.phase4.csv` 逐字相同（已程序核对）；PENDING 行 0。
+
+### 第 5 项 — 哈希清单已知差异
+- `records/phase3_files.sha256` **不改写**。新增机器可读登记 `records/phase_files.errata.json`（Phase 3 清单 2 项：`03_oracle_validation.md`、`03_phase_report.md`；Phase 5 清单 3 项：`docs/mutation_methodology.md`、`records/05_mutation_testing.md`、`records/phase_reports/05_phase_report.md`——均为本次收尾的文档勘误），记录原哈希、当前哈希与变更原因。
+- 新增 `scripts/check_phase_errata.py`：对 `records/` 下所有 `phase*_files.sha256` 统一检查——FAILED 集合必须恰等于登记集合；登记路径再次漂移 = 异常；清单被改写使 rc=0 而登记非空 = 异常；登记项只允许文档（data/results/scripts 的变化永不登记）。当前结果：phase3 16 条 FAILED=2（登记 2）、phase4 2341 条 FAILED=0、phase5 8149 条 FAILED=3（登记 3）→ rc=0。
+- 反向控制（在临时副本上，不触碰仓库）全部 rc=1：第三个 FAILED 路径；登记路径再次漂移；登记文档回退为 Phase 5 提交内容（同时触发两条异常）；results/ 条目被改；数据文件被伪登记；历史清单被改写。
+- 自我更正：核对脚本初版从 stderr 读 FAILED 行（实际在 stdout）、WARNING 数字取错 token 位——都被真实运行暴露后改为正则；临时副本缺目录导致一次反向控制“没测到目标分支”，已换完整副本重测。
+
+### 第 6 项 — 一致性检查
+- 新增 `scripts/check_phase5_closeout.py`（33 项）：从原始数据重算每个数字并断言文档引用一致——测试集 3548 = 1226 + 2322（12 个 chain 由 `case.json` 重新数出）；388 mutant KILLED/SURVIVED；评估对 20708 = 16411 + 4297 + 0；58/388 全输入 killed；MLIR 116 = 56 + 60；EQUIVALENT 60 = 48 + 4 + 8；kill 机制 4 + 52；follow-up 11/11 KILLED 且 DUT == 新 dtype oracle；首轮搜索 11 + 8；witness 388；最终矩阵 106 行 / 0 PENDING / 3560；git：`data/results/tests/src` 自 `2effc88f2` 起无任何已跟踪文件变化、data 下仅新增 `datatype_support_matrix.final.csv`。
+- 检查过程中的一致性修正：(A) **EQUIVALENT 60 的分解**：文档原写“52 纯位搬运 + 8 整数 add”，实际首轮 71 个候选 = 48 纯位搬运 + 4 `mid.ew` i32↔u32 + 8 整数 add + 19 待搜索。id 的输出不是输入的置换（它不读源操作数）；正确依据是 Ztt §6.26/§6.108——id 只写 j/i ∈ {0,1,2,3}，i32 与 u32 位模式相同、与输入无关。已改为 48 + 4 + 8（总数 60 不变）；`data/mutant_mlir_dtype_final.jsonl` 中这 4 条的 `reason` 仍是旧措辞，数据产物不改写，文档注明。(B) 方法论 §11 的“19 个”补全为 71 = 48+4+8+19、19 = 11 + 8。(C) 检查脚本自身 4 项误报（把我新写的否定句“不是 388 × 3548”和引述原错误的句子当成违规）——改为只禁止旧的肯定句式，并用 3 组反向控制验证检查仍有效。
+- 提交记录：`2effc88f2`、`ec260bf88`、`d8563a527` 的 subject 与文档一致；仅 `ec260bf88` message 中的 n 值需更正（见第 1 项）。
+
+### 未做 / 边界
+- 未重新执行 gem5；未改 LLVM/Ruyi/gem5/Buddy；未改任何历史文件（三个历史清单、两份历史矩阵、全部 data/results）；`tests/reference/check_prose_claims.py` 未改。
+- README 进度表 Phase 5 行仍为“完成，停止，等待用户确认后进入 Phase 6”。
+
+### 2026-12-07 08:16 — 收尾提交前保护性检查（补记）
+- 旧项目 `baseline_snapshot/old_project_full.sha256` → rc=0，10525/10525。
+- 工具链 `records/environment_snapshot.sha256` → rc=0（15 项）。
+- 快照 `baseline_snapshot/manifest.sha256` → 233/233 快照副本完好。**注意**：该文件是 4 列清单（sha256_after_copy / snapshot_path / sha256_original / original_path），**不是 `sha256sum -c` 格式**；直接喂给 `sha256sum -c` 会 233 行全部 “FAILED open or read”，这不是异常。必须按列 1 == sha256(列 2) 校验。
+- 三张阶段清单经 `scripts/check_phase_errata.py`：phase3 FAILED=2（登记 2）、phase4 FAILED=0、phase5 FAILED=3（登记 3）→ rc=0。`scripts/check_phase5_closeout.py` → 33/33。
+- `__pycache__` 已清理；中间产物 `records/phase3_files.errata.json`、`scripts/check_phase3_errata.py` 已被通用版本取代并删除（未提交过，不构成历史）。
