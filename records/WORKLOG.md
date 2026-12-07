@@ -350,3 +350,96 @@
 - 提交后复核：旧项目 `sha256sum -c baseline_snapshot/old_project_full.sha256` rc=0（10525/10525）；工具链 `records/environment_snapshot.sha256` rc=0；证据链核对 1258 例运行目录副本 == 设计真值、5032 个 sha256 全部匹配。
 - 阶段报告：`records/phase_reports/02_phase_report.md`。
 - **Phase 2 停止，等待用户确认后进入 Phase 3**（待知悉事项 5 项见报告 §8）。
+
+## 2026-12-07 04:10 — Phase 3 — 开始：只读证据盘点
+
+- 用户指令：正式确认 Phase 2 完成，开始 Phase 3（独立参考模型与 Oracle）；只执行 Phase 3，完成后停止。
+- 起始状态：git `main` @ `6ae1ab07`，工作区干净；`src/reference/` 为空目录；`tests/reference/` 不存在。
+- 依据文件实况（不凭文件名假设）：`records/02_phase_report.md` **不存在**——Phase 2 报告实际位于 `records/phase_reports/02_phase_report.md`（提交 `cba2d519`，§5 规定的 `phase_reports/` 目录）。其余依据（任务书 v1.1、`records/02_test_design.md`、`docs/instruction_semantics.md`、`data/test_case_manifest.jsonl`、运行目录 `run_meta.json`/`result.json`/`inputs.json`）均存在。
+- 已完成的只读检查：1258 用例的输入角色/输出数/链式结构；1238 合法用例输入+输出+gem5 证据齐全；20 负向用例 amestatus==1；**case.json 无数值形式 expected output（0/1258）**，只有文字 `expected_behavior`；精读规范原文 20 条指令的 Description/Operation（`docs/_spec_extract/Ztt-v0.6.fulltext.txt`，只读，不进 git）；规范 §6.2.3 canonical NaN、§2.4.3 FP 类参数（E5M10/E8M7/E8M23，RNE，Inf=1，Denorm=1）。
+- 结果：`records/03_oracle_inventory.md`。
+- 是否影响旧文件：否（全部只读）。
+- 下一步：实现 `src/reference/`（dtype 编解码 + 20 条指令 + FP_ASSOC_SET）。
+
+## 2026-12-07 04:20 — Phase 3 — 子任务 1：独立 IEEE 算术核心（`src/reference/ame_fp.py`）+ 独立交叉验证（`tests/reference/check_ame_fp.py`）
+
+- 目的：Oracle 的数值地基。按 IEEE 754-2019 + Ztt §2.4.3/表 5 参数（FP16 E5M10、BF16 E8M7、FP32 E8M23；RNE；Inf=1；Denorm=1）用 `fractions.Fraction` 精确有理数实现，结果路径**不经 Python float**，每种 dtype 单独舍入一次（不统一转 FP32）。
+- 文件：`src/reference/ame_fp.py`（classify / to_exact / from_exact(RNE) / fp_add / fp_max / fp_min / signed_value / to_signed；crosscheck 助手）；`tests/reference/check_ame_fp.py`（独立整数算术编码器 + 边界表）。
+- 命令：`python3 src/reference/ame_fp.py 200000` → f32 add vs host binary32 0/200000；f16/bf16 全部 131072 个有限位模式精确 roundtrip + 与 host float32 widening 有理数相等；f16 add vs host 0/200000。exit 0。
+  `python3 tests/reference/check_ame_fp.py` → 独立整数编码器：f16 0/10094、bf16 0/10451、f32 0/10451（边界表 × 边界表 + 欠溢/溢出偏置随机 + 精确 tie 构造）；特殊值规则 0 失败；溢出阈值/微小量/tie-even 0 失败。exit 0。
+- 开发中发现并修正（均在提交前，由自检抓出）：
+  1. `from_exact` 的"先在次正规量子网格舍入再 renormalise"假设错误 → 对某些输入断言失败/悄悄返回 Inf。改为在目标指数自身的网格上做 RNE。
+  2. `fp_max`/`fp_min` 用 **绝对值** 比较（`to_exact` 返回 |v|）→ `max(-Inf,-0)` 得 -Inf。改用带符号值。
+  3. `(-0,-0)` 的 max 返回 +0：规范只定义 "-0/+0 tie → +0"，同号零应保持。修正。
+  4. 测试侧：max-normal 位模式构造错（得到 NaN 模式）、独立编码器 scale 方向反——这些是测试/参照的 bug，Oracle 结果未受影响；按原样记录以示交叉验证不是同义反复。
+- 关键解释项（待写入 `docs/oracle_policy.md`）：canonical qNaN = RISC-V 定义（正号、指数字段全 1、尾数仅 MSB）：f16 `0x7E00`、bf16 `0x7FC0`、f32 `0x7FC00000`；溢出 → ±Inf；(-0)+(-0) = -0；x+(-x) = +0。
+- 是否影响旧文件：否（仅新增文件）。
+- 下一步：实现 20 条指令的参考模型（`src/reference/ame_model.py`）。
+
+## 2026-12-07 04:31 — Phase 3 — 子任务 2：20 条指令参考模型（`src/reference/ame_model.py`）+ 黄金样例（`tests/reference/test_golden.py`）+ NumPy 差分（`tests/reference/check_model_vs_numpy.py`）
+
+- 目的：按 Ztt v0.6 各指令 Operation 原文（§6.25–6.29、§6.100–6.116）逐元素实现 20 条指令；packed（f16/bf16，unit=32）按 §2.3/§2.3.2：寄存器 = sq0|sq1，reduce 逐方块独立。
+- 文件：`src/reference/ame_model.py`（from_words/to_words、gather/id/shift/zip/unzip、reduce_line/reduce_square、scatter_add/scatter_max、association trees、evaluate(instruction, dtype, operands, shift, chain)）；`tests/reference/test_golden.py`（41 个手算黄金样例，覆盖 20 条指令、row/col 方向区分、重复索引、shift 0/边界、zip↔unzip 往返、整数正负零极值、FP 舍入/NaN/Inf/signed zero、packed f16/bf16、原始 bit pattern）；`tests/reference/check_model_vs_numpy.py`。
+- 命令与结果：
+  - `python3 -m pytest tests/reference/test_golden.py -q` → **41 passed**。
+  - `python3 tests/reference/check_model_vs_numpy.py 20000` → int add/max/min 0/40000；f32 add/max/min 0/20000；f16 0/20000；f32 FP_ASSOC_SET（5 棵树用 NumPy 独立求值）0/20000；f16 0/20000；gather/shift/zip/unzip/scatter 与公式 0/5000。exit 0。
+- 开发过程（如实）：黄金样例初版 18 个失败。逐个判定后：**1 个模型 bug**（reduce mnemonic 解析 `split(".")` 期望 3 段）已修；**其余全部是测试期望的手算错误**——row-gather 的恒等索引写成了 col 模式、row shift 方向写反、f16 常量记错（0x4400=4.0 非 8.0）、scatter 忘加 dst 初值、行列模式混淆、signed-zero 列/行混淆、reduce 的 lines 形状（[sq][line]）。模型在所有分歧中均正确；这些错误本身说明"手工可核对"的期望也需独立验证，因此追加了 NumPy 随机差分。
+- 规范解释（进入 oracle_policy）：`effective_index` = 低 32 raw bits → U32 → 低 log2(N) 位；shift c = rs1 低 32 位有符号；`zero(Md[md])` = 全零位（FP 的 +0）；scatter 顺序升序行主序、首贡献读指令前 md；scatter-max "interpreting each in its own datatype" 在 md/ms1 同 dtype 时与目的域等价。
+- 是否影响旧文件：否。
+- 下一步：核实 FP_ASSOC_SET 的 5 棵树是否全部为规范允许；实现比较 harness `src/reference/compare_oracle.py`。
+
+## 2026-12-07 04:45 — Phase 3 — 子任务 3：比较 harness（`src/reference/compare_oracle.py`）+ 判别力验证（`tests/reference/check_harness_discrimination.py`）
+
+- 目的：对 Phase 2 的 1258 个用例，用独立 Oracle 与 gem5 实际输出比较；负向用例按契约单独判定；输出 Phase 3 manifest。
+- 检查/修改的文件：只读 Phase 2 的 `case.json`/`result.json`/`check.c`/`*.mlir`；修改仅限 Phase 3 新文件。
+- 新增文件：`src/reference/compare_oracle.py`、`tests/reference/check_harness_discrimination.py`、`data/test_case_manifest.phase3.jsonl`、`data/oracle_comparison.phase3.csv`、`data/oracle_mismatches.phase3.json`、`results/phase3_oracle/compare_log.txt`。
+- 执行命令：
+  - `python3 src/reference/compare_oracle.py --jobs 24`（全量 1258）
+  - `python3 tests/reference/check_harness_discrimination.py`（对全部 1238 合法用例 + 20 负向用例做内存内变异，不写任何文件）
+- 结果：
+  - 全量：PASS 1258 / FAIL 0 / INCONCLUSIVE 0 / UNSUPPORTED 0 / NOT_RUN 0。
+  - 判别力：5373 个有效变异全部检出（0 漏检），917 个为恒等变异（交换本来就相等的行/列）；负向 20×5=100 个契约破坏全部 FAIL。
+  - `json_expected_match` = `N/A_NO_NUMERIC_EXPECTED_IN_PHASE2` ×1258：Phase 2 的 case.json **不含数值期望**（只有文字 `expected_behavior`），不得伪造。
+- 发现的问题（如实）：
+  1. **harness 自身 bug（已修）**：初版 `compare_negative` 用 `dict(ins_after)` 且对 gather/id 用例 `pre=None` 时 md 检查退化为空检查（恒真）。修正：md pre-image = 探针 `mls.rm` 加载的内存——scatter 为 `case.inputs.dst`，其余为 check.c 的 `out0[]` 哨兵（从文件解析，并与 case.inputs.dst 交叉核对，不一致则拒绝判定）。修正后 20 个负向用例的 6 项检查均为真实证据。
+  2. `--only` 匹配 0 个用例时曾静默输出空统计，已加保护（返回码 2）。
+  3. **Phase 2 元数据与 Oracle 不一致**：Phase 2 声明 `oracle_method=FP_ASSOC_SET` 的 18 个 FP reduce-add 用例中，17 个在 Oracle 独立计算下 5 棵树结果全同（单值）；138 个 FP reduce-add 中仅 **1 个**（`R7-mreduceadd_col-bf16.add_order_dep`）集合真正非单值（{0, 1.0, 2.0}，已用精确分数独立复算）。即 Phase 2 的"顺序相关"分类是设计期保守声明，未实际计算——属测试设计期声明问题，非 DUT 语义问题。
+  4. 唯一非单值用例：gem5 输出 0，对应左深树 `(((a+b)+c)+d)`，在集合内 → PASS；但不能据此宣称 gem5 的树已确定（单点证据）。
+- 是否影响旧文件：否。
+- 下一步：`docs/oracle_policy.md`、`records/03_oracle_validation.md`、decisions.md 追加 Phase 3 决策、阶段报告。
+
+## 2026-12-07 04:50 — Phase 3 — 子任务 4：比较策略文档（`docs/oracle_policy.md`）+ Phase 2 文字期望交叉核对（`tests/reference/check_prose_claims.py`）
+
+- 目的：把比较规则、容差来源、规范未明确事项（E1–E10）成文；用 Oracle 逐条核对 Phase 2 `expected_behavior` 文字中可机器核验的具体声明（E9 承诺的交叉核对）。
+- 规范核实（`docs/_spec_extract/Ztt-v0.6.fulltext.txt` 只读）：
+  - ln 568–600 Table 4/5：rounding_mode 在描述符 bits 25:22；解码 Phase 2 探针实际使用的 7 个描述符：FP16 `0x14300110` E5M10、BF16 `0x20300110` E8M7、FP32 `0x20300120` E8M23，均 rnd=0000(RNE)、Inf=1、Denorm=1，与 `ame_fp.FMT` 一致。
+  - ln 1313–1316 §6.2.3："rounds a finite result once using the destination datatype's rounding mode"（对 reduce-add 不适用：§6.100 每节点各自舍入，§6.2.3 明示不覆盖累加行为）；"Any NaN input or invalid operation produces the destination datatype's canonical quiet NaN"——**未给位模式**（E1）。
+  - ln 1982–2006 §6.25："low 32 raw bits … form an unsigned U32 value … effective column index is the low log2(N) bits"。
+- 执行命令：`python3 tests/reference/check_prose_claims.py` → 10 条声明 / 2263 个（声明,用例）对：PASS 2159、NOT_EXERCISED 313、FAIL 4（全部是同一条**Phase 2 文字声明错误**，见下）、EXC 0。exit 0。
+- 发现的问题：
+  1. **Phase 2 文字声明错误**：`R7-m{col,row}{zip,unzip}_ew-i32.same_value` ×4 的 `expected_behavior` 写 "[inputs identical -> outputs identical]"。按 Ztt §6.28/6.29，ms1 装 A、B 的**前半**，ms2 装**后半**，A==B 时 ms1≠ms2（每个元素与自身交错）。Oracle 与 gem5 一致（如 col zip A=[101..404] → ms1=[101,101,102,102,…]，ms2=[103,103,104,104,…]）。Oracle 按规范判定；Phase 2 文件不改，记为声明错误。
+  2. 本脚本初版 3 个错误（已修）：`Format` 对象误用下标；shift 未取 rs1 低 32 位有符号（18 例假 FAIL——反证了"只用低 32 位"规则）；same_value 按错误 prose 写的检查。均通过重新按规范推导修正，未改任何期望以迁就模型。
+  3. 证据覆盖缺口：E4 "No semantic-zero term" 的直接证据只有 3 例（`mreduceadd_col-{f16,bf16,f32}.all_neg_zero`，gem5 输出 −0）；`row` 方向没有全 −0 线的用例，`signed_zero` 用例是 −0 与 +1.0 混合（−0 被吸收，不检验该项）。
+- 是否影响旧文件：否。
+- 下一步：`records/03_oracle_validation.md`、decisions.md 追加 D-042+、`records/phase_reports/03_phase_report.md`、README、SHA-256 清单、提交。
+
+## 2026-12-07 04:56 — Phase 3 — 子任务 5：验证报告、阶段报告、决策、哈希复核、提交
+
+- 目的：按任务书 §九/§6.3 出具 Phase 3 报告；登记决策；提交前保护性核验。
+- 新增/修改：`records/03_oracle_validation.md`、`records/phase_reports/03_phase_report.md`、`records/decisions.md`（追加 D-042…D-047）、`README.md`（进度表）、`docs/oracle_policy.md`（E1/E4 补证据、§9.2 补 same_value）、`records/phase3_files.sha256`（16 个新文件，程序计算，`sha256sum -c` rc=0）。
+- 最终一次全量复跑（文档定稿后、提交前）：
+  - `python3 -m pytest tests/reference/test_golden.py -q` → 41 passed
+  - `python3 tests/reference/check_ame_fp.py` → ALL PASS
+  - `python3 tests/reference/check_model_vs_numpy.py 20000` → ALL PASS
+  - `python3 src/reference/compare_oracle.py --jobs 24` → 1258 PASS / non-PASS 0
+  - `python3 tests/reference/check_harness_discrimination.py` → undetected 0, ALL DETECTED
+  - `python3 tests/reference/check_prose_claims.py` → ALL SPEC-CORRECT CLAIMS HOLD
+- 保护性核验：
+  - 旧项目 `cd /home/dw && sha256sum -c AME_Dialect_verification_v2/baseline_snapshot/old_project_full.sha256 --quiet` → rc=0（10525 项）
+  - `sha256sum -c records/environment_snapshot.sha256 --quiet` → rc=0
+  - `git diff bff2e4c -- results/phase1_dtype_probe | wc -c` → 0
+  - Phase 2 manifest / cases / run dir / generators / runner / Phase 0–2 记录：`git status --porcelain` 0 行
+  - 秘密扫描：无；`__pycache__` 已删除（0 残留）；`git add -A --dry-run` 20 个文件全部为 Phase 3 产物或 append-only 记录；无 spec PDF/fulltext。
+- 发现的问题（本子任务）：首版报告的 Ztt 章节号多处写错（zip/unzip 互换、reducemax/min、id），已按规范目录 ln 99–105 / 185–189 更正；D-046 误引 D-016 已改为 D-026。`ame_model.SPEC_SECTION` 经核对一直正确。
+- 是否影响旧文件：否。
+- 下一步：**停止，等待用户确认后再进入 Phase 4**（不自动进入）。

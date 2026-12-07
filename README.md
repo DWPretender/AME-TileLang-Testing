@@ -33,5 +33,6 @@
 |---|---|---|
 | 0 只读盘点与基线冻结 | 完成（用户已确认进入 Phase 1） | `records/00_baseline_inventory.md`、`records/00_phase_report.md` |
 | 1 规范语义与 dtype 矩阵 | 完成（用户已确认进入 Phase 2） | `records/01_spec_and_dtype_review.md`、`records/01_phase_report.md`、`docs/instruction_semantics.md`、`data/*.csv` |
-| 2 指令专属测试设计与覆盖点 | 完成，**停止，等待用户确认后进入 Phase 3**。1258 例 / 87 coverpoint 全覆盖 / 1258 在 gem5 执行 / **0 PASS（全部 INCONCLUSIVE，oracle 未建）** | `records/02_test_design.md`、`records/phase_reports/02_phase_report.md`、`docs/test_strategy.md`、`data/coverage_matrix.csv`、`data/test_case_manifest.jsonl`、`tests/phase2/`、`results/phase2_runs/r7-p2-20261207T032243Z/` |
-| 3–7 | 未开始（每阶段后停止等待确认） | — |
+| 2 指令专属测试设计与覆盖点 | 完成（用户已确认进入 Phase 3）。1258 例 / 87 coverpoint 全覆盖 / 1258 在 gem5 执行 / Phase 2 时 **0 PASS（全部 INCONCLUSIVE，oracle 未建）** | `records/02_test_design.md`、`records/phase_reports/02_phase_report.md`、`docs/test_strategy.md`、`data/coverage_matrix.csv`、`data/test_case_manifest.jsonl`、`tests/phase2/`、`results/phase2_runs/r7-p2-20261207T032243Z/` |
+| 3 独立参考模型与 Oracle | 完成，**停止，等待用户确认后进入 Phase 4**。独立 Oracle（纯 Python，不调用 DUT/Dialect/后端/gem5）对 **1238 合法例**做逐位比较：PASS 1238 / FAIL 0 / INCONCLUSIVE 0；20 负向例按契约判定 PASS 20（单独计数）。**真实语义差异 0**。发现 Phase 2 元数据错误 2 类（17/18 "顺序相关"标注定为单值；`same_value` zip/unzip 文字期望错误）与证据缺口 2 项。harness 判别力：5373/5373 注入变异检出 | `src/reference/`、`tests/reference/`、`docs/oracle_policy.md`、`records/03_oracle_inventory.md`、`records/03_oracle_validation.md`、`records/phase_reports/03_phase_report.md`、`data/test_case_manifest.phase3.jsonl`、`records/decisions.md` D-042…D-047 |
+| 4–7 | 未开始（每阶段后停止等待确认） | — |

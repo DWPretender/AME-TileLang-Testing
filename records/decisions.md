@@ -401,3 +401,52 @@
 - 决策：修正 builder（并在 builder 内加断言：`c==0 ⇔ SHIFT_ZERO`、`|c|≥N ⇔ SHIFT_OUT`；随机用例按实际 c 计算 coverpoint；`note` 写出 rs1 原值与 c），重新生成 case.json，同步到 `tests/phase2`（设计真值）与运行目录副本（`result.json` 不含这些字段，无需改）。运行目录副本与设计真值逐文件一致（0 差异）。修正后 coverpoint 87/87 仍 COVERED；`SHIFT_INT32_MIN` 现在精确地只由 6 个真正的 INT32_MIN 用例命中。
 - 替代解释：不修正，在文档里加注。否定：coverpoint 是 Phase 3 oracle 与变异测试的选择依据，错的 coverpoint 会让 `SHIFT_ZERO`/`SHIFT_OUT` 的"覆盖"声明失真。
 - 决策人：OpenCode。日期：2026-12-07。状态：CLOSED。
+
+## D-042 — Phase 2 不含数值期望：`json_expected_match` 记 `N/A`，不伪造数值期望
+
+- 规范原文和位置：任务书 Phase 3「比较 Oracle 与历史 JSON expected」「不得通过修改 expected values 使测试通过」；§6 ln 1407「不将 … 伪装为 PASS」。
+- 事实：`tests/phase2/cases/**/case.json` 只有 `expected_behavior`（文字）、`oracle_method`、`boundary_category`、`note`——**0 / 1258** 例有数值期望输出。
+- 当前解释：没有可比较的数值历史期望。字段 `json_expected_match` 对全部 1258 例取 `N/A_NO_NUMERIC_EXPECTED_IN_PHASE2`；交叉核对改为「Oracle 逐条核对文字期望中可机器核验的具体声明」（`tests/reference/check_prose_claims.py`）。
+- 替代解释 A：用 gem5 实际输出回填一份"历史期望"再与 Oracle 比。否定：这是用 DUT 生成 expected（任务书禁止），且制造"两个独立来源一致"的假象。替代解释 B：按文字期望手写数值常量。否定：1258 例手写常量无独立来源，且与 Oracle 同源。
+- 证据：`records/WORKLOG.md` 子任务 3；`data/oracle_comparison.phase3.csv` 的 `json_expected_match` 列。
+- 决策人：OpenCode。日期：2026-12-07。状态：CLOSED。
+
+## D-043 — FP reduce-add 的允许集合 = 固定叶序的 5 棵二叉树；叶序可变作为更宽集合只用于 INCONCLUSIVE
+
+- 规范原文和位置：§6.100（ln 3695–3723）"the converted elements A_D[k,j], for k = 0 .. N-1, are the leaves of an implementation-defined association tree. Every tree node adds two Md[md] values, rounds the result to Md[md]…"；§6.2.3（ln 1310–1313）"does not override the implementation-defined product and accumulation behavior"。
+- 当前解释：叶子按 k = 0..N−1 列出，只有**树形**是 implementation-defined。4 叶二叉树共 Catalan(3) = 5 种；每个节点按目的 dtype RNE 舍入。允许集合 S = 5 棵树结果之集。S 为单值时该规则退化为精确比较——这是数据性质，不是放宽。
+- 替代解释：叶序也可变（24 排列 × 5 树形）。规范没有明文禁止。处理：同时计算宽集合 S_wide；实际值 ∉ S 但 ∈ S_wide → **INCONCLUSIVE**（解释分歧），不判 FAIL 也不判 PASS。1258 例中 0 例触发。
+- 替代解释 B：对顺序相关用例设数值容差。否定：D-033 已否定；规范无数值误差预算。
+- 证据：138 例 FP reduce-add 全部计算 5 棵树；唯一非单值例 `R7-mreduceadd_col-bf16.add_order_dep` 的集合 {0, 1.0, 2.0} 用精确分数 + 独立 RNE 编码器复算一致（WORKLOG 子任务 3/4）。
+- 决策人：OpenCode。日期：2026-12-07。状态：CLOSED（叶序问题留待 Phase 4 用真正顺序相关的数据观察）。
+
+## D-044 — Phase 2 的 `oracle_method` 分类不可作为 Oracle 依据；Oracle 对全部 138 例 FP reduce-add 计算集合
+
+- 事实：Phase 2 标 `oracle_method=FP_ASSOC_SET`（"顺序相关"）的 18 例中，**17 例**在 5 棵树下结果全同；标 `EXACT_BITWISE` 的 120 例全部单值。真正非单值仅 1 例（bf16 col `add_order_dep`）。Phase 2 分类是设计期声明，未实际计算（D-033）。
+- 当前解释：Oracle 不信任 Phase 2 标签，对所有 FP reduce-add 用例计算集合（成本可忽略），`comparison_method` 一律 `FP_ASSOC_SET`，并在 `detail` 中记录 `set_size_max` / `lines_with_nontrivial_set`。
+- 影响：Phase 4 若要用"顺序相关"数据区分结合树，现有 `add_order_dep` 输入（f16/f32 及全部 row 方向）**无效**，需新设计（见 `records/03_oracle_validation.md` §7）。
+- 决策：Phase 2 标签不改写；Phase 3 manifest 保留两列并列。决策人：OpenCode。日期：2026-12-07。状态：CLOSED（记录）；新用例设计 → Phase 4。
+
+## D-045 — Phase 2 文字期望错误：`same_value` zip/unzip 的 "[inputs identical -> outputs identical]"
+
+- 规范原文和位置：§6.28/6.29（及 §6.110/6.111）：zip 的 ms1 装 A、B 的**前半**，ms2 装**后半**（`ms1[i,2j]=A[i,j]; ms1[i,2j+1]=B[i,j]; ms2[i,2j]=A[i,N/2+j]; …`）。
+- 事实：`R7-m{col,row}{zip,unzip}_ew-i32.same_value` ×4 的 `expected_behavior` 末尾写 "[inputs identical -> outputs identical]"。A == B 时 ms1 与 ms2 **不相等**（各装 A 的不同半部，每个元素与自身交错）。
+- 证据：Oracle 与 gem5 输出一致（如 col zip A=[0x101..0x404] → ms1=[101,101,102,102,…]，ms2=[103,103,104,104,…]）。`check_prose_claims.py` 对该文字形式报 4 FAIL（预期），对规范形式报 4 PASS。
+- 当前解释：Phase 2 文字声明错误；输入/MLIR/check.c/gem5 结果均正确且有价值（它检验的是 A==B 的交错复制）。决策：**不改 Phase 2 文件**；Phase 3 报告与 `check_prose_claims.py` 注释记录。
+- 决策人：OpenCode。日期：2026-12-07。状态：CLOSED。
+
+## D-046 — 负向用例"md 未写"的证据 = OUT0 等于探针加载进 md 的像；该像从 check.c / case.json 读出并交叉核对
+
+- 规范原文和位置：unsupported-datatype-tuple contract（Phase 1 判定口径见 D-026）：UN=1、md 不写、无 trap。
+- 事实：探针 MLIR 恒为 `%dst = mls.rm <mem>; %r = op %dst …; mss.rm %r, out0`。scatter 的 `<mem>` 是独立内存操作数 `in_dst`（= case.inputs.dst）；其余指令 `<mem>` 是 `out0` 自身（初值哨兵 0xDEADBEEF，Phase 2 也记为 case.inputs.dst）。
+- 发现：harness 初版对 gather/id 负向例因 `pre=None` 使 md 检查恒真（空检查）。修正：从 `check.c` 解析 `out0[16]` 初值；若 case.inputs.dst 存在且非 scatter，必须与哨兵相等，否则拒绝判定（抛错→不 PASS）。
+- 替代解释：硬编码哨兵 0xDEADBEEF。否定：手写常量违反"不手打常量"规则，且哨兵若变化会静默失效。
+- 结果：20/20 负向例 6 项检查均为真实证据；100/100 注入的契约破坏被检出。
+- 决策人：OpenCode。日期：2026-12-07。状态：CLOSED。
+
+## D-047 — Oracle 的解释项 E1–E10 登记（canonical NaN 位模式、zero(Md)、semantic-zero、源→目转换等）
+
+- 规范原文和位置：见 `docs/oracle_policy.md` §5 每条 E-item 的引文（§6.2.3 ln 1313–1316；§6.25 ln 1996–2000；§6.100 ln 3695–3723；§6.102/6.104/6.115 ln 3595–3856；§6.113–6.116 ln 4132–4211）。
+- 当前解释（摘要）：E1 canonical qNaN 取 RISC-V 约定（f32 7FC00000 / bf16 7FC0 / f16 7E00）——规范只给名称；**证据**：466 个 FP 算术例中 DUT 产生的 NaN 0 例非 canonical。E2 `zero(Md[md])` = 全零位。E4 "No semantic-zero term" = 树只由 N 个输入构成，`[-0]*4 → -0`；证据仅 3 例（col 方向），row 方向无用例。E5/E6 混合 dtype 不可区分（Phase 2 无此类用例）。E7 每节点在目的精度 RNE，无 FP32 中间。E8 溢出 → ±Inf（描述符 Inf=1）。E9 见 D-042。E10 见 D-046。
+- 替代解释：见 policy 表各行的 Alternative 列。
+- 决策：按 policy 采用；若 DUT 与采用读法不符，先判 FAIL 再调查，**不放宽**。决策人：OpenCode。日期：2026-12-07。状态：CLOSED（E3 叶序、E4 row 方向、E5/E6 留待后续数据）。
