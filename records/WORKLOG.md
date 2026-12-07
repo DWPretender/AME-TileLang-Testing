@@ -579,3 +579,14 @@
 - `src/mutation/minimise_kills.py` → `data/mutant_minimal_counterexamples.json`：对 20 个算子类各取一个代表 KILLED mutant（优先 i32），从真实 killing case 出发逐字简化输入（0 → 1 → 2 → 3，保留 kill 的替换才接受），得到最小反例。
 - 结果：非零字数 16–44 → **0–2**；每条记录含单条指令、变异定义、shift、最小输入、首个差异字。M-RED-04 的最小输入是全零（oracle max = 0，mutant 错误种子 = INT_MAX）；M-STORE-02 的最小化表明其 kill **不依赖哨兵**（dst 原值 0 ≠ gather 结果 1）。
 - 本轮自身 bug（首版结果 18/20 全零且 first_diff=None，未采信）：`killed()` 沿用了**原始输入**的 oracle 去判**简化后输入**的 mutant 输出——判定标准与输入不一致，全零输入被误判为"仍被杀"。修正为对每个 trial 输入重算同一输入的 oracle，并加断言"最小输入必须 kill"。新增 `src/mutation/common.py`（first_diff / fmt_diff / n_diff）消除三处手写的 `next((...))` 表达式（此前因括号写错三次）。
+
+## 2026-12-07 2026-12-07 07:37 — 勘误（Phase 3 prose 核对统计）— 用户核对问题 2
+
+- 用户指出：Phase 3 报告 prose 检查"总计 2263 对，PASS 2159 + NOT_EXERCISED 313 + FAIL 4 = 2476"不自洽。
+- 复跑 `python3 tests/reference/check_prose_claims.py`，实际 TOTAL 行：`n=2263  PASS=2263  FAIL=4  N_EX=313  EXC=0`。恒等式 `n = PASS + FAIL + N_EX + EXC` 对 10 条声明逐行成立（3+0+135=138、12+0+104=116、4=4、2+0+62=64、1238、78+0+12=90、4、0+4=4、558、364）。
+- 结论：**报告文字错误，脚本与数据无误**。"2159" = 2263 − 104（chained 声明的 NOT_EXERCISED 数），是 TOTAL 行 n 减去一个分项，没有任何一列等于它；真实 PASS 为 2263。03 阶段报告 §5 与 `records/03_oracle_validation.md` 已就地勘误（这两份是本工作区文档，非历史文件）；WORKLOG 按append-only 规则不改旧行，仅追加本条。脚本 `check_prose_claims.py` 零修改。
+
+## 2026-12-07 07:37 — 对上一条勘误条目自身的更正
+
+- 上一条标题的时间戳重复（脚本把 `date` 输出又套进了一个日期模板），正确时间是 2026-12-07 07:37 UTC。按 append-only 规则不改旧行，在此更正。
+- 上一条写"'2159' = 2263 − 104，是 TOTAL 行 n 减去一个分项"——这是把一个数值巧合当成了因果解释，撤回。准确表述：**2159 无法从脚本输出复现，脚本没有任何一列等于它；当初如何算出该数已无法确认。** 可确认的只有：真实 PASS = 2263，n = PASS + FAIL + N_EX + EXC 对 10 条声明逐行成立。03 阶段报告中的同一句话已同步改为"来源不明"。

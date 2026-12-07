@@ -61,7 +61,7 @@
 | `check_model_vs_numpy.py` | int 40 000、f32 20 000、f16 20 000、assoc-set 40 000、排列 5 000 | ALL PASS |
 | `compare_oracle.py`（全量） | 1258 | PASS 1258（合法 1238 + 负向 20） |
 | `check_harness_discrimination.py` | 5373 有效变异 + 100 契约破坏 | ALL DETECTED |
-| `check_prose_claims.py` | 2263（声明,用例）对 | PASS 2159 / NOT_EXERCISED 313 / FAIL 4（= 同一 Phase 2 文字错误，预期）/ EXC 0 |
+| `check_prose_claims.py` | 2263（声明,用例）对 | **PASS 2263** / NOT_EXERCISED 313 / FAIL 4（= 同一 Phase 2 文字错误，预期）/ EXC 0。（勘误 2026-12-07：原文误写 PASS 2159。该数字无法从脚本输出复现，来源不明——数值上等于 2263 − 104，但这只是巧合还是当初的算错方式已无法确认。脚本实跑：n=2263、PASS=2263、FAIL=4、N_EX=313、EXC=0；恒等式 n = PASS+FAIL+N_EX+EXC 成立） |
 
 ## 6. 失败与 inconclusive
 
