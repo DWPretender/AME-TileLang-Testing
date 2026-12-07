@@ -1,0 +1,33 @@
+
+/home/dw/AME_Dialect_verification_v2/results/phase6_isolation/R7-EXP-001/R7-mcolshift_ew_x-i32.random0/A_default/buddy.o:	file format elf64-littleriscv
+
+Disassembly of section .text:
+
+0000000000000000 <probe_mcolshift_ew_x>:
+       0: 40000637     	lui	a2, 0x40000
+       4: 02060613     	addi	a2, a2, 0x20
+       8: a236002b     	msettyp	m0, a2
+       c: a385802b     	mls.rm	m0, a1
+      10: 000006b7     	lui	a3, 0x0
+		0000000000000010:  R_RISCV_HI20	.LCPI0_0
+		0000000000000010:  R_RISCV_RELAX	*ABS*
+      14: a23600ab     	msettyp	m1, a2
+      18: 0006b603     	ld	a2, 0x0(a3)
+		0000000000000018:  R_RISCV_LO12_I	.LCPI0_0
+		0000000000000018:  R_RISCV_RELAX	*ABS*
+      1c: a38500ab     	mls.rm	m1, a0
+      20: 6816002b     	mcolshift.ew.x	m0, a2, m1
+      24: a3b5802b     	mss.rm	m0, a1
+      28: 8082         	ret
+      2a: 0001         	nop
+		000000000000002a:  R_RISCV_ALIGN	*ABS*+0x2
+
+000000000000002c <ame_test_acquire>:
+      2c: a490052b     	ame.acquire	a0, zero
+      30: 8082         	ret
+      32: 0001         	nop
+		0000000000000032:  R_RISCV_ALIGN	*ABS*+0x2
+
+0000000000000034 <ame_test_release>:
+      34: a4a0002b     	ame.release
+      38: 8082         	ret

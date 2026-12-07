@@ -92,15 +92,15 @@ Phase 2–4 的 **3548 个真实 gem5 输入**（Phase 2：1226，Phase 4：2322
 | 类 | 数量 | 论证 |
 |---|---|---|
 | 纯数据移动（gather / shift / zip / unzip） | 48 | 输出字是输入位的置换，与 32 位 descriptor 的类型字段无关，**对所有输入**成立；真实运行逐位不变 |
-| `mid.ew` 的 i32↔u32 | 4 | Ztt §6.26 / §6.108：id 指令**不读任何源操作数**，只把零基索引 j（col）或 i（row）∈ {0,1,2,3} 写入 Md[md] 的每个元素；这两个常数在 i32 与 u32 下位模式相同，输出与输入和 descriptor 均无关，**对所有输入**成立 |
+| `mcolid.ew` / `mrowid.ew` 的 i32↔u32 | 4 | Ztt §6.26 / §6.108：id 指令**不读任何源操作数**，只把零基索引 j（col）或 i（row）∈ {0,1,2,3} 写入 Md[md] 的每个元素；这两个常数在 i32 与 u32 下位模式相同，输出与输入和 descriptor 均无关，**对所有输入**成立 |
 | 整数加法（reduceadd / scatadd 的 i32↔u32） | 8 | 模 2^32 回卷与符号无关，对所有输入成立；Oracle 400 探针 0 可区分（搜索中有断言守卫） |
 | **合计** | **60** | |
 
 勘误 2026-12-07：本表原把 id 的 int↔int（4 个）并入"纯数据移动"一行（写作 52），论证不成立——id 的输出不是输入的置换（它不读输入）。正确的依据是上表第二行；总数 60 不变。`data/mutant_mlir_dtype_final.jsonl` 中这 4 条的 `reason` 字段仍是旧的"pure 32-bit data movement"措辞——该文件是已提交的数据产物，按规则不改写，以本表为准。
 
-`mid.ew` 的 int→fp：**amestatus.UN = 1，输出保持哨兵**——硬件拒绝 FP 目的（Ztt §2.4.4 的 tuple discovery 机制），与 Phase 1 矩阵 "FP dst for id = SPEC_UNSUPPORTED" 一致。归 KILLED（`kill_mechanism = AMESTATUS_UN_AND_OUTPUT`）：mutant 可编译、在 gem5 上到达 DUT，被测试集（Oracle + 状态位）识别；不属于 §5.3 的任何排除类。
+`mcolid.ew` / `mrowid.ew` 的 int→fp：**amestatus.UN = 1，输出保持哨兵**——硬件拒绝 FP 目的（Ztt §2.4.4 的 tuple discovery 机制），与 Phase 1 矩阵 "FP dst for id = SPEC_UNSUPPORTED" 一致。归 KILLED（`kill_mechanism = AMESTATUS_UN_AND_OUTPUT`）：mutant 可编译、在 gem5 上到达 DUT，被测试集（Oracle + 状态位）识别；不属于 §5.3 的任何排除类。
 
-`mid.ew` 的 int→fp：**amestatus.UN = 1，输出保持哨兵**——硬件拒绝 FP 目的（Ztt §2.4.4 的 tuple discovery 机制），与 Phase 1 矩阵 "FP dst for id = SPEC_UNSUPPORTED" 一致。归 KILLED（`kill_mechanism = AMESTATUS_UN_AND_OUTPUT`）：mutant 可编译、在 gem5 上到达 DUT，被测试集（Oracle + 状态位）识别；不属于 §5.3 的任何排除类。
+`mcolid.ew` / `mrowid.ew` 的 int→fp：**amestatus.UN = 1，输出保持哨兵**——硬件拒绝 FP 目的（Ztt §2.4.4 的 tuple discovery 机制），与 Phase 1 矩阵 "FP dst for id = SPEC_UNSUPPORTED" 一致。归 KILLED（`kill_mechanism = AMESTATUS_UN_AND_OUTPUT`）：mutant 可编译、在 gem5 上到达 DUT，被测试集（Oracle + 状态位）识别；不属于 §5.3 的任何排除类。
 
 ## 10. 单指令隔离与最小化（§5.5 第 7 条）
 

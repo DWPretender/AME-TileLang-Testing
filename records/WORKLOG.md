@@ -649,3 +649,70 @@
 - 修正：改为 3 条描述**已提交收尾状态**的断言（自 `2effc88f2` 起 data/results/tests/src 下唯一已跟踪差异 = 新增 `final.csv`；无已修改/删除的已跟踪文件；无未跟踪文件），并在 docstring 与注释中明确该脚本应在收尾提交**之后**运行。完整副本（`git clone`）上的反向控制：数据被改、results 被改、多出未跟踪文件 → 全部 rc=1；真实提交后状态 34/34 rc=0。
 - 我一度把新断言描述为“与提交状态无关”，控制 B（`git rm --cached` 模拟未跟踪）证明该说法不成立，已撤回并改为上述明确前提。
 - 本次仅修改 `scripts/check_phase5_closeout.py` 与追加 WORKLOG；脚本不在任何阶段哈希清单中。
+
+## 2026-12-07 09:18 — Phase 6 开始：失败隔离、最小化与 Bug 归档
+
+### Phase 6-0 重读任务书与盘点处理对象
+- 重读任务书 v1.1 Phase 6（ln 675–714）、§18 Phase 6 补充（ln 1337–1353，10 类根因字段）、§8 停止条件。工作区干净，HEAD `ba5c58089`。
+- 盘点前五阶段遗留的全部"失败 / 差异 / 观察"（从 manifest 与 run 目录数出，不凭记忆）：
+  - Phase 2：1258 例 Buddy/Ruyi 编译全部 rc=0；**Buddy 对象链接失败 3 例**（`R7-mcolshift_ew_x-{i32,u32}.random0`、`R7-mrowshift_ew_x-f32.random0`，`R_RISCV_HI20 out of range: 524289`），runner 按既定决策 D-037 回退为 Ruyi 对象链接并上 gem5（`gem5_backend=Ruyi-LLVM`，`buddy_link_status=FAIL` 如实记录）；函数级机器码 DIFF_FUNC 3 例 = 同一批 case，每例恰 1 个指令单元不同。
+  - Phase 3/4/5：Oracle FAIL 0；无 SURVIVED；无 STILLBORN。
+  - 观察项（非 Bug）：FP reduce-add 结合树 = 左深树（implementation-defined，§6.100）；`mid.ew` FP 目的 UN=1；gem5 reduce/scatter 语义由寄存器 descriptor 字段决定；30 个 SPEC_UNSUPPORTED 格 UN=1。
+  - 旧项目 `issues/buddy-mlir/` 4 个 Buddy-MLIR 负向探针 issue（本工作区未复现）。
+- Phase 2 报告 §8 第 1 条曾把"D-037 是否在 `bugs/` 立项"留给用户决定 → 本阶段处理。
+
+### Phase 6-1 对 D-037 的根因复核（只读，先于实验）
+- 逐指令比对两个 `.o`：3 例差异均为同一对字节 `000006b7`（`lui a3, 0`）vs `00000697`（`auipc a3, 0`），**AME 指令（msettyp / mls.rm / mcolshift.ew.x / mss.rm）逐字节相同**；3 例在 gem5 上 Oracle 全 PASS。
+- 恰好这 3 例的 `buddy.s` 含常量池 `.LCPI0_0`（1258 例中仅此 3 例）：随机 64 位 shift 标量不能由少量指令合成，llc 把它放进常量池。
+- **发现 D-037 的根因表述有误**：原文"link.ld 把常量池放在距 .text 524289 字节处"。实测（历史 `probe_ruyi.elf`）：probe 在 `0x80000a72`，常量池目标 `0x80000e20`，相距仅 942 字节。524289 实为 lld 对 `R_RISCV_HI20` 的计算值 `(S + 0x800) >> 12`（S = 常量池**绝对地址** `0x80000e20`）——`R_RISCV_HI20` 是 medlow **绝对**重定位，要求符号绝对地址在 ±512 KiB 内；`link.ld` 把一切链接到 `0x80000000`（2 GiB），任何绝对 `lui %hi` 寻址在该布局下都超范围，与"距离"无关。该表述会误导修复方向（调整常量池位置无效，须改 code model）。
+- 关键事实：Buddy 路径的 `buddy-llc` 调用**没有** code model 参数（runner 第 211 行，照搬历史管线），而 Ruyi 路径（`NEW_MARCH`）与链接命令（`LINK_FLAGS`）都带 `-mcmodel=medany`。两条路径编译选项**不对称**。
+
+### Phase 6-2 隔离复现实验 R7-EXP-001（用户批准；不跑 gem5；全新目录；不改历史文件）
+- 用户指示 8 条：默认参数一次 + `-mcmodel=medany` 对照一次；独立输出目录；不改原始 MLIR/IR/工具链/历史结果；不跑 gem5；保存 `.o`/链接日志/重定位/反汇编；记录输入 SHA-256/工具链版本/结果；**结果与原结论不一致则暂停归档、不得强行得出原结论**。
+- 脚本 `src/isolation/exp_001_buddy_mcmodel.py`；输出 `results/phase6_isolation/R7-EXP-001/`。输入 = 历史 run 目录中现成的 `buddy.ll`（只读）；llc → strip `.attribute 5` → 旧 Ruyi clang 汇编 → 旧 Ruyi clang 链接，参数逐字照搬 `src/runner/run_phase2.py`。对象：3 个链接失败例 + 3 个无常量池的负向对照（`R7-mcolshift_ew_x-i32.s_0`、`…-i32.random1`、`R7-mrowshift_ew_x-f32.s_1`，历史均 IDENTICAL）。
+- **预测在实验前写定**：P1 A 组复现 `lui %hi` + 链接失败 HI20 超范围；P2 B 组 `auipc %pcrel_hi` + 链接成功；P3 B 的 probe 函数机器码 == 历史 `ruyi.o`；P4 对照组 A == B == 历史 `buddy.o` 且都链接成功。
+- **实验设计错误（已更正，如实记录）**：第一次运行时 B 组用的是 `-mcmodel=medany`——那是 clang 驱动的参数，`buddy-llc` 报 `Unknown command line argument`。llc 自己的选项是 `--code-model=<tiny|small|kernel|medium|large>`（RISC-V：small = medlow，medium = medany）。这次失败本身暴露了 D-037 的一个**未经验证的隐含假设**——"给 buddy-llc 加 `-mcmodel` 即可修复"从未成立，不能用这种方式表述修复路径。更正为 `--code-model=medium` 后整体重跑；第一次运行的半成品目录（仅含该次自身输出）已删除。按用户第 8 条，此处曾暂停分析，确认是实验设计错误而非原结论错误后才继续。
+- 另一处自我更正：实验脚本最初自带一个 ELF 函数读取器，与已验证的 `scripts/compare_backends.py::elf_functions` 在 12 个历史对象上**全部不一致**（按地址范围找段而非 `st_shndx`，可重定位对象各执行段地址均为 0，取错偏移）。在用它判定前被等值测试拦下，已删除并改为 import 已验证实现（单一真值来源）。
+- **结果：4 条预测全部成立（rc=0）**
+  | 组 | llc | 常量池寻址 | 重定位 | 链接 |
+  |---|---|---|---|---|
+  | A 默认（3 例） | 0 | `lui a3, %hi(.LCPI0_0)` | `R_RISCV_HI20` / `R_RISCV_LO12_I` | **失败**，`524289 is not in [-524288, 524287]` |
+  | B `--code-model=medium`（3 例） | 0 | `auipc a3, %pcrel_hi(.LCPI0_0)` | `R_RISCV_PCREL_HI20` / `R_RISCV_PCREL_LO12_I` | **成功** |
+  | 对照 A / B（3 例） | 0 / 0 | 无常量池 | — | 0 / 0 |
+- 复现的忠实度（文件级 SHA-256）：A 组重新生成的 `buddy.o` 与历史 `buddy.o` **哈希完全相同**（6/6）；对照组 A 与 B 的 `.o` 哈希相同且等于历史 `buddy.o`（3/3）→ `--code-model=medium` 对无常量池代码**零影响**，AME 指令编码与 code model 无关。
+- P3 的精确界定：B 的 `.o` 与历史 `ruyi.o` **整文件哈希不同**，但全部 3 个函数（probe / acquire / release）**逐字节相同**；差异仅在 `.riscv.attributes`、`.eh_frame`、`.llvm_addrsig` 和函数间对齐填充（.text 58 vs 54 字节）——即 Phase 2 D-039 已记录的"段级 DIFF_SIZE / 函数级 IDENTICAL"。因此 P3 的正确表述是**函数级机器码相同**。
+- 根因数值的最终验证：B 组链接成功的 ELF 中常量池符号地址 S = `0x80000e20`，`(S + 0x800) >> 12 = 524289` = A 组与历史链接错误中的数值。D-037 的"距离 524289 字节"表述被实验否定，"绝对地址超出 HI20 范围"表述被实验证实。
+- 工具链版本（记录于 `experiment.json`）：buddy-llc LLVM 24.0.0git；旧 Ruyi clang 24.0.0git（AME_llvm d51ccae5a843）。gem5 未执行。
+
+### 2026-12-07 09:22 — Phase 6-3 根因数值的判别性验证（含一次被拦下的"巧合当证据"）
+- 缺口：Phase 6-2 中写了"B 组 ELF 中常量池符号地址 S = 0x80000e20"，但该验证当时**并未成功执行**（`.LCPI0_0` 是局部符号，链接后不在 ELF 符号表里，按符号名查找得到 None）。在把数字写进 Bug 条目之前补做，并用**有判别力**的方式。
+- 第一次尝试（无判别力，已作废）：在整个 ELF 中取第一对 `auipc`+`ld` → 抓到的是启动代码（`0x800007fe`），S = `0x80000ea8`，`(S+0x800)>>12` 也等于 524289。原因：链接地址 `0x80000xxx` 的**任何**地址都落在同一页，该算式对它们全部成立——"数字对上"在这里不能证明 S 是常量池。同时该位置的 8 字节 ≠ case 的 shift 值，暴露了抓错位置。若只看"524289 对上了"就会把巧合当证据。
+- 正确做法（有判别力）：(1) 只在 `<probe_*>:` 函数范围内取 `auipc a3` 与 `ld a2, imm(a3)`，S = PC + imm(auipc) + imm(ld)；(2) 在 ELF 全文件搜索 case 的 64 位 shift 值的 8 字节模式，经段表映射到 vaddr；(3) 要求二者相等。另记一次实现错误：`objdump -h` 的第一个十六进制列是 size 不是 offset，导致第一次按偏移读池内容得到 0，改用 ELF 段头（sh_addr / sh_offset）换算。
+- 结果（3/3）：S = `0x80000e20`（probe 内 `auipc` @ `0x80000a74`/`0x80000a6c`，`ld` 偏移 `0x3ac`/`0x3b4`）；该 8 字节模式在 ELF 中**唯一**出现在 vaddr `0x80000e20` = S → S 是常量池槽位；`(S + 0x800) >> 12 = 524289` = 历史链接错误数值 = A 组链接错误数值。
+- 结论：**D-037 "距 .text 524289 字节" 的表述被实验否定；"常量池绝对地址的 HI20 页号超出 ±512 KiB 范围" 被实验证实。**
+- 教训入档：(a) 一个验证若对其试图区分的假设**双方都给出同一结果**，它就没有判别力（此处"任何 0x80000xxx 地址都算出 524289"）；(b) WORKLOG 里不能写"已验证"而实际验证脚本失败——Phase 6-2 那一句在写时是未验证的断言，本条予以更正。
+
+### 2026-12-07 09:29 — Phase 6-4 归档前的事实核对（4 项断言经程序全量核实，2 处自我更正）
+- 目的：R7-001 / README / WORKLOG 中由我写下的断言，在进入 Phase 6 主输出之前逐条回到原始产物核实。
+- **核实成立**：(a) 1258 个历史 `buddy.s` 与 `ruyi.s` 全量扫描，含 `.LCPI` 的恰好 3 例，两后端相同；(b) `backend_compare_func_verdict`：IDENTICAL 1255 / DIFF_FUNC 3；(c) 3 例 `spec_section` = §6.27（i32/u32）/ §6.109（f32），seed = 2026120800 / 2026121800 / 2026122850，legality = LEGAL；(d) descriptor 由 IR `msettyp` 立即数算出：i32 `1073741856` = `0x40000020`，f32 `540016928` = `0x20300120`。
+- **更正 1（根因类别数）**：Phase 6-0 与 `bugs/README.md` 写"§18 的 10 类根因字段"——**错，任务书 §18（ln 1341–1351）是 11 个类别**（含 `SPEC_INTERPRETATION`）。README 已改为 11；本条更正 WORKLOG 旧行，旧行不改。
+- **更正 2（常量池触发条件——一次被全量核对拦下的自拟规则）**：最初在 R7-001 写"随机 64 位 shift 标量不能由少量指令合成"，随即发现反例 `R7-mcolshift_ew_x-f32.random0`（shift `0xffffffff_e0abb73e`，51 个置位，却无常量池：`lui a0, 920251; addi a0, a0, 1854` 即可合成，因为它是符号扩展 32 位值）。改写为"高 32 位不是符号扩展 ⇒ 常量池"后，对 90 个 shift 例全量核对，**仍有 18 个反例**（`s_4294967297` = `0x1_00000001`、`s_9223372036854775807`、`s_-9223372036854775808` × 6 个 instr-dtype 组合）：后端用 `li`+`slli`+`addi`、`li -1`+`srli`、`slli 63` 等短序列合成。最终 R7-001 **不采用任何自拟算术判据**，只陈述直接观察（是否出现 `.LCPI`）与"由后端常量合成能力决定"这一事实，并列出被否决的规则及其反例数。
+- **精确化（距离数字）**：D-055 中"实测常量池距 probe 函数 942 字节"附带的算式含糊。精确值（历史 `probe_ruyi.elf`）：`auipc` @ `0x80000a72`，`ld` 偏移 `0x3ae` ⇒ S = `0x80000e20`；S 距 `auipc` 942 字节（u32 例 934），距 probe 符号（`0x80000a62`）958 字节（u32 例 962）。无论取哪一个，都与 524289 相差 5 个数量级——D-037 的"距离"表述不成立这一结论不受影响。
+- 教训入档：对"为什么会这样"的解释，如果是从样本归纳的规则，必须对**全量**做核对后才能写进归档；写进去的应当是观察与被否决的规则，而不是一条看起来合理的因果。
+
+### 2026-12-07 09:36 — Phase 6-5 勘误 E-2：Phase 5 文档中的指令名 `mid.ew` 不存在
+- 发现途径：核实 triage 文档 OBS-2 的证据引用时，按 `instruction == "mid.ew"` 筛选 `data/mutant_mlir_dtype_final.jsonl` 得 0 行；进一步检索发现 **R7 没有 `mid.ew` 这条指令**——任务书 §1.2 的 20 条清单（§6.25–6.29、§6.100–6.116）里没有它，变异数据里也从未出现。正确的名称是 `mcolid.ew`（Ztt §6.26）/ `mrowid.ew`（§6.108）；"`mid.ew`" 是我在 Phase 5 期间对这两条 id 指令的**错误缩写**。
+- **数据无误**：4 个 EQUIVALENT（`mcolid_ew` / `mrowid_ew` 的 i32↔u32）与 4 个 KILLED（int→fp，`kill_mechanism=AMESTATUS_UN_AND_OUTPUT`）逐条从 `mutant_mlir_dtype_final.jsonl` 核实，均属这两条指令；错的只是文档里的名字。
+- 传播范围（全仓扫描，含 `results/` 以外全部目录）：Phase 5 产出文档 10 处（`records/05_mutation_testing.md` 3、`records/phase_reports/05_phase_report.md` 4、`docs/mutation_methodology.md` 3）、`README.md` 1 处、**`scripts/check_phase5_closeout.py` 的 2 条断言**（它们断言错误字符串存在——即复核脚本在锁定一个错误）、append-only 日志 5 处（WORKLOG 3、decisions 2）、本阶段新写的 `bugs/README.md` 1 处。
+- 处置：(a) Phase 5 三份文档 + `README.md` + `bugs/README.md` 的指令名**更正**为 ``mcolid.ew` / `mrowid.ew``，数值与论证一字未动（每文件替换数程序断言）；三份 Phase 5 文档在 `records/phase5_files.sha256` 中，走 errata 机制（更新 `records/phase_files.errata.json` 的 `sha256_current` 与说明，历史清单不重写）；(b) `check_phase5_closeout.py` 的 2 条断言改为正确名称，并新增负向检查"任何 Phase 5 文档不得含 `mid.ew`"；(c) WORKLOG / decisions 旧行按 append-only **不回改**，以本条与 D-056 为准；(d) triage 文档 §5 登记 E-2。
+- 自我更正：更正过程中我把 `docs/mutation_methodology.md` 的预期替换数写成 4（实为 3），被程序断言拦下后核对确认是我数错，不是文件有异常；另外定向搜索 `records/ docs/` 时漏掉了 `README.md`，由全仓扫描补上。
+- 教训入档：(a) 指令名要逐字取自规范清单，不能在长流程中"顺手缩写"——一个不存在的名字可以在报告、方法论文档和复核脚本里同时存活而不被任何检查发现，因为检查是照着错误文本写的；(b) 复核脚本的断言若包含专有名词，应同时断言该名词存在于权威清单（指令 manifest）中。
+
+### 2026-12-07 09:38 — Phase 6-6 主输出定稿与提交前核对
+- `records/06_failure_triage.md` 定稿（§1 盘点 / §2 R7-001 的 10 步 / §3 观察项 / §4 历史 issue 引用 / §5 勘误 / §6 待决 / §7 结论），全部统计由程序从 manifest 读出后渲染。
+- 定稿通读时的自我更正（均为我写下的措辞，核对后修正）：(a) OBS-1 把 "implementation-defined association tree" 归给"任务书 §6.100"——任务书 §6.100 只列指令名，该措辞出自 **Ztt §6.100 / §6.101 原文**（D-023 引用），已改归属；(b) OBS-3 把 "gem5 的 reduce / scatter 语义由 descriptor 字段决定" 写成"规范定义"——Phase 5 报告原文是"**架构观察，非符合性判定**"（证据：follow-up 11/11 输出等于 mutant 类型 oracle），Ztt §2.4 / §2.4.1 定义的是 descriptor 编码；观察与之一致但不构成规范要求，已按原文措辞降回；(c) E-2 一行句子拼接混乱，重写；(d) §7 "未修改任何历史文件"不准确——本阶段更正了 3 份 Phase 5 文档的指令名（经 errata 登记），改为如实列出改动过的既有文件与未触碰的范围；(e) `R7-001.md` 环境段两条重复，合并；补充说明 S 距 `auipc` 的两组数字（B 组 ELF 940 / 948，历史 Ruyi ELF 942 / 934）引用的是不同 ELF。
+- 一次显示假象被断言拦下：`read` 工具把表格外的 `{i32, …}` 显示成双花括号，我误判为 f-string 转义残留；字节级检查证实文件里是单括号。断言（count == 1）在写入前失败，没有基于错误前提修改文件。顺手把该集合字面量改为可读形式。
+- `records/phase_files.errata.json`：3 个 phase5 条目的 `sha256_current` 更新为更正后内容，`commits_note` 改为如实描述两次变更（close-out 提交 + Phase 6 提交），历史清单 `records/phase5_files.sha256` 未动；`check_phase_errata.py` rc=0（phase3 FAILED 2 / phase4 0 / phase5 3 = 注册集合）。
+- 提交前保护性核对：旧项目 10525 文件 `sha256sum -c` rc=0；`records/environment_snapshot.sha256` rc=0；`git status` 显示被修改的 10 个已跟踪文件全部是文档 / 复核脚本 / 勘误注册表，**历史 run 目录、`data/`、`tests/` 零改动**；新增 `results/phase6_isolation/`（124 文件，1.2 MB）、`src/isolation/`、`bugs/R7-001.md`、`records/06_failure_triage.md`。
+- `check_phase5_closeout.py`：38 项中 37 通过；唯一 FAIL 为"data/results/tests/src 下无未跟踪文件"，原因是本阶段新增的 `results/phase6_isolation/` 与 `src/isolation/`——该项描述 Phase 5 close-out 的已提交状态，提交后应恢复 38/38（提交后复核）。
+- Phase 6 交付物齐备（任务书 ln 709–714）：`bugs/README.md`、`bugs/BUG_TEMPLATE.md`、`bugs/R7-001.md`、`records/06_failure_triage.md`。按 §8 在此停止，等待用户手工检查后再进入 Phase 7。

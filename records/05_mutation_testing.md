@@ -122,8 +122,8 @@ chain（zip↔unzip 往返）例超出单指令 mutant 模型，**主动排除**
 
 | 状态 | 数量 | 说明 |
 |---|---:|---|
-| KILLED | **56** | 45 首轮（4 个 `mid.ew` int→fp 为 amestatus.UN=1 + 哨兵输出；41 个输出不同）+ 11 follow-up（**DUT 输出 == mutant dtype 的 oracle**，闭环） |
-| EQUIVALENT（证明） | 60 | **48 纯 32 位位搬运**（gather / shift / zip / unzip：输出是输入位的置换，与 descriptor 类型无关）**+ 4 `mid.ew` i32↔u32**（§6.26/§6.108：id 不读源操作数，只写零基索引 j/i ∈ {0,1,2,3}，两种整型下位模式相同且与输入无关）**+ 8 整数 add**（reduceadd / scatadd 的 i32↔u32：模 2^32 回卷与符号无关；Oracle 400 探针 0 可区分）。勘误 2026-12-07：原文写"52 纯位搬运 + 8 整数 add"，把 4 个 id mutant 并入了位搬运类，论证不成立（id 的输出不是输入的置换）；总数 60 不变 |
+| KILLED | **56** | 45 首轮（4 个 `mcolid.ew` / `mrowid.ew` int→fp 为 amestatus.UN=1 + 哨兵输出；41 个输出不同）+ 11 follow-up（**DUT 输出 == mutant dtype 的 oracle**，闭环） |
+| EQUIVALENT（证明） | 60 | **48 纯 32 位位搬运**（gather / shift / zip / unzip：输出是输入位的置换，与 descriptor 类型无关）**+ 4 `mcolid.ew` / `mrowid.ew` i32↔u32**（§6.26/§6.108：id 不读源操作数，只写零基索引 j/i ∈ {0,1,2,3}，两种整型下位模式相同且与输入无关）**+ 8 整数 add**（reduceadd / scatadd 的 i32↔u32：模 2^32 回卷与符号无关；Oracle 400 探针 0 可区分）。勘误 2026-12-07：原文写"52 纯位搬运 + 8 整数 add"，把 4 个 id mutant 并入了位搬运类，论证不成立（id 的输出不是输入的置换）；总数 60 不变 |
 | SURVIVED | 0 | |
 | STILLBORN / INCONCLUSIVE / UNRESOLVED | 0 | |
 | **MLIR 层 Mutation Score** | **56 / 56 = 1.0000** | 与模型层、后端差分分开报告 |
@@ -137,7 +137,7 @@ chain（zip↔unzip 往返）例超出单指令 mutant 模型，**主动排除**
 ## 5. 架构观察（非符合性判定）
 
 - gem5 的 reduce / scatter 语义由寄存器 descriptor 字段决定：follow-up 11/11 输出精确等于 **mutant 类型**的 oracle，而机器编码不含类型位——与 Ztt 设计一致。
-- `mid.ew` FP 目的 → `amestatus.UN=1`、不写结果，复现 Phase 1 矩阵的 SPEC_UNSUPPORTED。
+- `mcolid.ew` / `mrowid.ew` FP 目的 → `amestatus.UN=1`、不写结果，复现 Phase 1 矩阵的 SPEC_UNSUPPORTED。
 
 ## 6. 开发中作废 / 修复的自身错误
 

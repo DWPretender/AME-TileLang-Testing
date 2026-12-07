@@ -11,7 +11,7 @@
 4. **模型层 campaign** `src/mutation/run_campaign.py`：**388 mutant** 在 **3548 个真实 gem5 输入**（Phase 2：1226，Phase 4：2322；A 全部 PASS）上评估。**不是完整笛卡尔积**：每个 mutant 只在其指令 × dtype 匹配、且通过算子 legality 谓词的输入上评估，实际 (mutant, 输入) 评估对 **20708**（见 §5 与 `records/05_mutation_testing.md` §3.1 的逐算子对数）。三方对照 A/B/C（B 复用 Phase 3 Oracle 的同一组函数）。
 5. **MLIR 层 M-DTYPE-01**（真实后端 + gem5）：116 个 mutant MLIR 副本（只改 `ame.msettyp` 的 data descriptor 立即数），Phase 2 runner 原样运行，116/116 COMPILED_RUN、DUT 可达；定向反例搜索 + 11 个 follow-up 真实运行闭环。
 6. **单指令隔离 + 最小化**（§5.5 第 7 条）：20 个算子类的最小反例，非零字数 16–44 → 0–2。
-7. **STILLBORN / EQUIVALENT 单独审计**（§5.5 第 8 条）：模型层 0 / 0；MLIR 层 60 个 EQUIVALENT 全部有证明（48 纯位搬运 + 4 `mid.ew` i32↔u32 + 8 整数 add；论证见 `docs/mutation_methodology.md` §9）。
+7. **STILLBORN / EQUIVALENT 单独审计**（§5.5 第 8 条）：模型层 0 / 0；MLIR 层 60 个 EQUIVALENT 全部有证明（48 纯位搬运 + 4 `mcolid.ew` / `mrowid.ew` i32↔u32 + 8 整数 add；论证见 `docs/mutation_methodology.md` §9）。
 8. 文档：`docs/mutation_methodology.md`、`records/05_mutation_testing.md`、`data/mutant_*`（manifest / witnesses / 最小反例 / MLIR 各阶段结果）。
 
 ## 2. 核心结论
@@ -20,7 +20,7 @@
 - **MLIR 层 M-DTYPE-01：116 mutant，KILLED 56 / SURVIVED 0 / EQUIVALENT 60（证明）/ STILLBORN 0。Mutation Score = 56 / 56 = 1.0000。** 与模型层分数、后端差分**分开报告**。
 - **对满分的审计**：只有 58/388 个 mutant 在每个输入上都被杀，其余 330 个在部分输入上 INDISTINGUISHED（4297 对，来源经程序分类：转置对称源、单值线、A==B、identity 索引、shift 越界、常数源）——判定有判别力，不是无条件 FAIL。EXACT_DIVERGENCE_ONLY = 0。
 - **MLIR 层闭环**：11 个 follow-up mutant 在 gem5 上的输出**精确等于 mutant dtype 的 oracle** 且 ≠ 原类型 oracle——故障确实被注入并生效，被测试集识别。
-- **架构观察**（非符合性判定）：gem5 的 reduce / scatter 语义由寄存器 descriptor 字段决定（机器编码不含类型位）；`mid.ew` 的 FP 目的被硬件以 `amestatus.UN=1` 拒绝，复现 Phase 1 矩阵的 SPEC_UNSUPPORTED。
+- **架构观察**（非符合性判定）：gem5 的 reduce / scatter 语义由寄存器 descriptor 字段决定（机器编码不含类型位）；`mcolid.ew` / `mrowid.ew` 的 FP 目的被硬件以 `amestatus.UN=1` 拒绝，复现 Phase 1 矩阵的 SPEC_UNSUPPORTED。
 
 ## 3. 未完成事项 / 证据缺口
 
@@ -83,9 +83,9 @@
 | 每个输入上都 killed 的 mutant | 58 / 388 |
 | MLIR 层 mutant（M-DTYPE-01） | 116（+11 follow-up 真实运行） |
 | MLIR 层 KILLED / SURVIVED / EQUIVALENT（证明）/ STILLBORN | 56 / 0 / 60 / 0 |
-| ↳ EQUIVALENT 60 的构成 | 48 纯位搬运（gather / shift / zip / unzip）+ 4 `mid.ew` i32↔u32 + 8 整数 add |
+| ↳ EQUIVALENT 60 的构成 | 48 纯位搬运（gather / shift / zip / unzip）+ 4 `mcolid.ew` / `mrowid.ew` i32↔u32 + 8 整数 add |
 | MLIR 层 Mutation Score | **1.0000**（分开报告） |
-| MLIR 层 gem5 可达 / amestatus.UN | 127 / 127；4（`mid.ew` int→fp） |
+| MLIR 层 gem5 可达 / amestatus.UN | 127 / 127；4（`mcolid.ew` / `mrowid.ew` int→fp） |
 | 非等价性 witness | 388 / 388（反向验证 0 误报） |
 | 最小反例（非零字数） | 20 条，16–44 → 0–2 |
 

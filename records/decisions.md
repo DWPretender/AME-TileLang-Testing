@@ -518,3 +518,27 @@
 - 替代解释 A：把 12 个 round-trip 用例以"只变异第一条指令"的方式纳入。否定：非等价性不可证明（见第 2 条），纳入会把未证明的 fault 混入分母。替代解释 B：直接把 `oracle_status` 更新写回 Phase 4 矩阵文件。否定：`datatype_support_matrix.phase4.csv` 在 `phase4_files.sha256` 中，是已提交的历史产物；用户要求"保留原始文件并另存修订版本"。替代解释 C：重写 `phase3_files.sha256` 使其 rc=0。否定：用户明确要求保留已知差异记录、不覆盖历史清单；重写会使清单失去"历史快照"的意义。
 - 教训入档：(a) 表格脚本 TOTAL 行的 n 列打印空串，读数时必须逐列对照表头，不能凭印象；(b) "对数 / PASS 数 / 已执行数"是三个不同的量，写报告前用程序从脚本输出重建；(c) 等价论证必须按指令语义分类，不能用一个"位搬运"标签覆盖语义不同的指令；(d) 断言里的期望值要先想清楚它属于哪个集合（3560 vs 3548）。
 - 决策人：OpenCode（按用户 2026-12-07 指示执行）。日期：2026-12-07 08:10。状态：CLOSED。
+
+## D-055 — Phase 6：D-037 根因表述勘误 + Buddy 对象链接失败的归档分类（R7-EXP-001 实验结论）
+
+- 触发：Phase 6 盘点发现 Phase 2 报告 §8 第 1 条留下"D-037 是否在 `bugs/` 立项"待定；用户批准隔离复现（8 条约束，见 WORKLOG Phase 6-2）。
+- 规范原文和位置：§4 Phase 6 第 10 条「判断是规范理解问题、Dialect 问题、lowering 问题、后端问题、编码问题、gem5 问题还是 oracle 问题」；「Bug 只有在可复现且有证据时才能登记为 confirmed」；§18 Phase 6 补充的根因字段 `ORACLE_OR_TEST_HARNESS`、`BUDDY_INSTRUCTION_SELECTION`；§16.2（不得声称未运行的 ELF 完成了 gem5 验证）。
+- **对 D-037 的勘误（原文不改，以本条为准）**：
+  1. 原文「`link.ld` 把常量池放在距 `.text` 524289 字节处」——**错**。实测常量池距 probe 函数 942 字节（`0x80000e20` − `0x80000a72` − …）。524289 是 lld 对 `R_RISCV_HI20` 的计算值 `(S + 0x800) >> 12`，S = 常量池绝对地址 `0x80000e20`。根因是 **medlow 绝对重定位与 `0x80000000` 链接地址不兼容**（HI20 要求符号绝对地址在 ±512 KiB 内），与常量池的"距离"无关；在该布局下 medlow **没有任何**可链接的常量池位置。R7-EXP-001 的 B 组 ELF 直接验证：S = `0x80000e20` → 524289。
+  2. 原文「Buddy-llc … 无 `-mcmodel` → 默认 small code model」——事实部分正确（默认 small = medlow），但措辞暗示修复路径是"给 buddy-llc 加 `-mcmodel`"。**该参数对 llc 无效**（`Unknown command line argument`）；llc 的选项是 `--code-model=medium`。D-037 替代解释 A 中"给 Buddy-llc 加 `-mcmodel=medium`"同样不是合法的 llc 调用。
+  3. 原文的结论（不是规范/Dialect/语义问题；不改历史管线；回退到 Ruyi 对象并如实记录）——**成立**，并被实验证实。
+- 当前解释（归档分类）：根因 = **测试 harness 的两条编译路径选项不对称**（`src/runner/run_phase2.py`：Ruyi 路径 `NEW_MARCH` 与链接 `LINK_FLAGS` 带 `-mcmodel=medany`，Buddy 路径 `buddy-llc` 无 code model 参数，照搬了历史管线）→ 根因字段 `ORACLE_OR_TEST_HARNESS`。**不是** `BUDDY_INSTRUCTION_SELECTION`：buddy-llc 在给定参数下行为正确且可复现（A 组 `.o` 哈希 == 历史），其默认 small code model 是文档化行为。
+- 影响（必须如实登记）：3 例的 **Buddy 机器码从未在 gem5 上执行**（`gem5_backend=Ruyi-LLVM`）；§18 双后端"函数级机器码 IDENTICAL"在这 3 例上为 **DIFF_FUNC**（1255/1258 IDENTICAL）。差异已被证明与 AME 指令无关（唯一差异是一条标量寻址指令；B 组在 `--code-model=medium` 下全部 3 个函数与 Ruyi 逐字节相同），但"这 3 例的 Buddy 机器码经过 gem5 验证"这一命题**不成立**，Phase 7 统计必须分开写。
+- 替代解释 A：归为 Buddy-llc 的缺陷（`BUDDY_INSTRUCTION_SELECTION`）。否定：工具在被给定的参数下行为正确；缺陷在调用方。替代解释 B：修改 runner 给 `buddy-llc` 加 `--code-model=medium` 并重跑 1258 例。否定：用户明确要求不重跑完整测试套件、不改历史结果；且会改变全部 1258 例的 Buddy 机器码基线（D-037 已否决同类方案）。作为**建议**记入 Bug 条目，由用户决定是否在后续轮次执行。替代解释 C：把这 3 例标 `LINK_FAIL` 结案。否定：Ruyi 路径的 gem5 证据完整有效（Oracle PASS），不应丢弃。
+- 教训入档：(a) "修复路径"的表述也必须有依据——D-037 写"加 -mcmodel"时并未验证 llc 是否接受该参数；(b) 根因里的数字（524289）要回到原始产物核对它的**含义**（是距离？是地址？是页号？），不能因为数字对上就默认解释正确；(c) 自己写的辅助读取器必须先与已验证实现做等值测试再用于判定。
+- 决策人：OpenCode（实验方案由用户批准）。日期：2026-12-07 09:18。状态：CLOSED（实验完成）；Bug 条目状态 = CONFIRMED，详见 `bugs/R7-001.md`。
+
+## D-056 — Phase 6：勘误 E-2——Phase 5 记录中的指令名 `mid.ew` 不存在，更正为 `mcolid.ew` / `mrowid.ew`
+
+- 触发：Phase 6 核实 triage 观察项 OBS-2 的证据引用（WORKLOG Phase 6-5）。
+- 规范原文和位置：任务书 §1.2 R7 指令清单（ln 48–70）：§6.26 `mcolid.ew`、§6.108 `mrowid.ew`；20 条指令中**无 `mid.ew`。Ztt §6.26 / §6.108 为两条 id 指令的 Operation 条目。
+- 事实：Phase 5 文档（`records/05_mutation_testing.md`、`records/phase_reports/05_phase_report.md`、`docs/mutation_methodology.md`）、`README.md`、`scripts/check_phase5_closeout.py`（2 条断言）以及 D-053 / D-054 与 WORKLOG 的若干行使用了 `mid.ew`，它是上述两条指令的错误缩写。**底层证据与判定不受影响**：`data/mutant_mlir_dtype_final.jsonl` 中 4 个 EQUIVALENT（i32↔u32）与 4 个 KILLED（int→fp，`AMESTATUS_UN_AND_OUTPUT`）的 `instruction` 字段始终是 `mcolid.ew` / `mrowid.ew`；EQUIVALENT 60 = 48 + 4 + 8、KILLED 56 = 45 + 11 等数值不变。
+- 决策：(1) 非 append-only 文档与复核脚本更正名称，数值不动；(2) 已在 phase5 哈希清单中的三份文档按 Phase 5 close-out 建立的 errata 机制处理——`records/phase_files.errata.json` 的 `sha256_current` 更新为更正后内容，`sha256_in_list` 与历史清单保持原样；(3) D-053 / D-054 / WORKLOG 旧行不回改，以本条为准；(4) `check_phase5_closeout.py` 新增负向检查，防止该名字再次进入 Phase 5 文档。
+- 替代解释 A：保留 `mid.ew` 作为"两条 id 指令的合称"并在首次出现处加注。否定：它不是规范术语，且已被复核脚本当作事实锁定；一个需要注解才能成立的缩写不如直接写规范名。替代解释 B：回改 D-053 / D-054 / WORKLOG 旧行。否定：违反本工作区 append-only 规则；追加勘误可以达到同样的"读者不被误导"的效果且保留历史。
+- 影响范围：仅文档措辞与一条复核断言；Phase 5 的全部统计、判定、KILLED / EQUIVALENT 归类与证明均不变。Phase 7 报告须使用 `mcolid.ew` / `mrowid.ew`。
+- 决策人：OpenCode。日期：2026-12-07 09:36。状态：CLOSED（文档与脚本已更正；errata 注册随本阶段提交更新）。

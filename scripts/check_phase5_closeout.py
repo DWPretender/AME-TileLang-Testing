@@ -73,7 +73,12 @@ def main():
     check("05 report quotes 20708 and 'not a full cartesian product'", "20708" in rep and ("不是完整笛卡尔积" in rep or "非笛卡尔积" in rep))
     check("05 report quotes the three counts separately (3548 / 388 / 20708)", all(x in rep for x in ("**3548**", "**388**", "**20708**")))
     check("05 report has the round-trip section with the scope statement", "往返恒等" in rep and "不属于" in rep and "rt_uz" in rep and "rt_zu" in rep and "12" in rep)
-    check("05 report quotes EQUIVALENT decomposition 48 + 4 + 8", "48 纯位搬运" in rep and "4 `mid.ew` i32↔u32" in rep and "8 整数 add" in rep)
+    check("05 report quotes EQUIVALENT decomposition 48 + 4 + 8", "48 纯位搬运" in rep and "4 `mcolid.ew` / `mrowid.ew` i32↔u32" in rep and "8 整数 add" in rep)
+    # Phase 6 erratum E-2: the id instructions are mcolid.ew / mrowid.ew (Ztt 6.26 / 6.108).  There is no instruction
+    # named "mid.ew"; that string was a wrong abbreviation of the two and must not appear as an instruction name in any
+    # Phase-5 document (the two assertions above/below used to lock the wrong name in and passed on it).
+    for p, t in DOCS.items():
+        check("%s: no nonexistent instruction name mid.ew" % p, "mid.ew" not in t)
     check("05 report: no stale '52 纯位搬运'", "52 纯位搬运" not in rep and "52 纯 32 位位搬运" not in rep)
     # The OLD phrasing described the campaign as "3548 inputs × 388 mutants" (a full cross product).
     # The corrected text legitimately contains "388 × 3548" INSIDE a negation ("not 388 × 3548").
@@ -90,7 +95,7 @@ def main():
           "| **合计** | 20 类 | | | **388** | **20708** | **16411** | **4297** |" in rec)
     check("05 run record: round-trip exclusion + scope statement present", "主动排除" in rec and "往返恒等" in rec and "不属于" in rec)
     meth = DOCS["docs/mutation_methodology.md"]
-    check("methodology: equivalence table has the id row with 4", "| `mid.ew` 的 i32↔u32 | 4 |" in meth and "| **合计** | **60** |" in meth)
+    check("methodology: equivalence table has the id row with 4", "| `mcolid.ew` / `mrowid.ew` 的 i32↔u32 | 4 |" in meth and "| **合计** | **60** |" in meth)
     check("methodology: first-run candidates 71 = 48+4+8+19", "71" in meth and "19" in meth)
     check("D-052..D-054 present; D-054 states 20708 non-cartesian + 3580/3560 distinction", "## D-052" in DEC5 and "## D-053" in DEC5 and "## D-054" in DEC5 and "20708" in DEC5 and "3560" in DEC5)
     # ---- Phase-3 prose statistic (item 1) ----
