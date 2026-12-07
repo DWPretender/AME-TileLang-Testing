@@ -590,3 +590,11 @@
 
 - 上一条标题的时间戳重复（脚本把 `date` 输出又套进了一个日期模板），正确时间是 2026-12-07 07:37 UTC。按 append-only 规则不改旧行，在此更正。
 - 上一条写"'2159' = 2263 − 104，是 TOTAL 行 n 减去一个分项"——这是把一个数值巧合当成了因果解释，撤回。准确表述：**2159 无法从脚本输出复现，脚本没有任何一列等于它；当初如何算出该数已无法确认。** 可确认的只有：真实 PASS = 2263，n = PASS + FAIL + N_EX + EXC 对 10 条声明逐行成立。03 阶段报告中的同一句话已同步改为"来源不明"。
+
+## 2026-12-07 07:39 — 哈希清单说明：Phase 3 清单中 2 个文档条目因勘误而失效（非数据损坏）
+
+- 现象：提交 `ec260bf88` 后 `sha256sum -c records/phase3_files.sha256` rc=1，失败项恰为 `records/03_oracle_validation.md` 与 `records/phase_reports/03_phase_report.md`——即本次勘误（prose 核对统计 PASS 2159 → 2263）修改的两份文档。Phase 3 的脚本、manifest、CSV、JSON、run 目录全部仍通过。
+- 处理：按规则不改写历史清单 `phase3_files.sha256`。本条登记勘误后的新哈希，供日后复核：
+  - `records/03_oracle_validation.md`  ebf02ad393374d7cf86afdd85ea562ce242e494f51f3126b34f926debdcdf97b
+  - `records/phase_reports/03_phase_report.md`  ea7e93f3b7550794b9782f85151ee394f314b333573d61110fa9488cf7b34235
+- 复核 Phase 3 清单时的预期结果：**仅此 2 项 FAILED 即为已知状态**；出现任何第 3 项才是异常。
