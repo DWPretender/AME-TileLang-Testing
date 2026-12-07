@@ -3,7 +3,9 @@
 reports / README / methodology must be reproducible from the data files.
 
 Each check recomputes a value from the raw data and asserts that the documents
-quote exactly that value (and do not quote a known-wrong value).  Documentation
+quote exactly that value (and do not quote a known-wrong value).  The three git
+assertions at the end describe the COMMITTED close-out state (run after the close-out
+commit).  Documentation
 strings that are checked are the Phase-5 report, the Phase-5 run record, the
 methodology, README and D-052..D-054.  Exit 0 iff all checks pass.
 """
@@ -106,11 +108,22 @@ def main():
     tot = sum(int(r["oracle_status"].split("=")[1].split(" ")[0]) for r in fm if r["spec_support"] == "SPEC_SUPPORTED" and not r["operand_role"].startswith("INDEX"))
     check("final matrix: 106 rows, 0 PENDING, DATA PASS sum 3560", (len(fm), pend, tot) == (106, 0, 3560), str((len(fm), pend, tot)))
     # ---- git: Phase-5 data unchanged since the Phase-5 commit ----
+    # These three assertions describe the COMMITTED close-out state and are meant to be run
+    # AFTER the close-out commit: since 2effc88f2 the only difference under
+    # data/results/tests/src is the new tracked file data/datatype_support_matrix.final.csv.
+    # (Run before that commit they fail -- by design: an uncommitted data file is not a state
+    # this check certifies.)
     import subprocess
-    diff = subprocess.run(["git", "diff", "--stat", "2effc88f2", "--", "data", "results", "tests", "src"], cwd=ROOT, capture_output=True, text=True).stdout
-    new_files = subprocess.run(["git", "status", "--short", "--", "data", "results", "tests", "src"], cwd=ROOT, capture_output=True, text=True).stdout
-    check("git: no tracked data/results/tests/src file changed since 2effc88f2", diff.strip() == "", diff.strip()[-200:])
-    check("git: only datatype_support_matrix.final.csv added under data/", new_files.strip() == "?? data/datatype_support_matrix.final.csv", new_files.strip())
+    def g(*a):
+        return subprocess.run(["git"] + list(a), cwd=ROOT, capture_output=True, text=True).stdout
+    tracked = [l for l in g("diff", "--name-status", "2effc88f2", "--", "data", "results", "tests", "src").splitlines() if l.strip()]
+    untracked = [l[3:] for l in g("status", "--short", "--", "data", "results", "tests", "src").splitlines() if l.startswith("??")]
+    unstaged = [l for l in g("status", "--short", "--", "data", "results", "tests", "src").splitlines() if not l.startswith("??")]
+    expect_tracked = ["A\tdata/datatype_support_matrix.final.csv"]
+    check("git: vs 2effc88f2 the only tracked change under data/results/tests/src is the ADDED final matrix",
+          tracked == expect_tracked, str(tracked))
+    check("git: no modified/deleted tracked file under data/results/tests/src (working tree)", unstaged == [], str(unstaged))
+    check("git: no untracked file under data/results/tests/src", untracked == [], str(untracked))
 
     bad = 0
     for name, okc, detail in results:

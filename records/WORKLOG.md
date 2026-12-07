@@ -642,3 +642,10 @@
 - 快照 `baseline_snapshot/manifest.sha256` → 233/233 快照副本完好。**注意**：该文件是 4 列清单（sha256_after_copy / snapshot_path / sha256_original / original_path），**不是 `sha256sum -c` 格式**；直接喂给 `sha256sum -c` 会 233 行全部 “FAILED open or read”，这不是异常。必须按列 1 == sha256(列 2) 校验。
 - 三张阶段清单经 `scripts/check_phase_errata.py`：phase3 FAILED=2（登记 2）、phase4 FAILED=0、phase5 FAILED=3（登记 3）→ rc=0。`scripts/check_phase5_closeout.py` → 33/33。
 - `__pycache__` 已清理；中间产物 `records/phase3_files.errata.json`、`scripts/check_phase3_errata.py` 已被通用版本取代并删除（未提交过，不构成历史）。
+
+### 2026-12-07 08:17 — 收尾提交 `3975de655` 后复核：一处检查脚本缺陷及修正
+- 提交后复核：旧项目 10525 rc=0；工具链 `records/environment_snapshot.sha256` rc=0；快照 manifest 233/233；三张阶段清单经 errata 核对 rc=0（phase3 FAILED=2 / phase4 0 / phase5 3，均恰等于登记集合）；`sha256sum -c` 原始 rc：phase3=1、phase4=0、phase5=1（与登记一致）。
+- **`scripts/check_phase5_closeout.py` 提交前 33/33、提交后 2 项失败**——已查明，不是数据问题：两条 git 断言把“唯一变化 = 新增 final.csv”绑定在提交前的表现形式（未跟踪 → diff 为空、status 为 `??`）上；提交后同一真实状态表现为“新增的已跟踪文件”，断言写法失效。数据零变化。
+- 修正：改为 3 条描述**已提交收尾状态**的断言（自 `2effc88f2` 起 data/results/tests/src 下唯一已跟踪差异 = 新增 `final.csv`；无已修改/删除的已跟踪文件；无未跟踪文件），并在 docstring 与注释中明确该脚本应在收尾提交**之后**运行。完整副本（`git clone`）上的反向控制：数据被改、results 被改、多出未跟踪文件 → 全部 rc=1；真实提交后状态 34/34 rc=0。
+- 我一度把新断言描述为“与提交状态无关”，控制 B（`git rm --cached` 模拟未跟踪）证明该说法不成立，已撤回并改为上述明确前提。
+- 本次仅修改 `scripts/check_phase5_closeout.py` 与追加 WORKLOG；脚本不在任何阶段哈希清单中。
