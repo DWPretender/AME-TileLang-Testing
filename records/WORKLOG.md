@@ -333,3 +333,13 @@
 - 发现的问题：随机 seed 跨族重合 6 处（gather row vs shift row，见 02_test_design §5 #3），不影响可复现性，本轮不改；`inputs.json` 不自含 seed（02_test_design §5 #4）。
 - 是否影响旧文件：否。
 - 下一步：提交前检查（secret / 大文件 / __pycache__）、旧项目哈希复核、Phase 2 报告、提交并等待用户确认。
+
+## 2026-12-07 — Phase 2 — 过程差错登记：Phase 1 证据文件被回归检查无意改写（已修复）
+
+- 现象：为确认 `compare_backends.py` 新增函数级层不破坏 Phase 1 结论，执行了 `python3 scripts/compare_backends.py --run results/phase1_dtype_probe/run --out /tmp/opencode/p1_regress`。该脚本除写 `--out` 指定的 JSON/TXT 外，**还会把 `buddy.words` / `ruyi.words` 重写到 `--run` 目录**（每个探针 2 个文件，共 260 个）。因为我从仓库根目录以相对路径调用，objdump 头部行从绝对路径变成相对路径；指令字节行完全相同，但文件不再是 Phase 1 提交（`bff2e4c`）时的字节。
+- 该改动随 Phase 2 主提交（`0aa6ebb7`）进入历史——`git status` 显示 265 个 `M` 时发现（预期只有 5 个已跟踪文件被改）。
+- 修复：`git checkout bff2e4c -- results/phase1_dtype_probe/`，追加提交 `dcd9172b`（不改写历史）。`git diff bff2e4c -- results/phase1_dtype_probe` 为 0 字节。
+- 回归结论本身有效：Phase 1 130/130 在段级与函数级均 `IDENTICAL`（输出在 `/tmp/opencode/p1_regress.json`，不入库）。
+- 根因：`compare_backends.py` 对 `--run` 目录不是只读的。任务书规则要求历史证据不可变。**后续规则**：对已提交的运行目录只能用其副本做任何会写文件的检查；Phase 3 前给 `compare_backends.py` 加 `--words-dir` 或改为只在 `--out` 旁写 `.words`。
+- 是否影响旧项目文件：否（旧项目哈希复核 rc=0，10525/10525）。影响的是新工作区内 Phase 1 的证据副本，已恢复。
+- 决策人：OpenCode。用户知悉即可。
