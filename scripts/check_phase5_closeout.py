@@ -114,19 +114,21 @@ def main():
     check("final matrix: 106 rows, 0 PENDING, DATA PASS sum 3560", (len(fm), pend, tot) == (106, 0, 3560), str((len(fm), pend, tot)))
     # ---- git: Phase-5 data unchanged since the Phase-5 commit ----
     # These three assertions describe the COMMITTED close-out state and are meant to be run
-    # AFTER the close-out commit: since 2effc88f2 the only difference under
-    # data/results/tests/src is the new tracked file data/datatype_support_matrix.final.csv.
-    # (Run before that commit they fail -- by design: an uncommitted data file is not a state
-    # this check certifies.)
+    # AFTER the close-out commit: since 2effc88f2 nothing under data/results/tests/src may be
+    # MODIFIED or DELETED.  The only ADDED paths allowed are the Phase-5 final matrix and the
+    # Phase-6 isolation experiment (new directories only; user-approved, no gem5, no historical
+    # file touched).  (Run before the commits they fail -- by design: an uncommitted data file
+    # is not a state this check certifies.)
     import subprocess
     def g(*a):
         return subprocess.run(["git"] + list(a), cwd=ROOT, capture_output=True, text=True).stdout
     tracked = [l for l in g("diff", "--name-status", "2effc88f2", "--", "data", "results", "tests", "src").splitlines() if l.strip()]
     untracked = [l[3:] for l in g("status", "--short", "--", "data", "results", "tests", "src").splitlines() if l.startswith("??")]
     unstaged = [l for l in g("status", "--short", "--", "data", "results", "tests", "src").splitlines() if not l.startswith("??")]
-    expect_tracked = ["A\tdata/datatype_support_matrix.final.csv"]
-    check("git: vs 2effc88f2 the only tracked change under data/results/tests/src is the ADDED final matrix",
-          tracked == expect_tracked, str(tracked))
+    ALLOWED_ADDED = ("data/datatype_support_matrix.final.csv", "results/phase6_isolation/", "src/isolation/")
+    bad = [l for l in tracked if not (l.startswith("A\t") and l[2:].startswith(ALLOWED_ADDED))]
+    check("git: vs 2effc88f2 nothing under data/results/tests/src modified/deleted; additions only the final matrix + Phase-6 isolation experiment",
+          bad == [], str(bad))
     check("git: no modified/deleted tracked file under data/results/tests/src (working tree)", unstaged == [], str(unstaged))
     check("git: no untracked file under data/results/tests/src", untracked == [], str(untracked))
 

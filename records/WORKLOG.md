@@ -716,3 +716,11 @@
 - 提交前保护性核对：旧项目 10525 文件 `sha256sum -c` rc=0；`records/environment_snapshot.sha256` rc=0；`git status` 显示被修改的 10 个已跟踪文件全部是文档 / 复核脚本 / 勘误注册表，**历史 run 目录、`data/`、`tests/` 零改动**；新增 `results/phase6_isolation/`（124 文件，1.2 MB）、`src/isolation/`、`bugs/R7-001.md`、`records/06_failure_triage.md`。
 - `check_phase5_closeout.py`：38 项中 37 通过；唯一 FAIL 为"data/results/tests/src 下无未跟踪文件"，原因是本阶段新增的 `results/phase6_isolation/` 与 `src/isolation/`——该项描述 Phase 5 close-out 的已提交状态，提交后应恢复 38/38（提交后复核）。
 - Phase 6 交付物齐备（任务书 ln 709–714）：`bugs/README.md`、`bugs/BUG_TEMPLATE.md`、`bugs/R7-001.md`、`records/06_failure_triage.md`。按 §8 在此停止，等待用户手工检查后再进入 Phase 7。
+
+### 2026-12-07 09:41 — Phase 6 提交后复核（`aad7a7b3f`）与 close-out 检查脚本的一条 git 断言修正
+- 提交后复核通过：errata 注册的 3 个 `sha256_current` == 已提交 blob（程序比对）；`mid.ew` 只剩于勘误文本 / append-only 日志 / 负向检查；`environment_snapshot.sha256` rc=0；旧项目 10525 文件 rc=0；无 `__pycache__`。
+- `check_phase5_closeout.py` 提交后 38 项中 1 项 FAIL："相对 `2effc88f2`，`data/results/tests/src` 下唯一的已跟踪变化是新增的最终矩阵"。原因：Phase 6 提交把 `results/phase6_isolation/` 与 `src/isolation/` 变成了已跟踪的 `A`，而该断言把允许新增集合写死为 Phase 5 的 1 个文件。这是断言的允许列表过时，不是数据变化（列出条目全为 `A`，无 `M` / `D`）。
+- 修正（不变量不放宽）：允许的新增 = Phase 5 最终矩阵 + Phase 6 隔离实验的两个路径前缀；**任何 `M` / `D` 以及前缀之外的 `A` 仍然 FAIL**。真实仓库 38/38。
+- 负向对照（临时克隆，每次确认运行的是工作树脚本）：未提交的合法 JSONL 修改 → exit 1（4 FAIL，含新 git 断言与 working-tree 断言）；删除并提交 Phase 5 结果文件 → exit 1；修改并提交 Phase 5 数据文件 → exit 1；在 `results/` 下新增杂散目录并提交 → exit 1；无改动基线 → 38/38。
+- 对照过程中两次无效的首次尝试，如实记录：(a) 第一轮克隆运行的是**已提交版本**的脚本（`edit` 未提交），其 FAIL 输出显示旧断言名，对新断言无证明力；(b) 我用"追加空行"制造数据修改，结果文件变成非法 JSONL，脚本在读数据阶段即 `JSONDecodeError` 崩溃（非零退出，未静默通过），但我的 `grep` 过滤漏掉了 traceback 首行，看起来像"没有 FAIL"。结论改为以有效 JSONL 的数值修改重做后才成立。另：`git diff <commit> -- path` **会**看到工作树的未提交修改（我一度推断反了，对照输出直接否定）。
+- 教训入档：验证一条检查脚本断言时，必须先确认被测对象是**工作树版本**而不是已提交版本（一个被跟踪的脚本在克隆 + `reset --hard` 之后会悄悄变回旧版），并且要看完整输出而不是被 `grep` 过滤后的摘要。
