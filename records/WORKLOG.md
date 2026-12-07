@@ -343,3 +343,10 @@
 - 根因：`compare_backends.py` 对 `--run` 目录不是只读的。任务书规则要求历史证据不可变。**后续规则**：对已提交的运行目录只能用其副本做任何会写文件的检查；Phase 3 前给 `compare_backends.py` 加 `--words-dir` 或改为只在 `--out` 旁写 `.words`。
 - 是否影响旧项目文件：否（旧项目哈希复核 rc=0，10525/10525）。影响的是新工作区内 Phase 1 的证据副本，已恢复。
 - 决策人：OpenCode。用户知悉即可。
+
+## 2026-12-07 03:45 — Phase 2 — 提交记录与阶段停止
+
+- 提交（git main，本地，无远程）：`0aa6ebb7` Phase 2 主体；`dcd9172b` 恢复 260 个 Phase 1 `*.words`；`df501080` WORKLOG 登记；`cba2d519` Phase 2 报告 + README 进度。
+- 提交后复核：旧项目 `sha256sum -c baseline_snapshot/old_project_full.sha256` rc=0（10525/10525）；工具链 `records/environment_snapshot.sha256` rc=0；证据链核对 1258 例运行目录副本 == 设计真值、5032 个 sha256 全部匹配。
+- 阶段报告：`records/phase_reports/02_phase_report.md`。
+- **Phase 2 停止，等待用户确认后进入 Phase 3**（待知悉事项 5 项见报告 §8）。
