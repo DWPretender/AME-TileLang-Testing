@@ -123,6 +123,11 @@ def main():
     #          "都执行" outputs -- the 4 historical Buddy-MLIR issue reproductions (compile-time
     #          only, new dir), the R7-001 fix sweep R7-EXP-002 (new dir) and the R7-001 fix rerun
     #          (new run dir, run_id prefix r7-p2-cm-medium-, 3 cases, gem5).
+    #          Phase 7 (D-058 / D-059, compute-from-existing-data only, no gem5, no historical
+    #          file touched): the statistics / renderer / deliverable exporters under src/reporting/
+    #          and the three exported data files.  The prefix list is extended EXPLICITLY per phase;
+    #          it is never widened to a directory wildcard.  docs/, scripts/ and records/ are outside
+    #          the scope of this assertion (they are documentation and checkers, reviewed by git log).
     #   modified: ONLY src/runner/run_phase2.py -- the R7-001 fix (buddy-llc --code-model=medium).
     #          No file under data/, results/, tests/ may be modified or deleted at all.
     import subprocess
@@ -132,17 +137,71 @@ def main():
     untracked = [l[3:] for l in g("status", "--short", "--", "data", "results", "tests", "src").splitlines() if l.startswith("??")]
     unstaged = [l for l in g("status", "--short", "--", "data", "results", "tests", "src").splitlines() if not l.startswith("??")]
     ALLOWED_ADDED = ("data/datatype_support_matrix.final.csv", "results/phase6_isolation/", "src/isolation/",
-                     "results/phase6_repro/", "results/phase2_runs/r7-p2-cm-medium-")
+                     "results/phase6_repro/",
+                     # Phase 7 (statistics + §19 deliverables; computed from existing data only):
+                     "src/reporting/", "data/final_stats.json", "data/backend_compatibility_matrix.csv",
+                     "data/backend_run_manifest.jsonl")
+    # Prefixes that denote a RUN-ID (one directory below results/phase2_runs/), matched as "<prefix><run_id>/...".
+    RUN_ID_PREFIXES = ("results/phase2_runs/r7-p2-cm-medium-",)
     ALLOWED_MODIFIED = ("src/runner/run_phase2.py",)
+    def in_added(path):
+        """Exact file, directory prefix (trailing '/') or run-id prefix (any single path component below it).
+        Anything else is rejected -- in particular 'x.bak' next to an allowed 'x' (start of a string is not identity)."""
+        if path in RUN_ID_PREFIXES:
+            return False
+        for p in RUN_ID_PREFIXES:
+            if path.startswith(p):
+                rest = path[len(p):]
+                if "/" in rest and rest.split("/", 1)[0]:
+                    return True                     # <prefix><run_id>/<file>  (the run_id is non-empty)
+        for p in ALLOWED_ADDED:
+            if p.endswith("/"):
+                if path.startswith(p):
+                    return True                     # a directory prefix: everything below it
+            elif path == p:
+                return True                         # a single file: exact match only
+        return False
+    # Self-test of the matcher itself (so the rule is checked on every run, not argued):
+    MATCH_MUST_ACCEPT = ("data/final_stats.json", "data/datatype_support_matrix.final.csv", "src/reporting/build_final_stats.py",
+                         "src/reporting/sub/x.py", "results/phase2_runs/r7-p2-cm-medium-20261207T111803Z/run_meta.json",
+                         "results/phase2_runs/r7-p2-cm-medium-20261207T111803Z/case/result.json", "results/phase6_isolation/R7-EXP-001/experiment.json")
+    MATCH_MUST_REJECT = ("data/final_stats.json.bak", "data/final_stats.jsonx", "data/datatype_support_matrix.final.csv.bak",
+                         "src/reporting_evil/x.py", "src/reportingx/y.py", "data/evil.txt", "tests/phase2/x.mlir",
+                         "results/phase2_runs/r7-p2-20261207T032243Z/run_meta.json", "results/phase2_runs/r7-p2-cm-medium-/x",
+                         "results/phase2_runs/r7-p2-cm-medium-x", "data/final_stats.json/evil")
+    check("git: allow-list matcher self-test (exact file / directory prefix / run-id prefix; near-miss names rejected)",
+          all(in_added(p) for p in MATCH_MUST_ACCEPT) and not any(in_added(p) for p in MATCH_MUST_REJECT),
+          str([p for p in MATCH_MUST_ACCEPT if not in_added(p)] + [p for p in MATCH_MUST_REJECT if in_added(p)]))
+    # ---- Phase 7 / spec §19 shell wrappers: syntax + argument-parser self-check ONLY (never executed against the toolchain / gem5) ----
+    # Each wrapper must (a) pass `bash -n`, (b) refuse to run without its required argument with a usage message and a non-zero
+    # exit status, and (c) contain no `|| true` and no `2>/dev/null` (spec §19: failures are not masked, stderr is not swallowed).
+    wrappers = ("run_dual_backend.sh", "run_ruyi_gem5.sh", "compare_backend_objects.sh", "verify_ownership.sh")
+    wbad = []
+    for w in wrappers:
+        p = os.path.join(ROOT, "scripts", w)
+        if not os.path.exists(p):
+            wbad.append((w, "missing")); continue
+        if subprocess.run(["bash", "-n", p], capture_output=True).returncode != 0:
+            wbad.append((w, "bash -n"))
+        r = subprocess.run(["bash", p], capture_output=True, text=True, cwd="/tmp")
+        if r.returncode == 0 or "usage" not in (r.stderr + r.stdout).lower():
+            wbad.append((w, "no-arg rc=%d" % r.returncode))
+        t = open(p).read()
+        code_lines = [l for l in t.splitlines() if not l.lstrip().startswith("#")]   # whole-line comments may QUOTE the forbidden idiom
+        if any("|| true" in l or "2>/dev/null" in l for l in code_lines):
+            wbad.append((w, "masks failures / swallows stderr"))
+        if not os.access(p, os.X_OK):
+            wbad.append((w, "not executable"))
+    check("scripts: 4 spec-§19 wrappers pass bash -n, refuse without args (non-zero + usage), mask no failure, swallow no stderr, are executable", wbad == [], str(wbad))
     def allowed(line):                       # "A\t<path>" in the added prefixes, or "M\t<path>" exactly the named file
         st, path = line.split("\t", 1)
-        return (st == "A" and path.startswith(ALLOWED_ADDED)) or (st == "M" and path in ALLOWED_MODIFIED)
+        return (st == "A" and in_added(path)) or (st == "M" and path in ALLOWED_MODIFIED)
     bad = [l for l in tracked if not allowed(l)]
     check("git: vs 2effc88f2 nothing under data/results/tests/src deleted; only modification is src/runner/run_phase2.py (R7-001 fix); "
-          "additions only the final matrix + Phase-6 isolation + the 3 user-approved '都执行' outputs", bad == [], str(bad))
+          "additions only the final matrix + Phase-6 isolation + the 3 user-approved '都执行' outputs + Phase-7 statistics (src/reporting/, final_stats.json, backend_*.csv/jsonl)", bad == [], str(bad))
     bad_wt = [l for l in unstaged if not (l[:2].strip() == "M" and l[3:] in ALLOWED_MODIFIED)]
     check("git: no modified/deleted tracked file under data/results/tests/src (working tree) except src/runner/run_phase2.py", bad_wt == [], str(bad_wt))
-    bad_un = [p for p in untracked if not p.startswith(ALLOWED_ADDED)]
+    bad_un = [p for p in untracked if not in_added(p)]
     check("git: no untracked file under data/results/tests/src outside the allowed added prefixes", bad_un == [], str(bad_un))
     # The one permitted modification must BE the R7-001 fix and nothing else: the content of
     # src/runner/run_phase2.py (working tree AND committed) is pinned to the reviewed blob id of the

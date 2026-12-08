@@ -1,0 +1,3984 @@
+{
+ "schema": "ame-r7-verification/final_stats/v1",
+ "instruction_coverage": {
+  "n_instructions_in_spec_list": 20,
+  "designed": [
+   "mcolgather.ew",
+   "mcolid.ew",
+   "mcolshift.ew.x",
+   "mcolunzip.ew",
+   "mcolzip.ew",
+   "mreduceadd.col",
+   "mreduceadd.row",
+   "mreducemax.col",
+   "mreducemax.row",
+   "mreducemin.col",
+   "mreducemin.row",
+   "mrowgather.ew",
+   "mrowid.ew",
+   "mrowshift.ew.x",
+   "mrowunzip.ew",
+   "mrowzip.ew",
+   "mrowscatadd.ew",
+   "mcolscatadd.ew",
+   "mrowscatmax.ew",
+   "mcolscatmax.ew"
+  ],
+  "executed": [
+   "mcolgather.ew",
+   "mcolid.ew",
+   "mcolshift.ew.x",
+   "mcolunzip.ew",
+   "mcolzip.ew",
+   "mreduceadd.col",
+   "mreduceadd.row",
+   "mreducemax.col",
+   "mreducemax.row",
+   "mreducemin.col",
+   "mreducemin.row",
+   "mrowgather.ew",
+   "mrowid.ew",
+   "mrowshift.ew.x",
+   "mrowunzip.ew",
+   "mrowzip.ew",
+   "mrowscatadd.ew",
+   "mcolscatadd.ew",
+   "mrowscatmax.ew",
+   "mcolscatmax.ew"
+  ],
+  "oracle_pass": [
+   "mcolgather.ew",
+   "mcolid.ew",
+   "mcolshift.ew.x",
+   "mcolunzip.ew",
+   "mcolzip.ew",
+   "mreduceadd.col",
+   "mreduceadd.row",
+   "mreducemax.col",
+   "mreducemax.row",
+   "mreducemin.col",
+   "mreducemin.row",
+   "mrowgather.ew",
+   "mrowid.ew",
+   "mrowshift.ew.x",
+   "mrowunzip.ew",
+   "mrowzip.ew",
+   "mrowscatadd.ew",
+   "mcolscatadd.ew",
+   "mrowscatmax.ew",
+   "mcolscatmax.ew"
+  ],
+  "per_instruction": {
+   "mcolgather.ew": {
+    "family": "gather",
+    "spec_section": "§6.25 (p.63)",
+    "phase2_cases": 56,
+    "phase2_legal": 53,
+    "phase2_negative": 3,
+    "phase4_cases": 282,
+    "designed": 56,
+    "executed": 338,
+    "oracle_pass": 338,
+    "dtypes_phase2": [
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase4": [
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_positive": [
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_negative_only": [],
+    "boundary_categories": {
+     "NaN payloads / signed zero / subnormal source values": 1,
+     "first/last element changed; single non-zero index": 3,
+     "index element dtype Uint32, pattern per_line": 1,
+     "index element dtype Uint32, pattern trunc_32": 1,
+     "index element dtype Uint32, pattern trunc_neg": 1,
+     "index pattern all_max": 3,
+     "index pattern all_two": 3,
+     "index pattern all_zero": 3,
+     "index pattern identity": 3,
+     "index pattern interleave": 3,
+     "index pattern per_line": 3,
+     "index pattern perm_2_0": 3,
+     "index pattern reverse": 3,
+     "index pattern sparse": 3,
+     "index pattern trunc_32": 3,
+     "index pattern trunc_high": 3,
+     "index pattern trunc_neg": 3,
+     "negative source values": 1,
+     "negative: FP index matrix": 1,
+     "negative: packed index element dtype Int16 (pack_factor 2 on unit=32)": 1,
+     "negative: packed index element dtype Uint8 (pack_factor 4 on unit=32)": 1,
+     "random 32-bit index (high bits random) and random data": 9
+    },
+    "comparison_methods": {
+     "EXACT_BITWISE": 318,
+     "EXACT_BITWISE+FP_SPECIAL": 17,
+     "AMESTATUS_ONLY": 3
+    },
+    "backend_func_verdict": {
+     "IDENTICAL": 338
+    },
+    "gem5_backend": {
+     "Buddy-LLVM": 338
+    }
+   },
+   "mcolid.ew": {
+    "family": "id",
+    "spec_section": "§6.26 (p.64)",
+    "phase2_cases": 3,
+    "phase2_legal": 2,
+    "phase2_negative": 1,
+    "phase4_cases": 2,
+    "designed": 3,
+    "executed": 5,
+    "oracle_pass": 5,
+    "dtypes_phase2": [
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase4": [
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_positive": [
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_negative_only": [
+     "f32"
+    ],
+    "boundary_categories": {
+     "dst sentinel": 2,
+     "negative: FP destination": 1
+    },
+    "comparison_methods": {
+     "EXACT_BITWISE": 4,
+     "AMESTATUS_ONLY": 1
+    },
+    "backend_func_verdict": {
+     "IDENTICAL": 5
+    },
+    "gem5_backend": {
+     "Buddy-LLVM": 5
+    }
+   },
+   "mcolshift.ew.x": {
+    "family": "shift",
+    "spec_section": "§6.27 (p.65)",
+    "phase2_cases": 45,
+    "phase2_legal": 45,
+    "phase2_negative": 0,
+    "phase4_cases": 183,
+    "designed": 45,
+    "executed": 228,
+    "oracle_pass": 228,
+    "dtypes_phase2": [
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase4": [
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_positive": [
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_negative_only": [],
+    "boundary_categories": {
+     "random shift in [-12,12] / random 32-bit / random 64-bit": 6,
+     "shift=+1": 3,
+     "shift=+3 (max legal; only a diagonal remains)": 3,
+     "shift=+4 (|c| >= N: all zero)": 3,
+     "shift=+7": 3,
+     "shift=-1": 3,
+     "shift=-3": 3,
+     "shift=-4": 3,
+     "shift=0 (identity)": 3,
+     "shift=2^32+1 (high 32 bits ignored -> +1)": 3,
+     "shift=INT32_MAX": 3,
+     "shift=INT32_MIN": 3,
+     "shift=INT64_MAX (low 32 bits = -1)": 3,
+     "shift=INT64_MIN (low 32 bits = 0 -> c = 0: identity; bit 63 is a high bit and is ignored)": 3
+    },
+    "comparison_methods": {
+     "EXACT_BITWISE": 213,
+     "EXACT_BITWISE+FP_SPECIAL": 15
+    },
+    "backend_func_verdict": {
+     "IDENTICAL": 226,
+     "DIFF_FUNC": 2
+    },
+    "gem5_backend": {
+     "Buddy-LLVM": 226,
+     "Ruyi-LLVM": 2
+    }
+   },
+   "mcolunzip.ew": {
+    "family": "zip",
+    "spec_section": "§6.28 (p.66)",
+    "phase2_cases": 29,
+    "phase2_legal": 29,
+    "phase2_negative": 0,
+    "phase4_cases": 50,
+    "designed": 29,
+    "executed": 79,
+    "oracle_pass": 79,
+    "dtypes_phase2": [
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase4": [
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_positive": [
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_negative_only": [],
+    "boundary_categories": {
+     "all_zero": 3,
+     "const_diff": 3,
+     "even_odd": 3,
+     "inc_dec": 3,
+     "qNaN/sNaN payloads, -0/+0, +-Inf, subnormals": 1,
+     "random 32-bit bit patterns (f32: incl. NaN/Inf payloads)": 6,
+     "range_split": 3,
+     "round-trip mcolunzip.ew then mcolzip.ew": 3,
+     "sentinel_fl": 3,
+     "two inputs identical (distinct registers)": 1
+    },
+    "comparison_methods": {
+     "EXACT_BITWISE": 69,
+     "EXACT_BITWISE+FP_SPECIAL": 10
+    },
+    "backend_func_verdict": {
+     "IDENTICAL": 79
+    },
+    "gem5_backend": {
+     "Buddy-LLVM": 79
+    }
+   },
+   "mcolzip.ew": {
+    "family": "zip",
+    "spec_section": "§6.29 (p.67)",
+    "phase2_cases": 29,
+    "phase2_legal": 29,
+    "phase2_negative": 0,
+    "phase4_cases": 50,
+    "designed": 29,
+    "executed": 79,
+    "oracle_pass": 79,
+    "dtypes_phase2": [
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase4": [
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_positive": [
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_negative_only": [],
+    "boundary_categories": {
+     "all_zero": 3,
+     "const_diff": 3,
+     "even_odd": 3,
+     "inc_dec": 3,
+     "qNaN/sNaN payloads, -0/+0, +-Inf, subnormals": 1,
+     "random 32-bit bit patterns (f32: incl. NaN/Inf payloads)": 6,
+     "range_split": 3,
+     "round-trip mcolzip.ew then mcolunzip.ew": 3,
+     "sentinel_fl": 3,
+     "two inputs identical (distinct registers)": 1
+    },
+    "comparison_methods": {
+     "EXACT_BITWISE": 69,
+     "EXACT_BITWISE+FP_SPECIAL": 10
+    },
+    "backend_func_verdict": {
+     "IDENTICAL": 79
+    },
+    "gem5_backend": {
+     "Buddy-LLVM": 79
+    }
+   },
+   "mreduceadd.col": {
+    "family": "reduce",
+    "spec_section": "§6.100 (p.138)",
+    "phase2_cases": 99,
+    "phase2_legal": 99,
+    "phase2_negative": 0,
+    "phase4_cases": 96,
+    "designed": 99,
+    "executed": 195,
+    "oracle_pass": 195,
+    "dtypes_phase2": [
+     "bf16",
+     "f16",
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase4": [
+     "bf16",
+     "f16",
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_positive": [
+     "bf16",
+     "f16",
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_negative_only": [],
+    "boundary_categories": {
+     "+Inf and -Inf in the same line -> NaN; Inf alone stays Inf": 3,
+     "all_neg": 5,
+     "all_neg_zero": 3,
+     "all_pos": 5,
+     "all_zero": 5,
+     "alt_sign": 5,
+     "carry_wrap": 2,
+     "const": 5,
+     "first and last element mutated": 5,
+     "inf": 3,
+     "inf_sum": 3,
+     "large/small magnitude mix; result depends on the association tree (D-033 B)": 3,
+     "nan": 3,
+     "near_overflow": 5,
+     "near_zero": 5,
+     "random small integers (exact sums)": 10,
+     "signed_zero": 3,
+     "single extreme at first position of every line": 5,
+     "single extreme at last position of every line": 5,
+     "single extreme at middle position of every line": 5,
+     "snan": 3,
+     "sum exact regardless of association (D-033 A)": 3,
+     "two identical extremes per line": 5
+    },
+    "comparison_methods": {
+     "EXACT_BITWISE": 66,
+     "FP_ASSOC_SET": 129
+    },
+    "backend_func_verdict": {
+     "IDENTICAL": 195
+    },
+    "gem5_backend": {
+     "Buddy-LLVM": 195
+    }
+   },
+   "mreduceadd.row": {
+    "family": "reduce",
+    "spec_section": "§6.101 (p.139)",
+    "phase2_cases": 99,
+    "phase2_legal": 99,
+    "phase2_negative": 0,
+    "phase4_cases": 96,
+    "designed": 99,
+    "executed": 195,
+    "oracle_pass": 195,
+    "dtypes_phase2": [
+     "bf16",
+     "f16",
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase4": [
+     "bf16",
+     "f16",
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_positive": [
+     "bf16",
+     "f16",
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_negative_only": [],
+    "boundary_categories": {
+     "+Inf and -Inf in the same line -> NaN; Inf alone stays Inf": 3,
+     "all_neg": 5,
+     "all_neg_zero": 3,
+     "all_pos": 5,
+     "all_zero": 5,
+     "alt_sign": 5,
+     "carry_wrap": 2,
+     "const": 5,
+     "first and last element mutated": 5,
+     "inf": 3,
+     "inf_sum": 3,
+     "large/small magnitude mix; result depends on the association tree (D-033 B)": 3,
+     "nan": 3,
+     "near_overflow": 5,
+     "near_zero": 5,
+     "random small integers (exact sums)": 10,
+     "signed_zero": 3,
+     "single extreme at first position of every line": 5,
+     "single extreme at last position of every line": 5,
+     "single extreme at middle position of every line": 5,
+     "snan": 3,
+     "sum exact regardless of association (D-033 A)": 3,
+     "two identical extremes per line": 5
+    },
+    "comparison_methods": {
+     "EXACT_BITWISE": 66,
+     "FP_ASSOC_SET": 129
+    },
+    "backend_func_verdict": {
+     "IDENTICAL": 195
+    },
+    "gem5_backend": {
+     "Buddy-LLVM": 195
+    }
+   },
+   "mreducemax.col": {
+    "family": "reduce",
+    "spec_section": "§6.102 (p.140)",
+    "phase2_cases": 90,
+    "phase2_legal": 90,
+    "phase2_negative": 0,
+    "phase4_cases": 96,
+    "designed": 90,
+    "executed": 186,
+    "oracle_pass": 186,
+    "dtypes_phase2": [
+     "bf16",
+     "f16",
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase4": [
+     "bf16",
+     "f16",
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_positive": [
+     "bf16",
+     "f16",
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_negative_only": [],
+    "boundary_categories": {
+     "all_neg": 5,
+     "all_neg_zero": 3,
+     "all_pos": 5,
+     "all_zero": 5,
+     "alt_sign": 5,
+     "carry_wrap": 2,
+     "const": 5,
+     "first and last element mutated": 5,
+     "inf": 3,
+     "inf_sum": 3,
+     "nan": 3,
+     "near_overflow": 5,
+     "near_zero": 5,
+     "random small integers (exact sums)": 10,
+     "signed_zero": 3,
+     "single extreme at first position of every line": 5,
+     "single extreme at last position of every line": 5,
+     "single extreme at middle position of every line": 5,
+     "snan": 3,
+     "two identical extremes per line": 5
+    },
+    "comparison_methods": {
+     "EXACT_BITWISE": 126,
+     "EXACT_BITWISE+FP_SPECIAL": 60
+    },
+    "backend_func_verdict": {
+     "IDENTICAL": 186
+    },
+    "gem5_backend": {
+     "Buddy-LLVM": 186
+    }
+   },
+   "mreducemax.row": {
+    "family": "reduce",
+    "spec_section": "§6.103 (p.141)",
+    "phase2_cases": 90,
+    "phase2_legal": 90,
+    "phase2_negative": 0,
+    "phase4_cases": 96,
+    "designed": 90,
+    "executed": 186,
+    "oracle_pass": 186,
+    "dtypes_phase2": [
+     "bf16",
+     "f16",
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase4": [
+     "bf16",
+     "f16",
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_positive": [
+     "bf16",
+     "f16",
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_negative_only": [],
+    "boundary_categories": {
+     "all_neg": 5,
+     "all_neg_zero": 3,
+     "all_pos": 5,
+     "all_zero": 5,
+     "alt_sign": 5,
+     "carry_wrap": 2,
+     "const": 5,
+     "first and last element mutated": 5,
+     "inf": 3,
+     "inf_sum": 3,
+     "nan": 3,
+     "near_overflow": 5,
+     "near_zero": 5,
+     "random small integers (exact sums)": 10,
+     "signed_zero": 3,
+     "single extreme at first position of every line": 5,
+     "single extreme at last position of every line": 5,
+     "single extreme at middle position of every line": 5,
+     "snan": 3,
+     "two identical extremes per line": 5
+    },
+    "comparison_methods": {
+     "EXACT_BITWISE": 126,
+     "EXACT_BITWISE+FP_SPECIAL": 60
+    },
+    "backend_func_verdict": {
+     "IDENTICAL": 186
+    },
+    "gem5_backend": {
+     "Buddy-LLVM": 186
+    }
+   },
+   "mreducemin.col": {
+    "family": "reduce",
+    "spec_section": "§6.104 (p.142)",
+    "phase2_cases": 90,
+    "phase2_legal": 90,
+    "phase2_negative": 0,
+    "phase4_cases": 96,
+    "designed": 90,
+    "executed": 186,
+    "oracle_pass": 186,
+    "dtypes_phase2": [
+     "bf16",
+     "f16",
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase4": [
+     "bf16",
+     "f16",
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_positive": [
+     "bf16",
+     "f16",
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_negative_only": [],
+    "boundary_categories": {
+     "all_neg": 5,
+     "all_neg_zero": 3,
+     "all_pos": 5,
+     "all_zero": 5,
+     "alt_sign": 5,
+     "carry_wrap": 2,
+     "const": 5,
+     "first and last element mutated": 5,
+     "inf": 3,
+     "inf_sum": 3,
+     "nan": 3,
+     "near_overflow": 5,
+     "near_zero": 5,
+     "random small integers (exact sums)": 10,
+     "signed_zero": 3,
+     "single extreme at first position of every line": 5,
+     "single extreme at last position of every line": 5,
+     "single extreme at middle position of every line": 5,
+     "snan": 3,
+     "two identical extremes per line": 5
+    },
+    "comparison_methods": {
+     "EXACT_BITWISE": 126,
+     "EXACT_BITWISE+FP_SPECIAL": 60
+    },
+    "backend_func_verdict": {
+     "IDENTICAL": 186
+    },
+    "gem5_backend": {
+     "Buddy-LLVM": 186
+    }
+   },
+   "mreducemin.row": {
+    "family": "reduce",
+    "spec_section": "§6.105 (p.143)",
+    "phase2_cases": 90,
+    "phase2_legal": 90,
+    "phase2_negative": 0,
+    "phase4_cases": 96,
+    "designed": 90,
+    "executed": 186,
+    "oracle_pass": 186,
+    "dtypes_phase2": [
+     "bf16",
+     "f16",
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase4": [
+     "bf16",
+     "f16",
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_positive": [
+     "bf16",
+     "f16",
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_negative_only": [],
+    "boundary_categories": {
+     "all_neg": 5,
+     "all_neg_zero": 3,
+     "all_pos": 5,
+     "all_zero": 5,
+     "alt_sign": 5,
+     "carry_wrap": 2,
+     "const": 5,
+     "first and last element mutated": 5,
+     "inf": 3,
+     "inf_sum": 3,
+     "nan": 3,
+     "near_overflow": 5,
+     "near_zero": 5,
+     "random small integers (exact sums)": 10,
+     "signed_zero": 3,
+     "single extreme at first position of every line": 5,
+     "single extreme at last position of every line": 5,
+     "single extreme at middle position of every line": 5,
+     "snan": 3,
+     "two identical extremes per line": 5
+    },
+    "comparison_methods": {
+     "EXACT_BITWISE": 126,
+     "EXACT_BITWISE+FP_SPECIAL": 60
+    },
+    "backend_func_verdict": {
+     "IDENTICAL": 186
+    },
+    "gem5_backend": {
+     "Buddy-LLVM": 186
+    }
+   },
+   "mrowgather.ew": {
+    "family": "gather",
+    "spec_section": "§6.107 (p.145)",
+    "phase2_cases": 56,
+    "phase2_legal": 53,
+    "phase2_negative": 3,
+    "phase4_cases": 282,
+    "designed": 56,
+    "executed": 338,
+    "oracle_pass": 338,
+    "dtypes_phase2": [
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase4": [
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_positive": [
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_negative_only": [],
+    "boundary_categories": {
+     "NaN payloads / signed zero / subnormal source values": 1,
+     "first/last element changed; single non-zero index": 3,
+     "index element dtype Uint32, pattern per_line": 1,
+     "index element dtype Uint32, pattern trunc_32": 1,
+     "index element dtype Uint32, pattern trunc_neg": 1,
+     "index pattern all_max": 3,
+     "index pattern all_two": 3,
+     "index pattern all_zero": 3,
+     "index pattern identity": 3,
+     "index pattern interleave": 3,
+     "index pattern per_line": 3,
+     "index pattern perm_2_0": 3,
+     "index pattern reverse": 3,
+     "index pattern sparse": 3,
+     "index pattern trunc_32": 3,
+     "index pattern trunc_high": 3,
+     "index pattern trunc_neg": 3,
+     "negative source values": 1,
+     "negative: FP index matrix": 1,
+     "negative: packed index element dtype Int16 (pack_factor 2 on unit=32)": 1,
+     "negative: packed index element dtype Uint8 (pack_factor 4 on unit=32)": 1,
+     "random 32-bit index (high bits random) and random data": 9
+    },
+    "comparison_methods": {
+     "EXACT_BITWISE": 318,
+     "EXACT_BITWISE+FP_SPECIAL": 17,
+     "AMESTATUS_ONLY": 3
+    },
+    "backend_func_verdict": {
+     "IDENTICAL": 338
+    },
+    "gem5_backend": {
+     "Buddy-LLVM": 338
+    }
+   },
+   "mrowid.ew": {
+    "family": "id",
+    "spec_section": "§6.108 (p.146)",
+    "phase2_cases": 3,
+    "phase2_legal": 2,
+    "phase2_negative": 1,
+    "phase4_cases": 2,
+    "designed": 3,
+    "executed": 5,
+    "oracle_pass": 5,
+    "dtypes_phase2": [
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase4": [
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_positive": [
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_negative_only": [
+     "f32"
+    ],
+    "boundary_categories": {
+     "dst sentinel": 2,
+     "negative: FP destination": 1
+    },
+    "comparison_methods": {
+     "EXACT_BITWISE": 4,
+     "AMESTATUS_ONLY": 1
+    },
+    "backend_func_verdict": {
+     "IDENTICAL": 5
+    },
+    "gem5_backend": {
+     "Buddy-LLVM": 5
+    }
+   },
+   "mrowshift.ew.x": {
+    "family": "shift",
+    "spec_section": "§6.109 (p.147)",
+    "phase2_cases": 45,
+    "phase2_legal": 45,
+    "phase2_negative": 0,
+    "phase4_cases": 183,
+    "designed": 45,
+    "executed": 228,
+    "oracle_pass": 228,
+    "dtypes_phase2": [
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase4": [
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_positive": [
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_negative_only": [],
+    "boundary_categories": {
+     "random shift in [-12,12] / random 32-bit / random 64-bit": 6,
+     "shift=+1": 3,
+     "shift=+3 (max legal; only a diagonal remains)": 3,
+     "shift=+4 (|c| >= N: all zero)": 3,
+     "shift=+7": 3,
+     "shift=-1": 3,
+     "shift=-3": 3,
+     "shift=-4": 3,
+     "shift=0 (identity)": 3,
+     "shift=2^32+1 (high 32 bits ignored -> +1)": 3,
+     "shift=INT32_MAX": 3,
+     "shift=INT32_MIN": 3,
+     "shift=INT64_MAX (low 32 bits = -1)": 3,
+     "shift=INT64_MIN (low 32 bits = 0 -> c = 0: identity; bit 63 is a high bit and is ignored)": 3
+    },
+    "comparison_methods": {
+     "EXACT_BITWISE": 213,
+     "EXACT_BITWISE+FP_SPECIAL": 15
+    },
+    "backend_func_verdict": {
+     "IDENTICAL": 227,
+     "DIFF_FUNC": 1
+    },
+    "gem5_backend": {
+     "Buddy-LLVM": 227,
+     "Ruyi-LLVM": 1
+    }
+   },
+   "mrowunzip.ew": {
+    "family": "zip",
+    "spec_section": "§6.110 (p.148)",
+    "phase2_cases": 29,
+    "phase2_legal": 29,
+    "phase2_negative": 0,
+    "phase4_cases": 50,
+    "designed": 29,
+    "executed": 79,
+    "oracle_pass": 79,
+    "dtypes_phase2": [
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase4": [
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_positive": [
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_negative_only": [],
+    "boundary_categories": {
+     "all_zero": 3,
+     "const_diff": 3,
+     "even_odd": 3,
+     "inc_dec": 3,
+     "qNaN/sNaN payloads, -0/+0, +-Inf, subnormals": 1,
+     "random 32-bit bit patterns (f32: incl. NaN/Inf payloads)": 6,
+     "range_split": 3,
+     "round-trip mrowunzip.ew then mrowzip.ew": 3,
+     "sentinel_fl": 3,
+     "two inputs identical (distinct registers)": 1
+    },
+    "comparison_methods": {
+     "EXACT_BITWISE": 69,
+     "EXACT_BITWISE+FP_SPECIAL": 10
+    },
+    "backend_func_verdict": {
+     "IDENTICAL": 79
+    },
+    "gem5_backend": {
+     "Buddy-LLVM": 79
+    }
+   },
+   "mrowzip.ew": {
+    "family": "zip",
+    "spec_section": "§6.111 (p.149)",
+    "phase2_cases": 29,
+    "phase2_legal": 29,
+    "phase2_negative": 0,
+    "phase4_cases": 50,
+    "designed": 29,
+    "executed": 79,
+    "oracle_pass": 79,
+    "dtypes_phase2": [
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase4": [
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_positive": [
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_negative_only": [],
+    "boundary_categories": {
+     "all_zero": 3,
+     "const_diff": 3,
+     "even_odd": 3,
+     "inc_dec": 3,
+     "qNaN/sNaN payloads, -0/+0, +-Inf, subnormals": 1,
+     "random 32-bit bit patterns (f32: incl. NaN/Inf payloads)": 6,
+     "range_split": 3,
+     "round-trip mrowzip.ew then mrowunzip.ew": 3,
+     "sentinel_fl": 3,
+     "two inputs identical (distinct registers)": 1
+    },
+    "comparison_methods": {
+     "EXACT_BITWISE": 69,
+     "EXACT_BITWISE+FP_SPECIAL": 10
+    },
+    "backend_func_verdict": {
+     "IDENTICAL": 79
+    },
+    "gem5_backend": {
+     "Buddy-LLVM": 79
+    }
+   },
+   "mrowscatadd.ew": {
+    "family": "scatter",
+    "spec_section": "§6.113 (p.151)",
+    "phase2_cases": 94,
+    "phase2_legal": 91,
+    "phase2_negative": 3,
+    "phase4_cases": 153,
+    "designed": 94,
+    "executed": 247,
+    "oracle_pass": 247,
+    "dtypes_phase2": [
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase4": [
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_positive": [
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_negative_only": [],
+    "boundary_categories": {
+     "-0 + -0 = -0 and +0 + -0 = +0 (IEEE add, exact; dst col 0 = -0, values col 0 = +0, others -0)": 1,
+     "four contributions to ONE coordinate (elements (0,0),(1,0),(2,0),(3,0) of the same column all carry index 1 -> (1,0)): big, big, 1, -big in ascending row-major order -> every step rounded to f32": 1,
+     "index all_to_one / dst all_nonzero": 3,
+     "index all_to_one / dst all_zero": 3,
+     "index all_to_one / dst big_small": 3,
+     "index all_to_one / dst mixed_sign": 3,
+     "index dup_pair / dst all_nonzero": 3,
+     "index dup_pair / dst all_zero": 3,
+     "index dup_pair / dst big_small": 2,
+     "index dup_pair / dst mixed_sign": 3,
+     "index element dtype Uint32": 1,
+     "index identity / dst all_nonzero": 3,
+     "index identity / dst all_zero": 3,
+     "index identity / dst big_small": 3,
+     "index identity / dst mixed_sign": 3,
+     "index interleave / dst all_nonzero": 2,
+     "index interleave / dst all_zero": 2,
+     "index interleave / dst mixed_sign": 2,
+     "index perm_2_0 / dst all_nonzero": 2,
+     "index perm_2_0 / dst all_zero": 2,
+     "index perm_2_0 / dst mixed_sign": 2,
+     "index reverse / dst all_nonzero": 2,
+     "index reverse / dst all_zero": 2,
+     "index reverse / dst mixed_sign": 2,
+     "index triple / dst all_nonzero": 3,
+     "index triple / dst all_zero": 3,
+     "index triple / dst mixed_sign": 3,
+     "index trunc_high / dst all_nonzero": 2,
+     "index trunc_high / dst all_zero": 2,
+     "index trunc_high / dst mixed_sign": 2,
+     "index trunc_neg / dst all_nonzero": 3,
+     "index trunc_neg / dst all_zero": 3,
+     "index trunc_neg / dst mixed_sign": 3,
+     "negative: FP index matrix": 1,
+     "negative: packed index element dtype Int16 (pack_factor 2 on unit=32)": 1,
+     "negative: packed index element dtype Uint8 (pack_factor 4 on unit=32)": 1,
+     "qNaN / sNaN input values": 1,
+     "random dst / values (small) / 32-bit indices (duplicates by mod 4)": 6,
+     "single value element changed (row 1, col 1)": 2,
+     "value < dst, value > dst, value == dst": 2
+    },
+    "comparison_methods": {
+     "EXACT_BITWISE": 222,
+     "EXACT_BITWISE+FP_SPECIAL": 22,
+     "AMESTATUS_ONLY": 3
+    },
+    "backend_func_verdict": {
+     "IDENTICAL": 247
+    },
+    "gem5_backend": {
+     "Buddy-LLVM": 247
+    }
+   },
+   "mcolscatadd.ew": {
+    "family": "scatter",
+    "spec_section": "§6.114 (p.152)",
+    "phase2_cases": 94,
+    "phase2_legal": 91,
+    "phase2_negative": 3,
+    "phase4_cases": 153,
+    "designed": 94,
+    "executed": 247,
+    "oracle_pass": 247,
+    "dtypes_phase2": [
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase4": [
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_positive": [
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_negative_only": [],
+    "boundary_categories": {
+     "-0 + -0 = -0 and +0 + -0 = +0 (IEEE add, exact; dst col 0 = -0, values col 0 = +0, others -0)": 1,
+     "four contributions to ONE coordinate (elements (0,0),(1,0),(2,0),(3,0) of the same row all carry index 1 -> (0,1)): big, big, 1, -big in ascending row-major order -> every step rounded to f32": 1,
+     "index all_to_one / dst all_nonzero": 3,
+     "index all_to_one / dst all_zero": 3,
+     "index all_to_one / dst big_small": 3,
+     "index all_to_one / dst mixed_sign": 3,
+     "index dup_pair / dst all_nonzero": 3,
+     "index dup_pair / dst all_zero": 3,
+     "index dup_pair / dst big_small": 2,
+     "index dup_pair / dst mixed_sign": 3,
+     "index element dtype Uint32": 1,
+     "index identity / dst all_nonzero": 3,
+     "index identity / dst all_zero": 3,
+     "index identity / dst big_small": 3,
+     "index identity / dst mixed_sign": 3,
+     "index interleave / dst all_nonzero": 2,
+     "index interleave / dst all_zero": 2,
+     "index interleave / dst mixed_sign": 2,
+     "index perm_2_0 / dst all_nonzero": 2,
+     "index perm_2_0 / dst all_zero": 2,
+     "index perm_2_0 / dst mixed_sign": 2,
+     "index reverse / dst all_nonzero": 2,
+     "index reverse / dst all_zero": 2,
+     "index reverse / dst mixed_sign": 2,
+     "index triple / dst all_nonzero": 3,
+     "index triple / dst all_zero": 3,
+     "index triple / dst mixed_sign": 3,
+     "index trunc_high / dst all_nonzero": 2,
+     "index trunc_high / dst all_zero": 2,
+     "index trunc_high / dst mixed_sign": 2,
+     "index trunc_neg / dst all_nonzero": 3,
+     "index trunc_neg / dst all_zero": 3,
+     "index trunc_neg / dst mixed_sign": 3,
+     "negative: FP index matrix": 1,
+     "negative: packed index element dtype Int16 (pack_factor 2 on unit=32)": 1,
+     "negative: packed index element dtype Uint8 (pack_factor 4 on unit=32)": 1,
+     "qNaN / sNaN input values": 1,
+     "random dst / values (small) / 32-bit indices (duplicates by mod 4)": 6,
+     "single value element changed (row 1, col 1)": 2,
+     "value < dst, value > dst, value == dst": 2
+    },
+    "comparison_methods": {
+     "EXACT_BITWISE": 222,
+     "EXACT_BITWISE+FP_SPECIAL": 22,
+     "AMESTATUS_ONLY": 3
+    },
+    "backend_func_verdict": {
+     "IDENTICAL": 247
+    },
+    "gem5_backend": {
+     "Buddy-LLVM": 247
+    }
+   },
+   "mrowscatmax.ew": {
+    "family": "scatter",
+    "spec_section": "§6.115 (p.153)",
+    "phase2_cases": 94,
+    "phase2_legal": 91,
+    "phase2_negative": 3,
+    "phase4_cases": 153,
+    "designed": 94,
+    "executed": 247,
+    "oracle_pass": 247,
+    "dtypes_phase2": [
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase4": [
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_positive": [
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_negative_only": [],
+    "boundary_categories": {
+     "index all_to_one / dst all_nonzero": 3,
+     "index all_to_one / dst all_zero": 3,
+     "index all_to_one / dst big_small": 3,
+     "index all_to_one / dst mixed_sign": 3,
+     "index dup_pair / dst all_nonzero": 3,
+     "index dup_pair / dst all_zero": 3,
+     "index dup_pair / dst big_small": 2,
+     "index dup_pair / dst mixed_sign": 3,
+     "index element dtype Uint32": 1,
+     "index identity / dst all_nonzero": 3,
+     "index identity / dst all_zero": 3,
+     "index identity / dst big_small": 3,
+     "index identity / dst mixed_sign": 3,
+     "index interleave / dst all_nonzero": 2,
+     "index interleave / dst all_zero": 2,
+     "index interleave / dst mixed_sign": 2,
+     "index perm_2_0 / dst all_nonzero": 2,
+     "index perm_2_0 / dst all_zero": 2,
+     "index perm_2_0 / dst mixed_sign": 2,
+     "index reverse / dst all_nonzero": 2,
+     "index reverse / dst all_zero": 2,
+     "index reverse / dst mixed_sign": 2,
+     "index triple / dst all_nonzero": 3,
+     "index triple / dst all_zero": 3,
+     "index triple / dst mixed_sign": 3,
+     "index trunc_high / dst all_nonzero": 2,
+     "index trunc_high / dst all_zero": 2,
+     "index trunc_high / dst mixed_sign": 2,
+     "index trunc_neg / dst all_nonzero": 3,
+     "index trunc_neg / dst all_zero": 3,
+     "index trunc_neg / dst mixed_sign": 3,
+     "max chain at one coordinate: -0, +0, -Inf, +Inf": 1,
+     "max(-0, +0) = +0 and max(-0, -0) = -0 (spec: -0/+0 tie -> +0; dst col 0 = -0, values col 0 = +0, others -0)": 1,
+     "negative: FP index matrix": 1,
+     "negative: packed index element dtype Int16 (pack_factor 2 on unit=32)": 1,
+     "negative: packed index element dtype Uint8 (pack_factor 4 on unit=32)": 1,
+     "qNaN / sNaN input values": 1,
+     "random dst / values (small) / 32-bit indices (duplicates by mod 4)": 6,
+     "single value element changed (row 1, col 1)": 2,
+     "value < dst, value > dst, value == dst": 2
+    },
+    "comparison_methods": {
+     "EXACT_BITWISE": 222,
+     "EXACT_BITWISE+FP_SPECIAL": 22,
+     "AMESTATUS_ONLY": 3
+    },
+    "backend_func_verdict": {
+     "IDENTICAL": 247
+    },
+    "gem5_backend": {
+     "Buddy-LLVM": 247
+    }
+   },
+   "mcolscatmax.ew": {
+    "family": "scatter",
+    "spec_section": "§6.116 (p.154)",
+    "phase2_cases": 94,
+    "phase2_legal": 91,
+    "phase2_negative": 3,
+    "phase4_cases": 153,
+    "designed": 94,
+    "executed": 247,
+    "oracle_pass": 247,
+    "dtypes_phase2": [
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase4": [
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_positive": [
+     "f32",
+     "i32",
+     "u32"
+    ],
+    "dtypes_phase2_negative_only": [],
+    "boundary_categories": {
+     "index all_to_one / dst all_nonzero": 3,
+     "index all_to_one / dst all_zero": 3,
+     "index all_to_one / dst big_small": 3,
+     "index all_to_one / dst mixed_sign": 3,
+     "index dup_pair / dst all_nonzero": 3,
+     "index dup_pair / dst all_zero": 3,
+     "index dup_pair / dst big_small": 2,
+     "index dup_pair / dst mixed_sign": 3,
+     "index element dtype Uint32": 1,
+     "index identity / dst all_nonzero": 3,
+     "index identity / dst all_zero": 3,
+     "index identity / dst big_small": 3,
+     "index identity / dst mixed_sign": 3,
+     "index interleave / dst all_nonzero": 2,
+     "index interleave / dst all_zero": 2,
+     "index interleave / dst mixed_sign": 2,
+     "index perm_2_0 / dst all_nonzero": 2,
+     "index perm_2_0 / dst all_zero": 2,
+     "index perm_2_0 / dst mixed_sign": 2,
+     "index reverse / dst all_nonzero": 2,
+     "index reverse / dst all_zero": 2,
+     "index reverse / dst mixed_sign": 2,
+     "index triple / dst all_nonzero": 3,
+     "index triple / dst all_zero": 3,
+     "index triple / dst mixed_sign": 3,
+     "index trunc_high / dst all_nonzero": 2,
+     "index trunc_high / dst all_zero": 2,
+     "index trunc_high / dst mixed_sign": 2,
+     "index trunc_neg / dst all_nonzero": 3,
+     "index trunc_neg / dst all_zero": 3,
+     "index trunc_neg / dst mixed_sign": 3,
+     "max chain at one coordinate: -0, +0, -Inf, +Inf": 1,
+     "max(-0, +0) = +0 and max(-0, -0) = -0 (spec: -0/+0 tie -> +0; dst col 0 = -0, values col 0 = +0, others -0)": 1,
+     "negative: FP index matrix": 1,
+     "negative: packed index element dtype Int16 (pack_factor 2 on unit=32)": 1,
+     "negative: packed index element dtype Uint8 (pack_factor 4 on unit=32)": 1,
+     "qNaN / sNaN input values": 1,
+     "random dst / values (small) / 32-bit indices (duplicates by mod 4)": 6,
+     "single value element changed (row 1, col 1)": 2,
+     "value < dst, value > dst, value == dst": 2
+    },
+    "comparison_methods": {
+     "EXACT_BITWISE": 222,
+     "EXACT_BITWISE+FP_SPECIAL": 22,
+     "AMESTATUS_ONLY": 3
+    },
+    "backend_func_verdict": {
+     "IDENTICAL": 247
+    },
+    "gem5_backend": {
+     "Buddy-LLVM": 247
+    }
+   }
+  },
+  "source": "data/instruction_manifest.csv (mnemonic), data/test_case_manifest.phase3.jsonl, data/stress_case_manifest.phase4.jsonl",
+  "n_designed": 20,
+  "n_executed": 20,
+  "n_oracle_pass": 20,
+  "boundary_categories": {
+   "+Inf and -Inf in the same line -> NaN; Inf alone stays Inf": 6,
+   "-0 + -0 = -0 and +0 + -0 = +0 (IEEE add, exact; dst col 0 = -0, values col 0 = +0, others -0)": 2,
+   "NaN payloads / signed zero / subnormal source values": 2,
+   "all_neg": 30,
+   "all_neg_zero": 18,
+   "all_pos": 30,
+   "all_zero": 42,
+   "alt_sign": 30,
+   "carry_wrap": 12,
+   "const": 30,
+   "const_diff": 12,
+   "dst sentinel": 4,
+   "even_odd": 12,
+   "first and last element mutated": 30,
+   "first/last element changed; single non-zero index": 6,
+   "four contributions to ONE coordinate (elements (0,0),(1,0),(2,0),(3,0) of the same column all carry index 1 -> (1,0)): big, big, 1, -big in ascending row-major order -> every step rounded to f32": 1,
+   "four contributions to ONE coordinate (elements (0,0),(1,0),(2,0),(3,0) of the same row all carry index 1 -> (0,1)): big, big, 1, -big in ascending row-major order -> every step rounded to f32": 1,
+   "inc_dec": 12,
+   "index all_to_one / dst all_nonzero": 12,
+   "index all_to_one / dst all_zero": 12,
+   "index all_to_one / dst big_small": 12,
+   "index all_to_one / dst mixed_sign": 12,
+   "index dup_pair / dst all_nonzero": 12,
+   "index dup_pair / dst all_zero": 12,
+   "index dup_pair / dst big_small": 8,
+   "index dup_pair / dst mixed_sign": 12,
+   "index element dtype Uint32": 4,
+   "index element dtype Uint32, pattern per_line": 2,
+   "index element dtype Uint32, pattern trunc_32": 2,
+   "index element dtype Uint32, pattern trunc_neg": 2,
+   "index identity / dst all_nonzero": 12,
+   "index identity / dst all_zero": 12,
+   "index identity / dst big_small": 12,
+   "index identity / dst mixed_sign": 12,
+   "index interleave / dst all_nonzero": 8,
+   "index interleave / dst all_zero": 8,
+   "index interleave / dst mixed_sign": 8,
+   "index pattern all_max": 6,
+   "index pattern all_two": 6,
+   "index pattern all_zero": 6,
+   "index pattern identity": 6,
+   "index pattern interleave": 6,
+   "index pattern per_line": 6,
+   "index pattern perm_2_0": 6,
+   "index pattern reverse": 6,
+   "index pattern sparse": 6,
+   "index pattern trunc_32": 6,
+   "index pattern trunc_high": 6,
+   "index pattern trunc_neg": 6,
+   "index perm_2_0 / dst all_nonzero": 8,
+   "index perm_2_0 / dst all_zero": 8,
+   "index perm_2_0 / dst mixed_sign": 8,
+   "index reverse / dst all_nonzero": 8,
+   "index reverse / dst all_zero": 8,
+   "index reverse / dst mixed_sign": 8,
+   "index triple / dst all_nonzero": 12,
+   "index triple / dst all_zero": 12,
+   "index triple / dst mixed_sign": 12,
+   "index trunc_high / dst all_nonzero": 8,
+   "index trunc_high / dst all_zero": 8,
+   "index trunc_high / dst mixed_sign": 8,
+   "index trunc_neg / dst all_nonzero": 12,
+   "index trunc_neg / dst all_zero": 12,
+   "index trunc_neg / dst mixed_sign": 12,
+   "inf": 18,
+   "inf_sum": 18,
+   "large/small magnitude mix; result depends on the association tree (D-033 B)": 6,
+   "max chain at one coordinate: -0, +0, -Inf, +Inf": 2,
+   "max(-0, +0) = +0 and max(-0, -0) = -0 (spec: -0/+0 tie -> +0; dst col 0 = -0, values col 0 = +0, others -0)": 2,
+   "nan": 18,
+   "near_overflow": 30,
+   "near_zero": 30,
+   "negative source values": 2,
+   "negative: FP destination": 2,
+   "negative: FP index matrix": 6,
+   "negative: packed index element dtype Int16 (pack_factor 2 on unit=32)": 6,
+   "negative: packed index element dtype Uint8 (pack_factor 4 on unit=32)": 6,
+   "qNaN / sNaN input values": 4,
+   "qNaN/sNaN payloads, -0/+0, +-Inf, subnormals": 4,
+   "random 32-bit bit patterns (f32: incl. NaN/Inf payloads)": 24,
+   "random 32-bit index (high bits random) and random data": 18,
+   "random dst / values (small) / 32-bit indices (duplicates by mod 4)": 24,
+   "random shift in [-12,12] / random 32-bit / random 64-bit": 12,
+   "random small integers (exact sums)": 60,
+   "range_split": 12,
+   "round-trip mcolunzip.ew then mcolzip.ew": 3,
+   "round-trip mcolzip.ew then mcolunzip.ew": 3,
+   "round-trip mrowunzip.ew then mrowzip.ew": 3,
+   "round-trip mrowzip.ew then mrowunzip.ew": 3,
+   "sentinel_fl": 12,
+   "shift=+1": 6,
+   "shift=+3 (max legal; only a diagonal remains)": 6,
+   "shift=+4 (|c| >= N: all zero)": 6,
+   "shift=+7": 6,
+   "shift=-1": 6,
+   "shift=-3": 6,
+   "shift=-4": 6,
+   "shift=0 (identity)": 6,
+   "shift=2^32+1 (high 32 bits ignored -> +1)": 6,
+   "shift=INT32_MAX": 6,
+   "shift=INT32_MIN": 6,
+   "shift=INT64_MAX (low 32 bits = -1)": 6,
+   "shift=INT64_MIN (low 32 bits = 0 -> c = 0: identity; bit 63 is a high bit and is ignored)": 6,
+   "signed_zero": 18,
+   "single extreme at first position of every line": 30,
+   "single extreme at last position of every line": 30,
+   "single extreme at middle position of every line": 30,
+   "single value element changed (row 1, col 1)": 8,
+   "snan": 18,
+   "sum exact regardless of association (D-033 A)": 6,
+   "two identical extremes per line": 30,
+   "two inputs identical (distinct registers)": 4,
+   "value < dst, value > dst, value == dst": 8
+  },
+  "boundary_category_count": 113
+ },
+ "coverpoints": {
+  "n_coverpoints": 87,
+  "status": {
+   "COVERED": 87
+  },
+  "covered": 87,
+  "not_covered": 0,
+  "not_applicable": 0,
+  "total_case_links": 5518,
+  "by_family": {
+   "gather": 17,
+   "id": 5,
+   "shift": 11,
+   "zip": 12,
+   "reduce": 22,
+   "scatter": 20
+  },
+  "source": "data/coverage_matrix.csv (status, cases, family)"
+ },
+ "dtype_matrix": {
+  "rows": 106,
+  "columns": 39,
+  "column_names": [
+   "instruction",
+   "operand_role",
+   "matrix_element_dtype",
+   "index_element_dtype",
+   "scalar_shift_dtype",
+   "descriptor_encoding",
+   "result_dtype",
+   "mlir_element_type",
+   "spec_support",
+   "dialect_verifier",
+   "lowering_intrinsic",
+   "buddy_backend",
+   "ruyi_backend",
+   "assembler",
+   "gem5_runtime",
+   "gem5_amestatus",
+   "backend_compare",
+   "oracle_status",
+   "oracle_status_source",
+   "observation",
+   "evidence",
+   "phase4_cases",
+   "phase4_policies",
+   "phase4_stage_lower",
+   "phase4_stage_translate",
+   "phase4_stage_llc_buddy",
+   "phase4_stage_assemble_buddy",
+   "phase4_stage_ruyi_ir",
+   "phase4_stage_ruyi_asm",
+   "phase4_stage_link",
+   "phase4_stage_gem5",
+   "phase4_gem5_backend",
+   "phase4_backend_func_verdict",
+   "phase4_oracle_status",
+   "phase4_oracle_method",
+   "phase4_oracle_method_split",
+   "phase4_fp_format",
+   "phase4_run_dir",
+   "phase4_evidence"
+  ],
+  "per_stage": {
+   "spec_support": {
+    "SPEC_SUPPORTED": 76,
+    "SPEC_UNSUPPORTED": 30
+   },
+   "dialect_verifier": {
+    "DIALECT_ACCEPTED": 106
+   },
+   "lowering_intrinsic": {
+    "LOWER_SUPPORTED": 106
+   },
+   "buddy_backend": {
+    "BACKEND_SUPPORTED": 106
+   },
+   "ruyi_backend": {
+    "BACKEND_SUPPORTED": 106
+   },
+   "assembler": {
+    "buddy.s->oldRuyi rc=0; ruyi.s->newRuyi rc=0": 106
+   },
+   "gem5_runtime": {
+    "GEM5_SUPPORTED": 76,
+    "UNSUPPORTED(UN=1)": 30
+   },
+   "gem5_amestatus": {
+    "0x0000000000000000": 76,
+    "0x0000000000000001": 30
+   },
+   "backend_compare": {
+    "IDENTICAL (.text:42 bytes equal; .o bytes equal, comparator self-test PASS)": 6,
+    "IDENTICAL (.text:46 bytes equal; .o bytes equal, comparator self-test PASS)": 12,
+    "IDENTICAL (.text:50 bytes equal; .o bytes equal, comparator self-test PASS)": 18,
+    "IDENTICAL (.text:26 bytes equal; .o bytes equal, comparator self-test PASS)": 8,
+    "IDENTICAL (.text:22 bytes equal; .o bytes equal, comparator self-test PASS)": 2,
+    "IDENTICAL (.text:36 bytes equal; .o bytes equal, comparator self-test PASS)": 8,
+    "IDENTICAL (.text:32 bytes equal; .o bytes equal, comparator self-test PASS)": 2,
+    "IDENTICAL (.text:38 bytes equal; .o bytes equal, comparator self-test PASS)": 16,
+    "IDENTICAL (.text:34 bytes equal; .o bytes equal, comparator self-test PASS)": 28,
+    "IDENTICAL (.text:30 bytes equal; .o bytes equal, comparator self-test PASS)": 6
+   },
+   "oracle_status": {
+    "PASS": 76,
+    "UNSUPPORTED": 30
+   },
+   "backend_compare_verdict_word": {
+    "IDENTICAL": 106
+   },
+   "backend_compare_text_bytes": {
+    "22": 2,
+    "26": 8,
+    "30": 6,
+    "32": 2,
+    "34": 28,
+    "36": 8,
+    "38": 16,
+    "42": 6,
+    "46": 12,
+    "50": 18
+   }
+  },
+  "by_matrix_dtype": {
+   "bf16": {
+    "rows": 20,
+    "spec_support": {
+     "SPEC_UNSUPPORTED": 14,
+     "SPEC_SUPPORTED": 6
+    },
+    "gem5_runtime": {
+     "UNSUPPORTED(UN=1)": 14,
+     "GEM5_SUPPORTED": 6
+    }
+   },
+   "f16": {
+    "rows": 20,
+    "spec_support": {
+     "SPEC_UNSUPPORTED": 14,
+     "SPEC_SUPPORTED": 6
+    },
+    "gem5_runtime": {
+     "UNSUPPORTED(UN=1)": 14,
+     "GEM5_SUPPORTED": 6
+    }
+   },
+   "f32": {
+    "rows": 20,
+    "spec_support": {
+     "SPEC_SUPPORTED": 18,
+     "SPEC_UNSUPPORTED": 2
+    },
+    "gem5_runtime": {
+     "GEM5_SUPPORTED": 18,
+     "UNSUPPORTED(UN=1)": 2
+    }
+   },
+   "i32": {
+    "rows": 26,
+    "spec_support": {
+     "SPEC_SUPPORTED": 26
+    },
+    "gem5_runtime": {
+     "GEM5_SUPPORTED": 26
+    }
+   },
+   "u32": {
+    "rows": 20,
+    "spec_support": {
+     "SPEC_SUPPORTED": 20
+    },
+    "gem5_runtime": {
+     "GEM5_SUPPORTED": 20
+    }
+   }
+  },
+  "source": "data/datatype_support_matrix.final.csv",
+  "spec_supported_rows": 76,
+  "spec_supported_stage_accept": {
+   "dialect_verifier": {
+    "DIALECT_ACCEPTED": 76
+   },
+   "lowering_intrinsic": {
+    "LOWER_SUPPORTED": 76
+   },
+   "buddy_backend": {
+    "BACKEND_SUPPORTED": 76
+   },
+   "ruyi_backend": {
+    "BACKEND_SUPPORTED": 76
+   },
+   "gem5_runtime": {
+    "GEM5_SUPPORTED": 76
+   }
+  },
+  "spec_unsupported_rows": 30,
+  "spec_unsupported_detail": [
+   {
+    "instruction": "mcolgather.ew",
+    "matrix_element_dtype": "f16",
+    "operand_role": "data (md / ms1 / ms2 values)",
+    "gem5_runtime": "UNSUPPORTED(UN=1)",
+    "amestatus": "0x0000000000000001"
+   },
+   {
+    "instruction": "mcolgather.ew",
+    "matrix_element_dtype": "bf16",
+    "operand_role": "data (md / ms1 / ms2 values)",
+    "gem5_runtime": "UNSUPPORTED(UN=1)",
+    "amestatus": "0x0000000000000001"
+   },
+   {
+    "instruction": "mcolid.ew",
+    "matrix_element_dtype": "f16",
+    "operand_role": "data (md / ms1 / ms2 values)",
+    "gem5_runtime": "UNSUPPORTED(UN=1)",
+    "amestatus": "0x0000000000000001"
+   },
+   {
+    "instruction": "mcolid.ew",
+    "matrix_element_dtype": "bf16",
+    "operand_role": "data (md / ms1 / ms2 values)",
+    "gem5_runtime": "UNSUPPORTED(UN=1)",
+    "amestatus": "0x0000000000000001"
+   },
+   {
+    "instruction": "mcolid.ew",
+    "matrix_element_dtype": "f32",
+    "operand_role": "data (md / ms1 / ms2 values)",
+    "gem5_runtime": "UNSUPPORTED(UN=1)",
+    "amestatus": "0x0000000000000001"
+   },
+   {
+    "instruction": "mcolshift.ew.x",
+    "matrix_element_dtype": "f16",
+    "operand_role": "data (md / ms1 / ms2 values)",
+    "gem5_runtime": "UNSUPPORTED(UN=1)",
+    "amestatus": "0x0000000000000001"
+   },
+   {
+    "instruction": "mcolshift.ew.x",
+    "matrix_element_dtype": "bf16",
+    "operand_role": "data (md / ms1 / ms2 values)",
+    "gem5_runtime": "UNSUPPORTED(UN=1)",
+    "amestatus": "0x0000000000000001"
+   },
+   {
+    "instruction": "mcolunzip.ew",
+    "matrix_element_dtype": "f16",
+    "operand_role": "data (md / ms1 / ms2 values)",
+    "gem5_runtime": "UNSUPPORTED(UN=1)",
+    "amestatus": "0x0000000000000001"
+   },
+   {
+    "instruction": "mcolunzip.ew",
+    "matrix_element_dtype": "bf16",
+    "operand_role": "data (md / ms1 / ms2 values)",
+    "gem5_runtime": "UNSUPPORTED(UN=1)",
+    "amestatus": "0x0000000000000001"
+   },
+   {
+    "instruction": "mcolzip.ew",
+    "matrix_element_dtype": "f16",
+    "operand_role": "data (md / ms1 / ms2 values)",
+    "gem5_runtime": "UNSUPPORTED(UN=1)",
+    "amestatus": "0x0000000000000001"
+   },
+   {
+    "instruction": "mcolzip.ew",
+    "matrix_element_dtype": "bf16",
+    "operand_role": "data (md / ms1 / ms2 values)",
+    "gem5_runtime": "UNSUPPORTED(UN=1)",
+    "amestatus": "0x0000000000000001"
+   },
+   {
+    "instruction": "mrowgather.ew",
+    "matrix_element_dtype": "f16",
+    "operand_role": "data (md / ms1 / ms2 values)",
+    "gem5_runtime": "UNSUPPORTED(UN=1)",
+    "amestatus": "0x0000000000000001"
+   },
+   {
+    "instruction": "mrowgather.ew",
+    "matrix_element_dtype": "bf16",
+    "operand_role": "data (md / ms1 / ms2 values)",
+    "gem5_runtime": "UNSUPPORTED(UN=1)",
+    "amestatus": "0x0000000000000001"
+   },
+   {
+    "instruction": "mrowid.ew",
+    "matrix_element_dtype": "f16",
+    "operand_role": "data (md / ms1 / ms2 values)",
+    "gem5_runtime": "UNSUPPORTED(UN=1)",
+    "amestatus": "0x0000000000000001"
+   },
+   {
+    "instruction": "mrowid.ew",
+    "matrix_element_dtype": "bf16",
+    "operand_role": "data (md / ms1 / ms2 values)",
+    "gem5_runtime": "UNSUPPORTED(UN=1)",
+    "amestatus": "0x0000000000000001"
+   },
+   {
+    "instruction": "mrowid.ew",
+    "matrix_element_dtype": "f32",
+    "operand_role": "data (md / ms1 / ms2 values)",
+    "gem5_runtime": "UNSUPPORTED(UN=1)",
+    "amestatus": "0x0000000000000001"
+   },
+   {
+    "instruction": "mrowshift.ew.x",
+    "matrix_element_dtype": "f16",
+    "operand_role": "data (md / ms1 / ms2 values)",
+    "gem5_runtime": "UNSUPPORTED(UN=1)",
+    "amestatus": "0x0000000000000001"
+   },
+   {
+    "instruction": "mrowshift.ew.x",
+    "matrix_element_dtype": "bf16",
+    "operand_role": "data (md / ms1 / ms2 values)",
+    "gem5_runtime": "UNSUPPORTED(UN=1)",
+    "amestatus": "0x0000000000000001"
+   },
+   {
+    "instruction": "mrowunzip.ew",
+    "matrix_element_dtype": "f16",
+    "operand_role": "data (md / ms1 / ms2 values)",
+    "gem5_runtime": "UNSUPPORTED(UN=1)",
+    "amestatus": "0x0000000000000001"
+   },
+   {
+    "instruction": "mrowunzip.ew",
+    "matrix_element_dtype": "bf16",
+    "operand_role": "data (md / ms1 / ms2 values)",
+    "gem5_runtime": "UNSUPPORTED(UN=1)",
+    "amestatus": "0x0000000000000001"
+   },
+   {
+    "instruction": "mrowzip.ew",
+    "matrix_element_dtype": "f16",
+    "operand_role": "data (md / ms1 / ms2 values)",
+    "gem5_runtime": "UNSUPPORTED(UN=1)",
+    "amestatus": "0x0000000000000001"
+   },
+   {
+    "instruction": "mrowzip.ew",
+    "matrix_element_dtype": "bf16",
+    "operand_role": "data (md / ms1 / ms2 values)",
+    "gem5_runtime": "UNSUPPORTED(UN=1)",
+    "amestatus": "0x0000000000000001"
+   },
+   {
+    "instruction": "mrowscatadd.ew",
+    "matrix_element_dtype": "f16",
+    "operand_role": "data (md / ms1 / ms2 values)",
+    "gem5_runtime": "UNSUPPORTED(UN=1)",
+    "amestatus": "0x0000000000000001"
+   },
+   {
+    "instruction": "mrowscatadd.ew",
+    "matrix_element_dtype": "bf16",
+    "operand_role": "data (md / ms1 / ms2 values)",
+    "gem5_runtime": "UNSUPPORTED(UN=1)",
+    "amestatus": "0x0000000000000001"
+   },
+   {
+    "instruction": "mcolscatadd.ew",
+    "matrix_element_dtype": "f16",
+    "operand_role": "data (md / ms1 / ms2 values)",
+    "gem5_runtime": "UNSUPPORTED(UN=1)",
+    "amestatus": "0x0000000000000001"
+   },
+   {
+    "instruction": "mcolscatadd.ew",
+    "matrix_element_dtype": "bf16",
+    "operand_role": "data (md / ms1 / ms2 values)",
+    "gem5_runtime": "UNSUPPORTED(UN=1)",
+    "amestatus": "0x0000000000000001"
+   },
+   {
+    "instruction": "mrowscatmax.ew",
+    "matrix_element_dtype": "f16",
+    "operand_role": "data (md / ms1 / ms2 values)",
+    "gem5_runtime": "UNSUPPORTED(UN=1)",
+    "amestatus": "0x0000000000000001"
+   },
+   {
+    "instruction": "mrowscatmax.ew",
+    "matrix_element_dtype": "bf16",
+    "operand_role": "data (md / ms1 / ms2 values)",
+    "gem5_runtime": "UNSUPPORTED(UN=1)",
+    "amestatus": "0x0000000000000001"
+   },
+   {
+    "instruction": "mcolscatmax.ew",
+    "matrix_element_dtype": "f16",
+    "operand_role": "data (md / ms1 / ms2 values)",
+    "gem5_runtime": "UNSUPPORTED(UN=1)",
+    "amestatus": "0x0000000000000001"
+   },
+   {
+    "instruction": "mcolscatmax.ew",
+    "matrix_element_dtype": "bf16",
+    "operand_role": "data (md / ms1 / ms2 values)",
+    "gem5_runtime": "UNSUPPORTED(UN=1)",
+    "amestatus": "0x0000000000000001"
+   }
+  ],
+  "index_role_rows": 6,
+  "spec_unsupported_stage_accept": {
+   "dialect_verifier": {
+    "DIALECT_ACCEPTED": 30
+   },
+   "lowering_intrinsic": {
+    "LOWER_SUPPORTED": 30
+   },
+   "buddy_backend": {
+    "BACKEND_SUPPORTED": 30
+   },
+   "ruyi_backend": {
+    "BACKEND_SUPPORTED": 30
+   },
+   "assembler": {
+    "buddy.s->oldRuyi rc=0; ruyi.s->newRuyi rc=0": 30
+   },
+   "gem5_runtime": {
+    "UNSUPPORTED(UN=1)": 30
+   }
+  },
+  "spec_unsupported_toolchain_diagnosed": 0,
+  "phase4_exercised_rows": 76,
+  "phase4_not_run_rows": 30,
+  "phase4_index_role_rows": 6,
+  "phase4_index_role_cases": 100,
+  "phase4_split_sum_all_rows": {
+   "EXACT_BITWISE": 1436,
+   "EXACT_BITWISE+FP_SPECIAL": 866,
+   "FP_ASSOC_SET": 120
+  },
+  "phase4_split_sum_data_rows": {
+   "EXACT_BITWISE": 1336,
+   "EXACT_BITWISE+FP_SPECIAL": 866,
+   "FP_ASSOC_SET": 120
+  },
+  "phase4_double_counted_note": "phase4_cases / phase4_oracle_method_split of the 6 INDEX (ms2) rows (data i32, index u32; 100 cases) are a subset already contained in the 'data (md / ms1 / ms2 values)' rows of the same instruction, so summing ALL rows counts them twice: all rows 2422 vs data rows 2322 == Phase-4 manifest rows. No Phase-4 case is missing or extra; the per-cell values are right, only an all-rows sum is inflated."
+ },
+ "case_status": {
+  "source": "data/test_case_manifest.phase3.jsonl, data/stress_case_manifest.phase4.jsonl",
+  "phase2": {
+   "n": 1258,
+   "run_id": {
+    "r7-p2-20261207T032243Z": 1258
+   },
+   "status": {
+    "PASS": 1258
+   },
+   "comparison_method": {
+    "EXACT_BITWISE": 668,
+    "EXACT_BITWISE+FP_SPECIAL": 432,
+    "AMESTATUS_ONLY": 20,
+    "FP_ASSOC_SET": 138
+   },
+   "legality": {
+    "LEGAL": 1238,
+    "ILLEGAL": 20
+   },
+   "phase2_status": {
+    "COMPILED_RUN": 1238,
+    "UN_OBSERVED": 20
+   },
+   "gem5_rc": {
+    "0": 1258
+   },
+   "gem5_app_exit": {
+    "ADP_Stopped_ApplicationExit": 1258
+   },
+   "trap": {
+    "None": 1258
+   },
+   "trace_dut_hits": {
+    "1": 1258
+   },
+   "trace_pc_matches_static": {
+    "True": 1258
+   },
+   "input_integrity": {
+    "True": 1252,
+    "N/A_NO_INPUTS": 6
+   },
+   "json_expected_match": {
+    "N/A_NO_NUMERIC_EXPECTED_IN_PHASE2": 1258
+   },
+   "owner_acquire": {
+    "OK": 1258
+   },
+   "owner_release": {
+    "OK": 1258
+   },
+   "owner_clear_after_release": {
+    "True": 1258
+   },
+   "amestatus": {
+    "0x0000000000000000": 1238,
+    "0x0000000000000001": 20
+   },
+   "classification": {
+    "pass": 1238,
+    "negative_contract_observed": 20
+   },
+   "category": {
+    "directed": 1120,
+    "random": 138
+   },
+   "dtype": {
+    "i32": 360,
+    "u32": 326,
+    "f32": 320,
+    "f16": 126,
+    "bf16": 126
+   },
+   "gem5_backend": {
+    "Buddy-LLVM": 1255,
+    "Ruyi-LLVM": 3
+   },
+   "elf_backend": {
+    "Buddy-LLVM": 1255,
+    "Ruyi-LLVM": 3
+   },
+   "buddy_compile": {
+    "OK": 1258
+   },
+   "buddy_link": {
+    "OK": 1255,
+    "FAIL": 3
+   },
+   "ruyi_compile": {
+    "OK": 1258
+   },
+   "ruyi_link": {
+    "NOT_RUN (Buddy ELF ran; Ruyi object compared only)": 1255,
+    "OK": 3
+   }
+  },
+  "phase4": {
+   "n": 2322,
+   "run_id": {
+    "r7-p2-20261207T060253Z": 2322
+   },
+   "status": {
+    "PASS": 2322
+   },
+   "comparison_method": {
+    "EXACT_BITWISE": 2202,
+    "FP_ASSOC_SET": 120
+   },
+   "legality": {
+    "LEGAL": 2322
+   },
+   "phase2_status": {
+    "COMPILED_RUN": 2322
+   },
+   "gem5_rc": {
+    "0": 2322
+   },
+   "gem5_app_exit": {
+    "ADP_Stopped_ApplicationExit": 2322
+   },
+   "trap": {
+    "None": 2322
+   },
+   "trace_dut_hits": {
+    "1": 2322
+   },
+   "trace_pc_matches_static": {
+    "True": 2322
+   },
+   "input_integrity": {
+    "True": 2318,
+    "N/A_NO_INPUTS": 4
+   },
+   "json_expected_match": null,
+   "owner_acquire": {
+    "OK": 2322
+   },
+   "owner_release": {
+    "OK": 2322
+   },
+   "owner_clear_after_release": {
+    "True": 2322
+   },
+   "amestatus": {
+    "0x0000000000000000": 2322
+   },
+   "classification": {
+    "pass": 2322
+   },
+   "category": {
+    "stress": 2322
+   },
+   "dtype": {
+    "f32": 746,
+    "i32": 708,
+    "u32": 628,
+    "bf16": 120,
+    "f16": 120
+   },
+   "gem5_backend": {
+    "Buddy-LLVM": 2322
+   },
+   "elf_backend": {
+    "Buddy-LLVM": 2322
+   },
+   "buddy_compile": {
+    "OK": 2322
+   },
+   "buddy_link": {
+    "OK": 2322
+   },
+   "ruyi_compile": {
+    "OK": 2322
+   },
+   "ruyi_link": {
+    "NOT_RUN (Buddy ELF ran; Ruyi object compared only)": 2322
+   }
+  },
+  "negative_cases": [
+   {
+    "case_id": "R7-mcolgather_ew-i32.neg_idxdt_i16",
+    "instruction": "mcolgather.ew",
+    "dtype": "i32",
+    "amestatus": "0x0000000000000001",
+    "checks": {
+     "amestatus_is_exactly_un": true,
+     "dst_memory_intact": true,
+     "input_integrity_flag": true,
+     "no_trap": true,
+     "out0_equals_pre_instruction_md": true,
+     "ownership_released": true
+    }
+   },
+   {
+    "case_id": "R7-mcolgather_ew-i32.neg_idxdt_u8",
+    "instruction": "mcolgather.ew",
+    "dtype": "i32",
+    "amestatus": "0x0000000000000001",
+    "checks": {
+     "amestatus_is_exactly_un": true,
+     "dst_memory_intact": true,
+     "input_integrity_flag": true,
+     "no_trap": true,
+     "out0_equals_pre_instruction_md": true,
+     "ownership_released": true
+    }
+   },
+   {
+    "case_id": "R7-mcolgather_ew-i32.neg_fp_index",
+    "instruction": "mcolgather.ew",
+    "dtype": "i32",
+    "amestatus": "0x0000000000000001",
+    "checks": {
+     "amestatus_is_exactly_un": true,
+     "dst_memory_intact": true,
+     "input_integrity_flag": true,
+     "no_trap": true,
+     "out0_equals_pre_instruction_md": true,
+     "ownership_released": true
+    }
+   },
+   {
+    "case_id": "R7-mcolid_ew-f32.neg_fp_dest",
+    "instruction": "mcolid.ew",
+    "dtype": "f32",
+    "amestatus": "0x0000000000000001",
+    "checks": {
+     "amestatus_is_exactly_un": true,
+     "dst_memory_intact": true,
+     "input_integrity_flag": true,
+     "no_trap": true,
+     "out0_equals_pre_instruction_md": true,
+     "ownership_released": true
+    }
+   },
+   {
+    "case_id": "R7-mrowgather_ew-i32.neg_idxdt_i16",
+    "instruction": "mrowgather.ew",
+    "dtype": "i32",
+    "amestatus": "0x0000000000000001",
+    "checks": {
+     "amestatus_is_exactly_un": true,
+     "dst_memory_intact": true,
+     "input_integrity_flag": true,
+     "no_trap": true,
+     "out0_equals_pre_instruction_md": true,
+     "ownership_released": true
+    }
+   },
+   {
+    "case_id": "R7-mrowgather_ew-i32.neg_idxdt_u8",
+    "instruction": "mrowgather.ew",
+    "dtype": "i32",
+    "amestatus": "0x0000000000000001",
+    "checks": {
+     "amestatus_is_exactly_un": true,
+     "dst_memory_intact": true,
+     "input_integrity_flag": true,
+     "no_trap": true,
+     "out0_equals_pre_instruction_md": true,
+     "ownership_released": true
+    }
+   },
+   {
+    "case_id": "R7-mrowgather_ew-i32.neg_fp_index",
+    "instruction": "mrowgather.ew",
+    "dtype": "i32",
+    "amestatus": "0x0000000000000001",
+    "checks": {
+     "amestatus_is_exactly_un": true,
+     "dst_memory_intact": true,
+     "input_integrity_flag": true,
+     "no_trap": true,
+     "out0_equals_pre_instruction_md": true,
+     "ownership_released": true
+    }
+   },
+   {
+    "case_id": "R7-mrowid_ew-f32.neg_fp_dest",
+    "instruction": "mrowid.ew",
+    "dtype": "f32",
+    "amestatus": "0x0000000000000001",
+    "checks": {
+     "amestatus_is_exactly_un": true,
+     "dst_memory_intact": true,
+     "input_integrity_flag": true,
+     "no_trap": true,
+     "out0_equals_pre_instruction_md": true,
+     "ownership_released": true
+    }
+   },
+   {
+    "case_id": "R7-mrowscatadd_ew-i32.neg_fp_index",
+    "instruction": "mrowscatadd.ew",
+    "dtype": "i32",
+    "amestatus": "0x0000000000000001",
+    "checks": {
+     "amestatus_is_exactly_un": true,
+     "dst_memory_intact": true,
+     "input_integrity_flag": true,
+     "no_trap": true,
+     "out0_equals_pre_instruction_md": true,
+     "ownership_released": true
+    }
+   },
+   {
+    "case_id": "R7-mrowscatadd_ew-i32.neg_idxdt_i16",
+    "instruction": "mrowscatadd.ew",
+    "dtype": "i32",
+    "amestatus": "0x0000000000000001",
+    "checks": {
+     "amestatus_is_exactly_un": true,
+     "dst_memory_intact": true,
+     "input_integrity_flag": true,
+     "no_trap": true,
+     "out0_equals_pre_instruction_md": true,
+     "ownership_released": true
+    }
+   },
+   {
+    "case_id": "R7-mrowscatadd_ew-i32.neg_idxdt_u8",
+    "instruction": "mrowscatadd.ew",
+    "dtype": "i32",
+    "amestatus": "0x0000000000000001",
+    "checks": {
+     "amestatus_is_exactly_un": true,
+     "dst_memory_intact": true,
+     "input_integrity_flag": true,
+     "no_trap": true,
+     "out0_equals_pre_instruction_md": true,
+     "ownership_released": true
+    }
+   },
+   {
+    "case_id": "R7-mcolscatadd_ew-i32.neg_fp_index",
+    "instruction": "mcolscatadd.ew",
+    "dtype": "i32",
+    "amestatus": "0x0000000000000001",
+    "checks": {
+     "amestatus_is_exactly_un": true,
+     "dst_memory_intact": true,
+     "input_integrity_flag": true,
+     "no_trap": true,
+     "out0_equals_pre_instruction_md": true,
+     "ownership_released": true
+    }
+   },
+   {
+    "case_id": "R7-mcolscatadd_ew-i32.neg_idxdt_i16",
+    "instruction": "mcolscatadd.ew",
+    "dtype": "i32",
+    "amestatus": "0x0000000000000001",
+    "checks": {
+     "amestatus_is_exactly_un": true,
+     "dst_memory_intact": true,
+     "input_integrity_flag": true,
+     "no_trap": true,
+     "out0_equals_pre_instruction_md": true,
+     "ownership_released": true
+    }
+   },
+   {
+    "case_id": "R7-mcolscatadd_ew-i32.neg_idxdt_u8",
+    "instruction": "mcolscatadd.ew",
+    "dtype": "i32",
+    "amestatus": "0x0000000000000001",
+    "checks": {
+     "amestatus_is_exactly_un": true,
+     "dst_memory_intact": true,
+     "input_integrity_flag": true,
+     "no_trap": true,
+     "out0_equals_pre_instruction_md": true,
+     "ownership_released": true
+    }
+   },
+   {
+    "case_id": "R7-mrowscatmax_ew-i32.neg_fp_index",
+    "instruction": "mrowscatmax.ew",
+    "dtype": "i32",
+    "amestatus": "0x0000000000000001",
+    "checks": {
+     "amestatus_is_exactly_un": true,
+     "dst_memory_intact": true,
+     "input_integrity_flag": true,
+     "no_trap": true,
+     "out0_equals_pre_instruction_md": true,
+     "ownership_released": true
+    }
+   },
+   {
+    "case_id": "R7-mrowscatmax_ew-i32.neg_idxdt_i16",
+    "instruction": "mrowscatmax.ew",
+    "dtype": "i32",
+    "amestatus": "0x0000000000000001",
+    "checks": {
+     "amestatus_is_exactly_un": true,
+     "dst_memory_intact": true,
+     "input_integrity_flag": true,
+     "no_trap": true,
+     "out0_equals_pre_instruction_md": true,
+     "ownership_released": true
+    }
+   },
+   {
+    "case_id": "R7-mrowscatmax_ew-i32.neg_idxdt_u8",
+    "instruction": "mrowscatmax.ew",
+    "dtype": "i32",
+    "amestatus": "0x0000000000000001",
+    "checks": {
+     "amestatus_is_exactly_un": true,
+     "dst_memory_intact": true,
+     "input_integrity_flag": true,
+     "no_trap": true,
+     "out0_equals_pre_instruction_md": true,
+     "ownership_released": true
+    }
+   },
+   {
+    "case_id": "R7-mcolscatmax_ew-i32.neg_fp_index",
+    "instruction": "mcolscatmax.ew",
+    "dtype": "i32",
+    "amestatus": "0x0000000000000001",
+    "checks": {
+     "amestatus_is_exactly_un": true,
+     "dst_memory_intact": true,
+     "input_integrity_flag": true,
+     "no_trap": true,
+     "out0_equals_pre_instruction_md": true,
+     "ownership_released": true
+    }
+   },
+   {
+    "case_id": "R7-mcolscatmax_ew-i32.neg_idxdt_i16",
+    "instruction": "mcolscatmax.ew",
+    "dtype": "i32",
+    "amestatus": "0x0000000000000001",
+    "checks": {
+     "amestatus_is_exactly_un": true,
+     "dst_memory_intact": true,
+     "input_integrity_flag": true,
+     "no_trap": true,
+     "out0_equals_pre_instruction_md": true,
+     "ownership_released": true
+    }
+   },
+   {
+    "case_id": "R7-mcolscatmax_ew-i32.neg_idxdt_u8",
+    "instruction": "mcolscatmax.ew",
+    "dtype": "i32",
+    "amestatus": "0x0000000000000001",
+    "checks": {
+     "amestatus_is_exactly_un": true,
+     "dst_memory_intact": true,
+     "input_integrity_flag": true,
+     "no_trap": true,
+     "out0_equals_pre_instruction_md": true,
+     "ownership_released": true
+    }
+   }
+  ],
+  "all_runs": {
+   "n": 3580,
+   "classification": {
+    "pass": 3560,
+    "negative_contract_observed": 20
+   },
+   "status": {
+    "PASS": 3580
+   },
+   "input_integrity": {
+    "True": 3570,
+    "N/A_NO_INPUTS": 10
+   },
+   "trace_dut_hits": {
+    "1": 3580
+   },
+   "gem5_rc": {
+    "0": 3580
+   },
+   "note": "spec-unsupported and toolchain-unsupported cells are counted in dtype_matrix, not here: a case is only generated for a tuple the matrix lists as reachable"
+  }
+ },
+ "dual_backend": {
+  "source": "data/test_case_manifest.phase3.jsonl, data/stress_case_manifest.phase4.jsonl, results/phase2_runs/*/run_meta.json",
+  "buddy_compile": {
+   "OK": 3580
+  },
+  "buddy_link": {
+   "OK": 3577,
+   "FAIL": 3
+  },
+  "ruyi_compile": {
+   "OK": 3580
+  },
+  "ruyi_link": {
+   "NOT_RUN (Buddy ELF ran; Ruyi object compared only)": 3577,
+   "OK": 3
+  },
+  "buddy_compile_not_run": 0,
+  "ruyi_compile_not_run": 0,
+  "ll_sha256_recorded": 3580,
+  "ll_sha256_distinct": 232,
+  "ll_input_identical_comparisons": 3580,
+  "ir_diversity": {
+   "distinct_ll": 232,
+   "distinct_object_pairs": 232,
+   "irs_with_unique_object_pair": 232,
+   "irs_with_inconsistent_object_pair": [],
+   "by_instruction": {
+    "mcolgather.ew": {
+     "cases": 338,
+     "distinct_ll": 9
+    },
+    "mcolid.ew": {
+     "cases": 5,
+     "distinct_ll": 3
+    },
+    "mcolscatadd.ew": {
+     "cases": 247,
+     "distinct_ll": 9
+    },
+    "mcolscatmax.ew": {
+     "cases": 247,
+     "distinct_ll": 9
+    },
+    "mcolshift.ew.x": {
+     "cases": 228,
+     "distinct_ll": 60
+    },
+    "mcolunzip.ew": {
+     "cases": 79,
+     "distinct_ll": 6
+    },
+    "mcolzip.ew": {
+     "cases": 79,
+     "distinct_ll": 6
+    },
+    "mreduceadd.col": {
+     "cases": 195,
+     "distinct_ll": 5
+    },
+    "mreduceadd.row": {
+     "cases": 195,
+     "distinct_ll": 5
+    },
+    "mreducemax.col": {
+     "cases": 186,
+     "distinct_ll": 5
+    },
+    "mreducemax.row": {
+     "cases": 186,
+     "distinct_ll": 5
+    },
+    "mreducemin.col": {
+     "cases": 186,
+     "distinct_ll": 5
+    },
+    "mreducemin.row": {
+     "cases": 186,
+     "distinct_ll": 5
+    },
+    "mrowgather.ew": {
+     "cases": 338,
+     "distinct_ll": 9
+    },
+    "mrowid.ew": {
+     "cases": 5,
+     "distinct_ll": 3
+    },
+    "mrowscatadd.ew": {
+     "cases": 247,
+     "distinct_ll": 9
+    },
+    "mrowscatmax.ew": {
+     "cases": 247,
+     "distinct_ll": 9
+    },
+    "mrowshift.ew.x": {
+     "cases": 228,
+     "distinct_ll": 58
+    },
+    "mrowunzip.ew": {
+     "cases": 79,
+     "distinct_ll": 6
+    },
+    "mrowzip.ew": {
+     "cases": 79,
+     "distinct_ll": 6
+    }
+   },
+   "by_dtype": {
+    "bf16": {
+     "cases": 246,
+     "distinct_ll": 6
+    },
+    "f16": {
+     "cases": 246,
+     "distinct_ll": 6
+    },
+    "f32": {
+     "cases": 1066,
+     "distinct_ll": 67
+    },
+    "i32": {
+     "cases": 1068,
+     "distinct_ll": 86
+    },
+    "u32": {
+     "cases": 954,
+     "distinct_ll": 67
+    }
+   },
+   "phase2_distinct_ll": 190,
+   "phase4_distinct_ll": 184,
+   "phase2_phase4_overlap_ll": 142,
+   "max_cases_sharing_one_ll": 102,
+   "note": "one .ll <=> one (buddy.o, ruyi.o) pair (deterministic); the per-case comparison count multiplies each IR by the number of stimulus cases built on it"
+  },
+  "comparisons_valid": 3580,
+  "backend_compare_verdict": {
+   "DIFF_SIZE": 3580
+  },
+  "backend_compare_func_verdict": {
+   "IDENTICAL": 3577,
+   "DIFF_FUNC": 3
+  },
+  "four_verdict_names": [
+   "IDENTICAL",
+   "SAME_INSNS_DIFF_WORDS",
+   "SAME_LENGTH_DIFFERENT",
+   "DIFFERENT_LENGTH"
+  ],
+  "verdict_note": "backend_compare_verdict = raw bytes of every SHF_EXECINSTR section (includes inter-function alignment padding: Buddy-llc aligns functions to 4 bytes, Ruyi to 2); backend_compare_func_verdict = per STT_FUNC symbol bytes. Both are reported; the function-level verdict is the one that speaks about the instructions of the probe (D-039).",
+  "by_instruction": {
+   "mcolgather.ew": {
+    "n": 338,
+    "func": {
+     "IDENTICAL": 338
+    },
+    "section": {
+     "DIFF_SIZE": 338
+    }
+   },
+   "mcolid.ew": {
+    "n": 5,
+    "func": {
+     "IDENTICAL": 5
+    },
+    "section": {
+     "DIFF_SIZE": 5
+    }
+   },
+   "mcolscatadd.ew": {
+    "n": 247,
+    "func": {
+     "IDENTICAL": 247
+    },
+    "section": {
+     "DIFF_SIZE": 247
+    }
+   },
+   "mcolscatmax.ew": {
+    "n": 247,
+    "func": {
+     "IDENTICAL": 247
+    },
+    "section": {
+     "DIFF_SIZE": 247
+    }
+   },
+   "mcolshift.ew.x": {
+    "n": 228,
+    "func": {
+     "IDENTICAL": 226,
+     "DIFF_FUNC": 2
+    },
+    "section": {
+     "DIFF_SIZE": 228
+    }
+   },
+   "mcolunzip.ew": {
+    "n": 79,
+    "func": {
+     "IDENTICAL": 79
+    },
+    "section": {
+     "DIFF_SIZE": 79
+    }
+   },
+   "mcolzip.ew": {
+    "n": 79,
+    "func": {
+     "IDENTICAL": 79
+    },
+    "section": {
+     "DIFF_SIZE": 79
+    }
+   },
+   "mreduceadd.col": {
+    "n": 195,
+    "func": {
+     "IDENTICAL": 195
+    },
+    "section": {
+     "DIFF_SIZE": 195
+    }
+   },
+   "mreduceadd.row": {
+    "n": 195,
+    "func": {
+     "IDENTICAL": 195
+    },
+    "section": {
+     "DIFF_SIZE": 195
+    }
+   },
+   "mreducemax.col": {
+    "n": 186,
+    "func": {
+     "IDENTICAL": 186
+    },
+    "section": {
+     "DIFF_SIZE": 186
+    }
+   },
+   "mreducemax.row": {
+    "n": 186,
+    "func": {
+     "IDENTICAL": 186
+    },
+    "section": {
+     "DIFF_SIZE": 186
+    }
+   },
+   "mreducemin.col": {
+    "n": 186,
+    "func": {
+     "IDENTICAL": 186
+    },
+    "section": {
+     "DIFF_SIZE": 186
+    }
+   },
+   "mreducemin.row": {
+    "n": 186,
+    "func": {
+     "IDENTICAL": 186
+    },
+    "section": {
+     "DIFF_SIZE": 186
+    }
+   },
+   "mrowgather.ew": {
+    "n": 338,
+    "func": {
+     "IDENTICAL": 338
+    },
+    "section": {
+     "DIFF_SIZE": 338
+    }
+   },
+   "mrowid.ew": {
+    "n": 5,
+    "func": {
+     "IDENTICAL": 5
+    },
+    "section": {
+     "DIFF_SIZE": 5
+    }
+   },
+   "mrowscatadd.ew": {
+    "n": 247,
+    "func": {
+     "IDENTICAL": 247
+    },
+    "section": {
+     "DIFF_SIZE": 247
+    }
+   },
+   "mrowscatmax.ew": {
+    "n": 247,
+    "func": {
+     "IDENTICAL": 247
+    },
+    "section": {
+     "DIFF_SIZE": 247
+    }
+   },
+   "mrowshift.ew.x": {
+    "n": 228,
+    "func": {
+     "IDENTICAL": 227,
+     "DIFF_FUNC": 1
+    },
+    "section": {
+     "DIFF_SIZE": 228
+    }
+   },
+   "mrowunzip.ew": {
+    "n": 79,
+    "func": {
+     "IDENTICAL": 79
+    },
+    "section": {
+     "DIFF_SIZE": 79
+    }
+   },
+   "mrowzip.ew": {
+    "n": 79,
+    "func": {
+     "IDENTICAL": 79
+    },
+    "section": {
+     "DIFF_SIZE": 79
+    }
+   }
+  },
+  "by_dtype": {
+   "bf16": {
+    "n": 246,
+    "func": {
+     "IDENTICAL": 246
+    },
+    "section": {
+     "DIFF_SIZE": 246
+    }
+   },
+   "f16": {
+    "n": 246,
+    "func": {
+     "IDENTICAL": 246
+    },
+    "section": {
+     "DIFF_SIZE": 246
+    }
+   },
+   "f32": {
+    "n": 1066,
+    "func": {
+     "IDENTICAL": 1065,
+     "DIFF_FUNC": 1
+    },
+    "section": {
+     "DIFF_SIZE": 1066
+    }
+   },
+   "i32": {
+    "n": 1068,
+    "func": {
+     "IDENTICAL": 1067,
+     "DIFF_FUNC": 1
+    },
+    "section": {
+     "DIFF_SIZE": 1068
+    }
+   },
+   "u32": {
+    "n": 954,
+    "func": {
+     "IDENTICAL": 953,
+     "DIFF_FUNC": 1
+    },
+    "section": {
+     "DIFF_SIZE": 954
+    }
+   }
+  },
+  "by_profile": {
+   "ame-gem5 (+xame-gem5)": {
+    "n": 3580,
+    "func": {
+     "IDENTICAL": 3577,
+     "DIFF_FUNC": 3
+    },
+    "section": {
+     "DIFF_SIZE": 3580
+    }
+   }
+  },
+  "opt_levels_recorded": [
+   "{\"buddy_llc\": \"default\", \"link\": \"-O2\", \"ruyi_ir\": \"-O2\"}"
+  ],
+  "by_opt_level": {
+   "{\"buddy_llc\": \"default\", \"link\": \"-O2\", \"ruyi_ir\": \"-O2\"}": {
+    "n": 3580,
+    "func": {
+     "IDENTICAL": 3577,
+     "DIFF_FUNC": 3
+    }
+   }
+  },
+  "march_recorded": [
+   "{\"buddy\": \"rv64gcv_boscztt\", \"ruyi\": \"rv64gc_xame\"}"
+  ],
+  "mattr_recorded": [
+   "\"+m,+xame,+xame-gem5\""
+  ],
+  "abi_recorded": [
+   "lp64d"
+  ],
+  "elf_runs_by_backend": {
+   "Buddy-LLVM": {
+    "n": 3577,
+    "gem5_rc": {
+     "0": 3577
+    },
+    "app_exit": {
+     "ADP_Stopped_ApplicationExit": 3577
+    },
+    "oracle": {
+     "PASS": 3577
+    },
+    "trap": {
+     "None": 3577
+    }
+   },
+   "Ruyi-LLVM": {
+    "n": 3,
+    "gem5_rc": {
+     "0": 3
+    },
+    "app_exit": {
+     "ADP_Stopped_ApplicationExit": 3
+    },
+    "oracle": {
+     "PASS": 3
+    },
+    "trap": {
+     "None": 3
+    }
+   }
+  },
+  "ruyi_elf_run_cases": [
+   {
+    "case_id": "R7-mcolshift_ew_x-i32.random0",
+    "run_id": "r7-p2-20261207T032243Z",
+    "buddy_link": "FAIL",
+    "oracle": "PASS"
+   },
+   {
+    "case_id": "R7-mcolshift_ew_x-u32.random0",
+    "run_id": "r7-p2-20261207T032243Z",
+    "buddy_link": "FAIL",
+    "oracle": "PASS"
+   },
+   {
+    "case_id": "R7-mrowshift_ew_x-f32.random0",
+    "run_id": "r7-p2-20261207T032243Z",
+    "buddy_link": "FAIL",
+    "oracle": "PASS"
+   }
+  ],
+  "run_meta": {
+   "phase2": {
+    "run_id": "r7-p2-20261207T032243Z",
+    "started_utc": "2026-12-07T03:22:43.203631+00:00",
+    "n_cases": 1258,
+    "jobs": 24,
+    "commands": {
+     "lower": [
+      "--lower-ame",
+      "--expand-strided-metadata",
+      "--convert-arith-to-llvm",
+      "--finalize-memref-to-llvm",
+      "--convert-func-to-llvm=use-bare-ptr-memref-call-conv",
+      "--reconcile-unrealized-casts"
+     ],
+     "buddy_llc": [
+      "-filetype=asm",
+      "-mtriple=riscv64",
+      "-target-abi=lp64d",
+      "-mattr=+m,+xame,+xame-gem5"
+     ],
+     "old_ruyi_march": [
+      "--target=riscv64-unknown-elf",
+      "-march=rv64gcv_boscztt",
+      "-mboscztt-profile=ame-gem5",
+      "-mabi=lp64d"
+     ],
+     "new_ruyi_ir": [
+      "--target=riscv64-unknown-elf",
+      "-march=rv64gc_xame",
+      "-Xclang",
+      "-target-feature",
+      "-Xclang",
+      "+xame-gem5",
+      "-mabi=lp64d",
+      "-mcmodel=medany",
+      "-O2",
+      "-Wno-override-module",
+      "-x",
+      "ir",
+      "-S"
+     ],
+     "new_ruyi_asm": [
+      "--target=riscv64-unknown-elf",
+      "-march=rv64gc_xame",
+      "-Xclang",
+      "-target-feature",
+      "-Xclang",
+      "+xame-gem5",
+      "-mabi=lp64d"
+     ],
+     "link_flags": [
+      "-O2",
+      "-g",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-ffreestanding",
+      "-fno-builtin",
+      "-mcmodel=medany",
+      "-fno-unwind-tables",
+      "-fno-asynchronous-unwind-tables",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-fno-vectorize",
+      "-fno-slp-vectorize",
+      "-DCASE_CUSTOM",
+      "-I/home/dw/AME_gem5-ztt/example/common/include",
+      "-I/home/dw/AME_Dialect_testing/isa",
+      "/home/dw/AME_gem5-ztt/example/common/crt0.S",
+      "/home/dw/AME_gem5-ztt/example/common/runtime.c",
+      "/home/dw/AME_Dialect_testing/isa/main.c",
+      "/home/dw/AME_Dialect_testing/isa/trap.S"
+     ],
+     "link_tail": [
+      "-fuse-ld=lld",
+      "-nostdlib",
+      "-static",
+      "-Wl,-T,/home/dw/AME_gem5-ztt/example/common/link.ld",
+      "-Wl,--gc-sections",
+      "-Wl,--build-id=none"
+     ],
+     "gem5": [
+      "-d",
+      "<m5out>",
+      "--debug-flags=Exec",
+      "--debug-file=exec.log",
+      "/home/dw/AME_gem5-ztt/example/ame_config.py",
+      "--cpu",
+      "minor",
+      "--mem-size",
+      "128MiB",
+      "--cmd",
+      "<elf>"
+     ]
+    },
+    "gem5": {
+     "path": "/home/dw/AME_gem5-ztt/build/RISCV/gem5.opt",
+     "sha256": "230da6a00e70d15ccf9e6ffbe8cbc303d69eba24aeeaf93e5d0f65af3a2f14eb",
+     "config": "/home/dw/AME_gem5-ztt/example/ame_config.py",
+     "config_sha256": "8f7b55f8c97f2eb1163e8c97219826b86423badf08f68b5428bf89bc04c347a6",
+     "build_info": "Build information:\n\ngem5 version 25.1.1.1-dev\ncompiled Nov 18 2026 03:44:44\nbuild options:\n    ARMLMD_LICENSE_COUNT = 0\n    ARMLMD_LICENSE_FILE = \n    BATCH = False\n    BATCH_CMD = \n    BUILD_GPU = False\n    BUILD_ISA = True\n    BUILD_TLM = False\n    HAVE_CAPSTONE = False\n    HAVE_DEPRECATED_NAMESPACE = True\n    HAVE_FENV = True\n    HAVE_HDF5 = False\n    HAVE_KVM = True\n    HAVE_PERF_ATTR_EXCLUDE_"
+    },
+    "opt_level": {
+     "buddy_llc": "default",
+     "ruyi_ir": "-O2",
+     "link": "-O2"
+    },
+    "profile": "ame-gem5 (+xame-gem5)",
+    "march": "rv64gcv_boscztt",
+    "march_ruyi": "rv64gc_xame",
+    "mattr": "+m,+xame,+xame-gem5",
+    "abi": "lp64d"
+   },
+   "phase4": {
+    "run_id": "r7-p2-20261207T060253Z",
+    "started_utc": "2026-12-07T06:02:53.732173+00:00",
+    "n_cases": 2322,
+    "jobs": 24,
+    "commands": {
+     "lower": [
+      "--lower-ame",
+      "--expand-strided-metadata",
+      "--convert-arith-to-llvm",
+      "--finalize-memref-to-llvm",
+      "--convert-func-to-llvm=use-bare-ptr-memref-call-conv",
+      "--reconcile-unrealized-casts"
+     ],
+     "buddy_llc": [
+      "-filetype=asm",
+      "-mtriple=riscv64",
+      "-target-abi=lp64d",
+      "-mattr=+m,+xame,+xame-gem5"
+     ],
+     "old_ruyi_march": [
+      "--target=riscv64-unknown-elf",
+      "-march=rv64gcv_boscztt",
+      "-mboscztt-profile=ame-gem5",
+      "-mabi=lp64d"
+     ],
+     "new_ruyi_ir": [
+      "--target=riscv64-unknown-elf",
+      "-march=rv64gc_xame",
+      "-Xclang",
+      "-target-feature",
+      "-Xclang",
+      "+xame-gem5",
+      "-mabi=lp64d",
+      "-mcmodel=medany",
+      "-O2",
+      "-Wno-override-module",
+      "-x",
+      "ir",
+      "-S"
+     ],
+     "new_ruyi_asm": [
+      "--target=riscv64-unknown-elf",
+      "-march=rv64gc_xame",
+      "-Xclang",
+      "-target-feature",
+      "-Xclang",
+      "+xame-gem5",
+      "-mabi=lp64d"
+     ],
+     "link_flags": [
+      "-O2",
+      "-g",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-ffreestanding",
+      "-fno-builtin",
+      "-mcmodel=medany",
+      "-fno-unwind-tables",
+      "-fno-asynchronous-unwind-tables",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-fno-vectorize",
+      "-fno-slp-vectorize",
+      "-DCASE_CUSTOM",
+      "-I/home/dw/AME_gem5-ztt/example/common/include",
+      "-I/home/dw/AME_Dialect_testing/isa",
+      "/home/dw/AME_gem5-ztt/example/common/crt0.S",
+      "/home/dw/AME_gem5-ztt/example/common/runtime.c",
+      "/home/dw/AME_Dialect_testing/isa/main.c",
+      "/home/dw/AME_Dialect_testing/isa/trap.S"
+     ],
+     "link_tail": [
+      "-fuse-ld=lld",
+      "-nostdlib",
+      "-static",
+      "-Wl,-T,/home/dw/AME_gem5-ztt/example/common/link.ld",
+      "-Wl,--gc-sections",
+      "-Wl,--build-id=none"
+     ],
+     "gem5": [
+      "-d",
+      "<m5out>",
+      "--debug-flags=Exec",
+      "--debug-file=exec.log",
+      "/home/dw/AME_gem5-ztt/example/ame_config.py",
+      "--cpu",
+      "minor",
+      "--mem-size",
+      "128MiB",
+      "--cmd",
+      "<elf>"
+     ]
+    },
+    "gem5": {
+     "path": "/home/dw/AME_gem5-ztt/build/RISCV/gem5.opt",
+     "sha256": "230da6a00e70d15ccf9e6ffbe8cbc303d69eba24aeeaf93e5d0f65af3a2f14eb",
+     "config": "/home/dw/AME_gem5-ztt/example/ame_config.py",
+     "config_sha256": "8f7b55f8c97f2eb1163e8c97219826b86423badf08f68b5428bf89bc04c347a6",
+     "build_info": "Build information:\n\ngem5 version 25.1.1.1-dev\ncompiled Nov 18 2026 03:44:44\nbuild options:\n    ARMLMD_LICENSE_COUNT = 0\n    ARMLMD_LICENSE_FILE = \n    BATCH = False\n    BATCH_CMD = \n    BUILD_GPU = False\n    BUILD_ISA = True\n    BUILD_TLM = False\n    HAVE_CAPSTONE = False\n    HAVE_DEPRECATED_NAMESPACE = True\n    HAVE_FENV = True\n    HAVE_HDF5 = False\n    HAVE_KVM = True\n    HAVE_PERF_ATTR_EXCLUDE_"
+    },
+    "opt_level": {
+     "buddy_llc": "default",
+     "ruyi_ir": "-O2",
+     "link": "-O2"
+    },
+    "profile": "ame-gem5 (+xame-gem5)",
+    "march": "rv64gcv_boscztt",
+    "march_ruyi": "rv64gc_xame",
+    "mattr": "+m,+xame,+xame-gem5",
+    "abi": "lp64d"
+   }
+  },
+  "r7_001_rerun": {
+   "run_dir": "results/phase2_runs/r7-p2-cm-medium-20261207T111803Z",
+   "n_cases": 3,
+   "gem5_backend": {
+    "Buddy-LLVM": 3
+   },
+   "buddy_link": {
+    "OK": 3
+   },
+   "oracle": {
+    "PASS": 3
+   },
+   "func_verdict": {
+    "IDENTICAL": 3
+   },
+   "same_environment_as_historical": {
+    "gem5": true,
+    "gem5_config": true,
+    "runtime_glue": true,
+    "link_flags_same": true
+   },
+   "historical_run_unchanged": true
+  }
+ },
+ "ownership_and_oracle": {
+  "source": "data/test_case_manifest.phase3.jsonl, data/stress_case_manifest.phase4.jsonl",
+  "phase2": {
+   "owner_acquire": {
+    "OK": 1258
+   },
+   "owner_release": {
+    "OK": 1258
+   },
+   "owner_clear_after_release": {
+    "True": 1258
+   },
+   "oracle": {
+    "PASS": 1258
+   },
+   "oracle_method": {
+    "EXACT_BITWISE": 668,
+    "EXACT_BITWISE+FP_SPECIAL": 432,
+    "AMESTATUS_ONLY": 20,
+    "FP_ASSOC_SET": 138
+   },
+   "fp_assoc_set_cases": 138,
+   "fp_assoc_set_cases_with_nontrivial_line": 1,
+   "fp_assoc_set_cases_all_lines_single_valued": 137,
+   "fp_assoc_set_max_set_size": 3,
+   "fp_assoc_set_size_histogram": {
+    "1": 137,
+    "3": 1
+   },
+   "fp_assoc_set_nontrivial_lines_total": 8,
+   "tolerance_policy_word": {
+    "NONE": 1258
+   },
+   "tolerance_policy_raw": {
+    "NONE (bit-exact; pure data movement, spec guarantees bit-for-bit copy)": 316,
+    "NONE (contract check)": 20,
+    "NONE (bit-exact; spec defines the result exactly for this operation)": 784,
+    "NONE (exact membership in the set of 5 association trees, Ztt 6.100)": 138
+   },
+   "oracle_method_as_recorded": {
+    "EXACT_BITWISE": 668,
+    "EXACT_BITWISE+FP_SPECIAL": 432,
+    "AMESTATUS_ONLY": 20,
+    "FP_ASSOC_SET": 138
+   },
+   "oracle_method_normalised": {
+    "EXACT_BITWISE": 668,
+    "EXACT_BITWISE+FP_SPECIAL": 432,
+    "AMESTATUS_ONLY": 20,
+    "FP_ASSOC_SET": 138
+   },
+   "fp_dtype_cases_labelled_plain_exact_bitwise": 0,
+   "fp_dtype_cases_with_fp_special_status_reason": 0
+  },
+  "phase4": {
+   "owner_acquire": {
+    "OK": 2322
+   },
+   "owner_release": {
+    "OK": 2322
+   },
+   "owner_clear_after_release": {
+    "True": 2322
+   },
+   "oracle": {
+    "PASS": 2322
+   },
+   "oracle_method": {
+    "EXACT_BITWISE": 2202,
+    "FP_ASSOC_SET": 120
+   },
+   "fp_assoc_set_cases": 120,
+   "fp_assoc_set_cases_with_nontrivial_line": 29,
+   "fp_assoc_set_cases_all_lines_single_valued": 91,
+   "fp_assoc_set_max_set_size": 3,
+   "fp_assoc_set_size_histogram": {
+    "1": 91,
+    "2": 22,
+    "3": 7
+   },
+   "fp_assoc_set_nontrivial_lines_total": 70,
+   "tolerance_policy_word": {
+    "null (field not set)": 2322
+   },
+   "tolerance_policy_raw": {
+    "None": 2322
+   },
+   "oracle_method_as_recorded": {
+    "EXACT_BITWISE": 2202,
+    "FP_ASSOC_SET": 120
+   },
+   "oracle_method_normalised": {
+    "EXACT_BITWISE+FP_SPECIAL": 866,
+    "EXACT_BITWISE": 1336,
+    "FP_ASSOC_SET": 120
+   },
+   "fp_dtype_cases_labelled_plain_exact_bitwise": 866,
+   "fp_dtype_cases_with_fp_special_status_reason": 866
+  },
+  "ownership_checks_total": 3580,
+  "oracle_total": {
+   "PASS": 3580
+  },
+  "oracle_method_total": {
+   "EXACT_BITWISE": 2870,
+   "EXACT_BITWISE+FP_SPECIAL": 432,
+   "AMESTATUS_ONLY": 20,
+   "FP_ASSOC_SET": 258
+  },
+  "gem5_runs_total": 3580,
+  "oracle_method_normalised_total": {
+   "EXACT_BITWISE": 2004,
+   "EXACT_BITWISE+FP_SPECIAL": 1298,
+   "AMESTATUS_ONLY": 20,
+   "FP_ASSOC_SET": 258
+  },
+  "label_vocabulary_note": "Phase-3 manifest: EXACT_BITWISE+FP_SPECIAL; Phase-4 manifest: EXACT_BITWISE with status_reason mentioning NaN/Inf/signed-zero. oracle_method_normalised maps the latter onto the former (derived from status_reason)."
+ },
+ "mutation": {
+  "model_level": {
+   "n": 388,
+   "status": {
+    "KILLED": 388
+   },
+   "score": {
+    "killed": 388,
+    "denominator_excl_equiv_stillborn_inconcl": 388,
+    "score": 1.0
+   },
+   "witnesses": {
+    "HAS_WITNESS": 388
+   },
+   "minimal_counterexamples": 20,
+   "operators": 20,
+   "per_operator": {
+    "M-AXIS-01": {
+     "KILLED": 64
+    },
+    "M-INDEX-01": {
+     "KILLED": 18
+    },
+    "M-INDEX-02": {
+     "KILLED": 18
+    },
+    "M-INDEX-03": {
+     "KILLED": 18
+    },
+    "M-RED-01": {
+     "KILLED": 30
+    },
+    "M-RED-02": {
+     "KILLED": 30
+    },
+    "M-RED-03": {
+     "KILLED": 30
+    },
+    "M-RED-04": {
+     "KILLED": 20
+    },
+    "M-SCAT-01": {
+     "KILLED": 6
+    },
+    "M-SCAT-02": {
+     "KILLED": 6
+    },
+    "M-SCAT-03": {
+     "KILLED": 12
+    },
+    "M-SCAT-04": {
+     "KILLED": 12
+    },
+    "M-SHIFT-01": {
+     "KILLED": 6
+    },
+    "M-SHIFT-02": {
+     "KILLED": 6
+    },
+    "M-SHIFT-03": {
+     "KILLED": 6
+    },
+    "M-STORE-01": {
+     "KILLED": 12
+    },
+    "M-STORE-02": {
+     "KILLED": 70
+    },
+    "M-ZIP-01": {
+     "KILLED": 12
+    },
+    "M-ZIP-02": {
+     "KILLED": 6
+    },
+    "M-ZIP-03": {
+     "KILLED": 6
+    }
+   },
+   "tri_pairs": {
+    "INDISTINGUISHED": 4297,
+    "SPEC_VIOLATION": 16411
+   },
+   "tri_pairs_total": 20708,
+   "test_set_inputs": {
+    "phase2": 1226,
+    "phase4": 2322
+   },
+   "test_set_inputs_total": 3548,
+   "elapsed_s": 74.8,
+   "source": "data/mutant_manifest.jsonl, data/mutant_summary.json, data/mutant_minimal_counterexamples.json"
+  },
+  "mlir_level_dtype": {
+   "n": 116,
+   "status": {
+    "EQUIVALENT": 60,
+    "KILLED": 56
+   },
+   "score": {
+    "killed": 56,
+    "denominator_excl_equiv_stillborn_inconcl": 56,
+    "score": 1.0
+   },
+   "by_family": {
+    "gather": {
+     "EQUIVALENT": 12
+    },
+    "id": {
+     "EQUIVALENT": 4,
+     "KILLED": 4
+    },
+    "reduce": {
+     "KILLED": 32,
+     "EQUIVALENT": 4
+    },
+    "scatter": {
+     "KILLED": 20,
+     "EQUIVALENT": 4
+    },
+    "shift": {
+     "EQUIVALENT": 12
+    },
+    "zip": {
+     "EQUIVALENT": 24
+    }
+   },
+   "by_type_change": {
+    "i32<->u32": {
+     "EQUIVALENT": 28,
+     "KILLED": 12
+    },
+    "int<->fp": {
+     "EQUIVALENT": 32,
+     "KILLED": 44
+    }
+   },
+   "kill_mechanism": {
+    "None": 60,
+    "AMESTATUS_UN_AND_OUTPUT": 4,
+    "OUTPUT_DIFFERS": 52
+   },
+   "first_run_B": {
+    "PASS": 71,
+    "FAIL": 45
+   },
+   "followup_run": 11,
+   "equivalent_proofs": {
+    "pure_bit_move": 48,
+    "id_i32_u32": 4,
+    "integer_add": 8,
+    "total": 60,
+    "all_have_reason": true
+   },
+   "source": "data/mutant_mlir_dtype_final.jsonl, data/mutant_mlir_dtype_final_summary.json"
+  },
+  "not_modelled": [
+   "M-DTYPE-02 (UNRESOLVED: R7 has no legal 'other precision' to construct)"
+  ],
+  "excluded_from_test_set": {
+   "round_trip_cases": 12,
+   "ids": "R7-m{col,row}{zip,unzip}_ew-{i32,u32,f32}.{rt_uz,rt_zu}",
+   "reason": "two-instruction chains; the mutant model is single-instruction (Phase 5 report §3.1)"
+  },
+  "real_backend_fault_injection": "NOT_DONE (spec §5.1 requires a separate plan + user approval)"
+ },
+ "oracle_harness_selftest": {
+  "script": "tests/reference/check_harness_discrimination.py",
+  "script_note": "Phase 3; not re-run in Phase 7",
+  "source": "records/phase_reports/03_phase_report.md (file table row 8 and conclusion 4)",
+  "valid_mutations_injected": [
+   "5373"
+  ],
+  "valid_mutations_detected_over_total": [
+   [
+    "5373",
+    "5373"
+   ]
+  ],
+  "contract_violations_detected_over_total": [
+   [
+    "100",
+    "100"
+   ]
+  ],
+  "positive_cases_covered": [
+   "1238"
+  ],
+  "contract_violations": [
+   [
+    "20",
+    "5"
+   ]
+  ],
+  "identity_mutations_recognised_and_skipped": [
+   "917"
+  ],
+  "consistent": true
+ },
+ "facts": {
+  "shapes": {
+   "4x4 (N=4, AME_NELEM=16, unit=32)": 1258,
+   "4x4 (N=4)": 2322
+  },
+  "all_shape_4x4": true,
+  "old_project_hash_list_entries": 10525,
+  "assoc_trees_for_4_leaves": 5,
+  "round_trip_cases": 12,
+  "round_trip_case_ids": [
+   "R7-mcolunzip_ew-f32.rt_uz",
+   "R7-mcolunzip_ew-i32.rt_uz",
+   "R7-mcolunzip_ew-u32.rt_uz",
+   "R7-mcolzip_ew-f32.rt_zu",
+   "R7-mcolzip_ew-i32.rt_zu",
+   "R7-mcolzip_ew-u32.rt_zu",
+   "R7-mrowunzip_ew-f32.rt_uz",
+   "R7-mrowunzip_ew-i32.rt_uz",
+   "R7-mrowunzip_ew-u32.rt_uz",
+   "R7-mrowzip_ew-f32.rt_zu",
+   "R7-mrowzip_ew-i32.rt_zu",
+   "R7-mrowzip_ew-u32.rt_zu"
+  ],
+  "boundary_categories_shown": 38,
+  "source": "manifests (shape), baseline_snapshot/old_project_full.sha256, src/reference/ame_model.py"
+ },
+ "bugs": {
+  "n": 6,
+  "by_status": {
+   "VERIFIED": 1,
+   "INVALIDATED": 1,
+   "CONFIRMED": 4
+  },
+  "by_class": {
+   "ORACLE_OR_TEST_HARNESS": 1,
+   "SPEC_INTERPRETATION": 1,
+   "LOWERING_OR_INTRINSIC": 1,
+   "BUDDY_INSTRUCTION_SELECTION": 1,
+   "DIALECT_PARSE_OR_VERIFY": 2
+  },
+  "entries_in_implementation_layers": [],
+  "ame_instruction_implementation_bugs": 0,
+  "ame_instruction_implementation_bugs_note": "0: no entry has its root cause in an implementation layer of an R7 instruction on the R7 corpus. Buddy-layer entries ['R7-003', 'R7-004'] are upstream compiler problems on non-corpus inputs (see upstream_buddy_compiler).",
+  "harness_bugs": [
+   "R7-001"
+  ],
+  "upstream_buddy_compiler": [
+   "R7-003",
+   "R7-004",
+   "R7-005",
+   "R7-006"
+  ],
+  "not_a_defect": [
+   "R7-002"
+  ],
+  "entries": [
+   {
+    "id": "R7-001",
+    "status": "VERIFIED",
+    "title": "Buddy-LLVM 对象在历史链接布局下不可链接（medlow 绝对寻址 vs `0x80000000`）：3 例 Buddy 机器码未上 gem5",
+    "root_cause_class": "ORACLE_OR_TEST_HARNESS"
+   },
+   {
+    "id": "R7-002",
+    "status": "INVALIDATED",
+    "title": "OBS-1：gem5 上 FP `mreduceadd` 的结合树为左深树——规范允许的实现选择，非缺陷",
+    "root_cause_class": "SPEC_INTERPRETATION"
+   },
+   {
+    "id": "R7-003",
+    "status": "CONFIRMED",
+    "title": "`buddy-translate` 对非 4×4 `riscv.ztt.matrix` 类型 SIGSEGV（139），无诊断",
+    "root_cause_class": "LOWERING_OR_INTRINSIC"
+   },
+   {
+    "id": "R7-004",
+    "status": "CONFIRMED",
+    "title": "`buddy-llc` 对 8×8 矩阵在 ISel 阶段 SIGABRT（134），而非诊断",
+    "root_cause_class": "BUDDY_INSTRUCTION_SELECTION"
+   },
+   {
+    "id": "R7-005",
+    "status": "CONFIRMED",
+    "title": "矩阵元素类型未校验：`i64` 矩阵 / 混合 `i32`/`i64` 操作数静默编译为 `i32`",
+    "root_cause_class": "DIALECT_PARSE_OR_VERIFY"
+   },
+   {
+    "id": "R7-006",
+    "status": "CONFIRMED",
+    "title": "未类型化寄存器加载 / 零 `msettyp` descriptor 被接受，静默编译",
+    "root_cause_class": "DIALECT_PARSE_OR_VERIFY"
+   }
+  ],
+  "source": "bugs/README.md (index table)"
+ },
+ "timing": {
+  "source": "results/phase2_runs/<run>/run_summary.json (elapsed_s), results/phase4_runs/stress_v1/run_summary.json, results/*/stages.tsv (stage exit codes), results/*/run_meta.json (started_utc, jobs)",
+  "phase2": {
+   "run_id": "r7-p2-20261207T032243Z",
+   "n_cases": 1258,
+   "elapsed_s": 114.4,
+   "started_utc": "2026-12-07T03:22:43.203631+00:00",
+   "jobs": 24,
+   "mean_s_per_case_wall_div_n": 0.0909,
+   "elapsed_matches_manifest": true,
+   "stage_rows": 1258,
+   "stage_exit_codes_nonzero": {},
+   "stage_exit_codes_all_zero": true
+  },
+  "phase4": {
+   "run_id": "r7-p2-20261207T060253Z",
+   "n_cases": 2322,
+   "elapsed_s": 217.2,
+   "started_utc": "2026-12-07T06:02:53.732173+00:00",
+   "jobs": 24,
+   "mean_s_per_case_wall_div_n": 0.0935,
+   "elapsed_matches_manifest": true,
+   "stage_rows": 2322,
+   "stage_exit_codes_nonzero": {},
+   "stage_exit_codes_all_zero": true
+  },
+  "timeouts": "none observed: every toolchain stage and every gem5 invocation in both runs exited 0 (stage_exit_codes_nonzero == {})",
+  "gem5_rc_nonzero": 0,
+  "per_case_compile_s": "UNKNOWN (the runner records no per-stage timing)",
+  "per_case_gem5_s": "UNKNOWN (the runner records no per-case timing)",
+  "exec_log_bytes": {
+   "phase2": {
+    "min": 1048702,
+    "max": 4935677,
+    "total": 2969120265
+   },
+   "phase4": "not recorded in stress manifest (exec_log_sha256 only)"
+  }
+ },
+ "failure_isolation": {
+  "r7_001": {
+   "experiment": "R7-EXP-001",
+   "gem5_run_in_isolation": false,
+   "result": "ALL_PREDICTIONS_HOLD",
+   "only_variable": "--code-model=medium (B) vs none = default small (A)",
+   "n_subjects": 3,
+   "subjects": [
+    "R7-mcolshift_ew_x-i32.random0",
+    "R7-mcolshift_ew_x-u32.random0",
+    "R7-mrowshift_ew_x-f32.random0"
+   ],
+   "n_controls": 3,
+   "arm_A_link_rc": {
+    "R7-mcolshift_ew_x-i32.random0": 1,
+    "R7-mcolshift_ew_x-u32.random0": 1,
+    "R7-mrowshift_ew_x-f32.random0": 1
+   },
+   "arm_B_link_rc": {
+    "R7-mcolshift_ew_x-i32.random0": 0,
+    "R7-mcolshift_ew_x-u32.random0": 0,
+    "R7-mrowshift_ew_x-f32.random0": 0
+   },
+   "predictions": {
+    "P1_A_fails_with_HI20": true,
+    "P2_B_links_with_auipc": true,
+    "P3_B_equals_historical_ruyi": true,
+    "P4_controls_unchanged": true
+   },
+   "historical_diff_func_cases": [
+    "R7-mcolshift_ew_x-i32.random0",
+    "R7-mcolshift_ew_x-u32.random0",
+    "R7-mrowshift_ew_x-f32.random0"
+   ],
+   "subjects_equal_diff_func_cases": true,
+   "fix_rerun": {
+    "run_id": "r7-p2-cm-medium-20261207T111803Z",
+    "n": 3,
+    "runner_status": {
+     "COMPILED_RUN": 3
+    },
+    "probes": 3,
+    "function_verdicts": {
+     "IDENTICAL": 3
+    },
+    "section_verdicts": {
+     "DIFF_SIZE": 3
+    },
+    "oracle_counts": {
+     "PASS": 3
+    },
+    "fix_evidence": "buddy-llc code model; buddy.ll / ruyi.o / ruyi.s / runtime glue / gem5 binary+config are byte-identical to the historical run"
+   },
+   "status": "VERIFIED",
+   "source": "results/phase6_isolation/R7-EXP-001/experiment.json, results/phase2_runs/r7-p2-cm-medium-20261207T111803Z/run_summary.json"
+  },
+  "historical_issues": {
+   "experiment": "R7-REPRO-01",
+   "scope": "COMPILE-TIME ONLY (buddy-opt / buddy-translate / buddy-llc). gem5 was NOT run for these inputs; the runtime statements of issues 03/04 are not verified here.",
+   "n_predictions": 6,
+   "all_held": true,
+   "predictions_held": {
+    "H01": true,
+    "H02": true,
+    "H03a": true,
+    "H03b": true,
+    "H04a": true,
+    "H04b": true
+   },
+   "reproduced_compile_time": "6 / 6 hypotheses held",
+   "runtime_statements_verified": "NO (compile-time only; gem5 was not run for these inputs)"
+  },
+  "obs_1": {
+   "status": "INVALIDATED (not a defect)",
+   "evidence": "data/assoc_tree_observation.phase4.json"
+  },
+  "source": "records/06_failure_triage.md §2-§8, bugs/R7-00x.md, results/phase6_isolation/, results/phase6_repro/",
+  "sections_present": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8"
+  ]
+ },
+ "observation_assoc_tree": {
+  "fp_assoc_set_cases": 120,
+  "cases_with_nontrivial_set": {
+   "bf16": 11,
+   "f16": 13,
+   "f32": 5
+  },
+  "nontrivial_lines_by_dtype": {
+   "bf16": 27,
+   "f16": 34,
+   "f32": 9
+  },
+  "nontrivial_lines": 70,
+  "left_deep_matches_by_dtype": {
+   "bf16": 27,
+   "f16": 34,
+   "f32": 9
+  },
+  "left_deep_unique_by_dtype": {
+   "bf16": 3,
+   "f16": 3,
+   "f32": 2
+  },
+  "left_deep_unique": 8,
+  "counter_examples": 0,
+  "bug_entry": "R7-002 (INVALIDATED)"
+ },
+ "environment": {
+  "host": {
+   "os": "Ubuntu 26.04.1 LTS",
+   "kernel": "7.0.0-43-generic",
+   "arch": "x86_64",
+   "cpu": "Hygon C86-4G (OPN)",
+   "nproc": 32
+  },
+  "python": {
+   "version": "3.12.14",
+   "numpy": "2.1.2",
+   "interpreter": "/home/dw/anaconda3/envs/TileLang/bin/python3.12"
+  },
+  "buddy_mlir": {
+   "bin_dir": "/home/dw/AME_Dialect_env/buddy-v0.1.9/bin",
+   "version": "v0.1.9 (release tag release/v0.1.9 = 100cd561b3fd817044f33aa7d235dd7413d49f03 per earlier git ls-remote; op-introducing commit cited by isa/R7_结论登记.md: 20d3a10)",
+   "llvm_version": "24.0.0git",
+   "sha256": {
+    "buddy-opt": "b13e9b148f80558d...",
+    "buddy-translate": "7eca2d405552c7ef...",
+    "buddy-llc": "37814e242994f651..."
+   },
+   "tarball": "/home/dw/AME_Dialect_env/downloads/buddy-0.1.9.tar.zst (sha256 e90bcab4085edd5d83cc8f049ba664b7d5cd20195917d9ae2fef62dbbbcac713)"
+  },
+  "ruyi_xame": {
+   "bin_dir": "/home/dw/AME_Dialect_env/ruyi-xame/build/bin",
+   "clang_version": "clang version 24.0.0git (no VCS suffix in --version; source tree is a tarball snapshot, not a git checkout)",
+   "source_claimed": "RuyiAI-Stack/llvm-project @ 542365c9 ('[RISCV][XAME] Add ZTT v0.6 matrix backend support (#36)', 2026-11-17)",
+   "git_commit_verifiable_locally": false,
+   "tarball": "/home/dw/AME_Dialect_env/ruyi-xame/ruyi-xame-542365c9.tar.gz",
+   "sha256": {
+    "clang": "56a6ef881bd84536... (see records/environment_snapshot.sha256)",
+    "ld.lld": "89f2acceba8d4e42...",
+    "llvm-objdump": "2529b82bcc199edd...",
+    "llvm-mc": "a18be853fa2f96ec...",
+    "tarball": "28b7b6b5efeefb62..."
+   },
+   "baseline_status": "OFFICIAL_BASELINE_CONFIRMED",
+   "baseline_caveat": "commit not verifiable via git locally (tarball snapshot without .git); binaries pinned by records/environment_snapshot.sha256"
+  },
+  "old_ruyi": {
+   "bin_dir": "/home/dw/AME_gem5-ztt/toolchain/install/bin",
+   "clang_version": "clang version 24.0.0git (https://github.com/OpenXiangShan/AME_llvm.git d51ccae5a8430cf11c91f5c1a562307e8fd3faf1)",
+   "sha256": {
+    "clang": "147c686e7f16df4f...",
+    "ld.lld": "a9500185dea478ac...",
+    "llvm-objdump": "9317cb20af954baf..."
+   }
+  },
+  "gem5": {
+   "binary": "/home/dw/AME_gem5-ztt/build/RISCV/gem5.opt",
+   "version": "25.1.1.1-dev",
+   "build_info": "compiled Nov 18 2026 03:44:44; BUILD_GPU=False BUILD_ISA=True",
+   "config": "/home/dw/AME_gem5-ztt/example/ame_config.py",
+   "sha256": {
+    "gem5.opt": "230da6a00e70d15c...",
+    "ame_config.py": "8f7b55f8c97f2eb1..."
+   },
+   "git_commit_verifiable_locally": false
+  },
+  "spec": {
+   "title": "Attached Matrix Extension (Ztt)",
+   "file": "/home/dw/AME_Dialect_testing/资料/Ztt-v0.6.pdf",
+   "sha256": "2314c35cbcbad11c0a846f5a4bedf8e345d40081fade17b12add9e38f1b81612"
+  },
+  "skill_note": "SKILL_CONTENT_UNAVAILABLE (not among available skills: opencode, report)",
+  "github": "NO_REMOTE_PERMISSION — remote repository NOT created; nothing faked",
+  "snapshot": {
+   "old_project_files_hashed": 10525,
+   "old_project_total_bytes_approx": "680 MB",
+   "baseline_snapshot_files": 233,
+   "baseline_snapshot_manifest_verified": "233/233 copied sha256 == original sha256"
+  }
+ },
+ "sources_sha256": {
+  "data/instruction_manifest.csv": "007582a0100a3931983b0b93fe311ac5c867b93aa097fce8c3f1a4f39685d61f",
+  "data/test_case_manifest.jsonl": "1988c1e5a0b2e0ce8e533c7b1cb715da08222818d05c0a7fdb808387229f5a48",
+  "data/test_case_manifest.phase3.jsonl": "1b83d2359b08af64dd1860c294e749b561b681128abc83390a1b26ca5bb6602c",
+  "data/stress_case_manifest.phase4.jsonl": "c6f36153755c8cded12c39c12eab6823a3cad624500d1f105cd369488e05351c",
+  "data/coverage_matrix.csv": "75aa9e0a00987a2e990317556a71a2603552d6fe2d98f0033cb53b29826e51db",
+  "data/datatype_support_matrix.final.csv": "47f95ae595bd85ca49c59ba265dff3e8b010c23bac87cac2d21fbb9bab43d202",
+  "data/mutant_manifest.jsonl": "4731ad87d81db3cfddb739f77ec0df37672179150946c6b67db11e6eb85812f2",
+  "data/mutant_mlir_dtype_final.jsonl": "91798a0279bba8e509fb653cc5524f6c508223a18c7765bcff5f74da17415ec5",
+  "data/mutant_summary.json": "9c394dfdc8db0e133f372ce9889c5bec9e04fec13a005bc9f175595d2bef8934",
+  "data/mutant_mlir_dtype_final_summary.json": "4281095b4964e0fa154cb83c820492ff106ac9f2727977181304602055ad6bc6",
+  "results/phase2_runs/r7-p2-20261207T032243Z/run_meta.json": "aea46ffd96f6caceda6ef0d8f82116cdc47f1ffd6ea9baed3c87d682758fffe5",
+  "results/phase4_runs/stress_v1/run_meta.json": "d83b93d4b2b3bbd992080260f2434c07f9282ac937359726703f77fdc2137dee",
+  "results/phase2_runs/r7-p2-20261207T032243Z/run_summary.json": "e21c3f1ee5dad927edbfaed5a01cabe4323fb99c663890a7160ba8a598361d79",
+  "results/phase4_runs/stress_v1/run_summary.json": "b6539d86977715e2202d213d09ee81a979dd74b3b00b6e52aa3e6a64c7e67429",
+  "records/environment_snapshot.json": "be1f31e8ae84a13e852a6da2587628c3bd37c26a111ded6748c4505e33fab0be",
+  "data/assoc_tree_observation.phase4.json": "a12b97621362eee9fb74575fac5197e0197dcfa86cead2ac3ab248fb5c551b07",
+  "data/mutant_minimal_counterexamples.json": "0f72f1e266ceb788048ad1ce63852704595110239b485ca5e1bd77e704f8f354",
+  "results/phase2_runs/r7-p2-cm-medium-20261207T111803Z/R7-001_fix_evidence.json": "bbd57eb498d0c67e2e0c29b0da6f8d722f17db278b9e691c3372460761bfda0e",
+  "results/phase6_isolation/R7-EXP-001/experiment.json": "ac5b19152d8d2eb25713e0f014af708872185f702221fd3f301c1feb2a1e4728",
+  "results/phase2_runs/r7-p2-cm-medium-20261207T111803Z/run_summary.json": "d7c9db1d34559707acc189cbcc071e4a53950bdfb14209c35f34739217efccc2",
+  "results/phase2_runs/r7-p2-cm-medium-20261207T111803Z/backend_compare.json": "c6881745bdc557a642450bee31da94fdc1ac1deff16900e40dfb526c3fbb1b4d",
+  "results/phase6_repro/buddy-mlir-issues/reproduction.json": "2b1f15f82559937a25907e572a26cc2902bb14051334ef8769ad961afaa5670b",
+  "results/phase2_runs/r7-p2-cm-medium-20261207T111803Z/oracle/oracle_mismatches.phase3.json": "10cf6c3b9f5a26a878d1a66a3b244317efb02aade55df9639e6e87c9d5ae19d2",
+  "results/phase2_runs/r7-p2-20261207T032243Z/stages.tsv": "515171f4f7c9104536fdedb2b4aeb06cab7048c56316a30ac3dd3084f27e32ee",
+  "results/phase4_runs/stress_v1/stages.tsv": "1686cd78aee677ddde99578b7b89d970441d8c77e7f4695cedc344a4bf76c7d0"
+ },
+ "cross_source_checks": {
+  "n": 48,
+  "failed": [],
+  "checks": [
+   {
+    "check": "phase-2 manifest rows == phase-3 manifest rows",
+    "ok": true,
+    "detail": "(1258, 1258)"
+   },
+   {
+    "check": "phase-2 statuses (INCONCLUSIVE pre-oracle) all became PASS in phase 3",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "check": "oracle PASS total == phase2 PASS + phase4 PASS",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "check": "every executed case has gem5_rc == 0",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "check": "no trap anywhere (phase2 + phase4)",
+    "ok": true,
+    "detail": "({'None': 1258}, {'None': 2322})"
+   },
+   {
+    "check": "20 instructions designed == executed == oracle_pass",
+    "ok": true,
+    "detail": "20"
+   },
+   {
+    "check": "sum of per-instruction phase2 cases == 1258",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "check": "sum of per-instruction phase4 cases == 2322",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "check": "Ruyi-ELF runs (3) == Buddy link FAIL (3) == DIFF_FUNC (3)",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "check": "function-level IDENTICAL + DIFF_FUNC == comparisons",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "check": "one .ll <=> exactly one (buddy.o, ruyi.o) pair across all 3580 cases (deterministic backends)",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "check": "distinct .ll == 232 (190 phase-2 + 184 phase-4, overlap 142)",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "check": "dtype matrix: SPEC_SUPPORTED + SPEC_UNSUPPORTED == rows",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "check": "dtype matrix: GEM5_SUPPORTED == SPEC_SUPPORTED (no toolchain-unsupported spec cell)",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "check": "dtype matrix: every SPEC_UNSUPPORTED cell is accepted by the verifier, lowering and both backends too (no toolchain stage diagnoses an unsupported dtype combination; only gem5 reports it through UN=1) -> toolchain-diagnosed cells == 0",
+    "ok": true,
+    "detail": "{'dialect_verifier': {'DIALECT_ACCEPTED': 30}, 'lowering_intrinsic': {'LOWER_SUPPORTED': 30}, 'buddy_backend': {'BACKEND_SUPPORTED': 30}, 'ruyi_backend': {'BACKEND_SUPPORTED': 30}, 'assembler': {'buddy.s->oldRuyi rc=0; ruyi.s->newRuyi rc=0': 30}, 'gem5_runtime': {'UNSUPPORTED(UN=1)': 30}}"
+   },
+   {
+    "check": "negative cases == SPEC_UNSUPPORTED data cells observed as AMESTATUS_ONLY (20)",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "check": "model-level mutants 388 all KILLED",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "check": "MLIR-level 56 KILLED + 60 EQUIVALENT == 116",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "check": "tri pairs == 20708",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "check": "bug index has R7-001..R7-006",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "check": "all_runs input_integrity / trace_dut_hits / gem5_rc are the sum of the two runs and each partitions all 3580 cases",
+    "ok": true,
+    "detail": "{'input_integrity': {'True': 3570, 'N/A_NO_INPUTS': 10}, 'trace_dut_hits': {'1': 3580}, 'gem5_rc': {'0': 3580}, 'status': {'PASS': 3580}}"
+   },
+   {
+    "check": "profile / opt-level dimension sizes are read from by_profile / by_opt_level (the report's 'exactly one value each' is conditional on them)",
+    "ok": true,
+    "detail": "(1, 1)"
+   },
+   {
+    "check": "run_summary.n == manifest rows (phase2 1258, phase4 2322) and run_id matches",
+    "ok": true,
+    "detail": "(1258, 2322)"
+   },
+   {
+    "check": "all toolchain stage exit codes are 0 in both stages.tsv (no timeout / tool failure)",
+    "ok": true,
+    "detail": "({}, {})"
+   },
+   {
+    "check": "phase-2 elapsed_s in run_summary (114.4) equals the figure printed in the Phase-2 report",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "check": "FP_ASSOC_SET non-trivial sets: phase2 1 of 138, phase4 29 of 120 (as registered in the Phase-3/4 reports)",
+    "ok": true,
+    "detail": "(1, 29)"
+   },
+   {
+    "check": "every oracle tolerance policy is NONE or unset (no tolerance introduced or relaxed)",
+    "ok": true,
+    "detail": "({'NONE': 1258}, {'null (field not set)': 2322})"
+   },
+   {
+    "check": "Phase-4 non-trivial association lines in the oracle manifest (70) == lines analysed in assoc_tree_observation.phase4.json",
+    "ok": true,
+    "detail": "(70, 70)"
+   },
+   {
+    "check": "OBS-1: left-deep tree matches every one of the 70 non-trivial lines, is the only match on 8, 0 counter-examples",
+    "ok": true,
+    "detail": "(8, 0)"
+   },
+   {
+    "check": "MLIR EQUIVALENT proofs split 48 bit-move + 4 id i32<->u32 + 8 integer add == 60 (as argued in Phase 5)",
+    "ok": true,
+    "detail": "{'pure_bit_move': 48, 'id_i32_u32': 4, 'integer_add': 8, 'total': 60, 'all_have_reason': True}"
+   },
+   {
+    "check": "mutation test set 1226 + 2322 == 3548 == Phase-2 positive cases (1258 - 20 negative - 12 round-trip) + Phase-4 cases",
+    "ok": true,
+    "detail": "{'phase2': 1226, 'phase4': 2322}"
+   },
+   {
+    "check": "oracle harness self-test figures (5373 injected = 5373 detected, 100/100 contract) occur consistently in the Phase-3 report",
+    "ok": true,
+    "detail": "{'script': 'tests/reference/check_harness_discrimination.py', 'script_note': 'Phase 3; not re-run in Phase 7', 'source': 'records/phase_reports/03_phase_report.md (file table row 8 and conclusion 4)', 'valid_mutations_injected': ['5373'], 'valid_mutations_detected_over_total': [['5373', '5373']], 'contract_violations_detected_over_total': [['100', '100']], 'positive_cases_covered': ['1238'], 'cont"
+   },
+   {
+    "check": "R7-001 isolation: the 3 subjects are exactly the historical DIFF_FUNC cases; arm A (default) fails to link, arm B (--code-model=medium) links; all predictions hold",
+    "ok": true,
+    "detail": "{'subjects': ['R7-mcolshift_ew_x-i32.random0', 'R7-mcolshift_ew_x-u32.random0', 'R7-mrowshift_ew_x-f32.random0'], 'n_controls': 3, 'arm_A_link_rc': {'R7-mcolshift_ew_x-i32.random0': 1, 'R7-mcolshift_ew_x-u32.random0': 1, 'R7-mrowshift_ew_x-f32.random0': 1}, 'arm_B_link_rc': {'R7-mcolshift_ew_x-i32.random0': 0, 'R7-mcolshift_ew_x-u32.random0': 0, 'R7-mrowshift_ew_x-f32.random0': 0}, 'predictions': "
+   },
+   {
+    "check": "R7-001 post-fix rerun: n == number of subjects, every function verdict IDENTICAL, every oracle PASS, in a NEW run directory",
+    "ok": true,
+    "detail": "({'run_id': 'r7-p2-cm-medium-20261207T111803Z', 'n': 3, 'runner_status': {'COMPILED_RUN': 3}, 'probes': 3, 'function_verdicts': {'IDENTICAL': 3}, 'section_verdicts': {'DIFF_SIZE': 3}, 'oracle_counts': {'PASS': 3}, 'fix_evidence': 'buddy-llc code model; buddy.ll / ruyi.o / ruyi.s / runtime glue / gem5 binary+config are byte-identical to the historical run'}, ['R7-mcolshift_ew_x-i32.random0', 'R7-mc"
+   },
+   {
+    "check": "R7-REPRO-01: every compile-time hypothesis for the 4 upstream issues held; scope is compile-time only",
+    "ok": true,
+    "detail": "{'H01': True, 'H02': True, 'H03a': True, 'H03b': True, 'H04a': True, 'H04b': True}"
+   },
+   {
+    "check": "Phase-2 UN_OBSERVED cases == the negative (AMESTATUS_ONLY) cases (the runner marks exactly those unobserved)",
+    "ok": true,
+    "detail": "({'COMPILED_RUN': 1238, 'UN_OBSERVED': 20}, 20)"
+   },
+   {
+    "check": "Phase 2 has no numeric historical expectation: every json_expected_match is N/A_NO_NUMERIC_EXPECTED_IN_PHASE2 (so the oracle is the FIRST numeric expectation)",
+    "ok": true,
+    "detail": "{'N/A_NO_NUMERIC_EXPECTED_IN_PHASE2': 1258}"
+   },
+   {
+    "check": "Phase-3 harness self-test: contract violations detected == negative cases x violation kinds, and the negative-case count equals Phase 2's",
+    "ok": true,
+    "detail": "([['20', '5']], [['100', '100']], 20)"
+   },
+   {
+    "check": "every case of both runs has shape 4x4 (the corpus is single-shape; other shapes are NOT tested)",
+    "ok": true,
+    "detail": "{'4x4 (N=4, AME_NELEM=16, unit=32)': 1258, '4x4 (N=4)': 2322}"
+   },
+   {
+    "check": "FP_ASSOC_SET oracle enumerates 5 binary trees over 4 leaves (Catalan(3)); the report says '5-tree association set'",
+    "ok": true,
+    "detail": "(5, 5)"
+   },
+   {
+    "check": "round-trip chain cases excluded from the mutation test set == 12 (as registered in Phase 5)",
+    "ok": true,
+    "detail": "(12, 12)"
+   },
+   {
+    "check": "old-project hash list has 10525 entries (the figure quoted by every phase report)",
+    "ok": true,
+    "detail": "10525"
+   },
+   {
+    "check": "the 20 hand-written MLIR files of the old project are all element type i32 (checked for the report's section 2)",
+    "ok": true,
+    "detail": "R7_Manual_AME_Dialect_Probes/mlir/6.*.mlir"
+   },
+   {
+    "check": "Phase-4 manifest leaves tolerance_policy unset AND its recorded oracle_method words are a subset of the Phase-2 words (no hidden tolerance field; the Phase-4 label EXACT_BITWISE does NOT say whether FP special values were compared -- see the normalised vocabulary)",
+    "ok": true,
+    "detail": "{'EXACT_BITWISE': 2202, 'FP_ASSOC_SET': 120}"
+   },
+   {
+    "check": "Phase-4 oracle-method labels normalised from status_reason == phase4_oracle_method_split summed over the final dtype matrix's data rows (independent source)",
+    "ok": true,
+    "detail": "({'EXACT_BITWISE+FP_SPECIAL': 866, 'EXACT_BITWISE': 1336, 'FP_ASSOC_SET': 120}, {'EXACT_BITWISE': 1336, 'EXACT_BITWISE+FP_SPECIAL': 866, 'FP_ASSOC_SET': 120})"
+   },
+   {
+    "check": "the final dtype matrix double-counts Phase-4 cases: sum over ALL rows == data rows + the INDEX (ms2) rows' cases (2422 == 2322 + 100); each of the 6 INDEX rows equals the manifest cases of (instruction, matrix dtype, index dtype) and is a subset already contained in the data row",
+    "ok": true,
+    "detail": "(2422, 100, True)"
+   },
+   {
+    "check": "every Phase-4 FP-dtype case labelled EXACT_BITWISE carries the NaN/Inf/signed-zero status_reason (866); no integer-dtype case does",
+    "ok": true,
+    "detail": "(866, 866)"
+   },
+   {
+    "check": "normalisation changes no Phase-2 label (Phase 3 already used EXACT_BITWISE+FP_SPECIAL)",
+    "ok": true,
+    "detail": "({'EXACT_BITWISE': 668, 'EXACT_BITWISE+FP_SPECIAL': 432, 'AMESTATUS_ONLY': 20, 'FP_ASSOC_SET': 138}, {'EXACT_BITWISE': 668, 'EXACT_BITWISE+FP_SPECIAL': 432, 'AMESTATUS_ONLY': 20, 'FP_ASSOC_SET': 138})"
+   }
+  ]
+ }
+}

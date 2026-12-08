@@ -771,3 +771,33 @@
 - 在**已提交状态**重跑：`check_phase5_closeout.py` **39/39**（4 条 git 断言逐条 PASS；HEAD 中 `run_phase2.py` 的 blob == pin `87d59db7ae1e0adac71ac80d8bbc8388f1b413f3`）；`check_phase_errata.py` 三个清单均与注册一致（phase3 FAILED=2、phase4 0、phase5 3）；旧项目 10525 / 环境 15 哈希 rc=0；历史 run `r7-p2-20261207T032243Z`、`data/`、`tests/` 零改动；无 `__pycache__` 残留。
 - 本节本身是一次仅含 WORKLOG 追加的小提交（append-only）。
 - **停点不变**：按任务书 §8 停在 Phase 6，等待用户人工检查后再进入 Phase 7。
+
+## 2026-12-08 — Phase 7：统计、复核与报告（只从已有数据计算；无 gem5；历史文件零改动）
+
+### Phase 7-0 口径与数据源（D-058）
+- 一切数字从原始 manifest / run_meta / result.json 程序计算：`src/reporting/build_final_stats.py` → `data/final_stats.json`，内置 **48 条跨来源核对全部通过**（不一致即非零退出）。本阶段被核对拦下并改正的事实错误 1 处（把重跑的 runner 状态当 Oracle 状态，见 D-059 (d)）；被 `check_final_report.py` 拦下的硬写数字若干处，均改为数据驱动。
+- 报告 `src/reporting/render_final_report.py` → `records/phase_reports/07_phase_report.md` + `.en.md`（同一 JSON 渲染，**各 585 行**，§0–§12）。`scripts/check_final_report.py`：中英文数字多重集相等、数字可追溯 → **ALL OK**；`--selftest` 7/7 对照检出。曾被它拦下的中英差异 1 处（“第 1–14 条”的范围连字符在英文中被排除），两边改为“1 到 14 / 1 to 14”。
+
+### Phase 7-1 §19 交付物（14 个路径；此前全部缺失，D-058 盘点）
+- `src/reporting/build_deliverables.py` 程序导出 13 个文件：`docs/{backend_architecture,ruyi_xame_environment,dual_backend_methodology,backend_comparison_results,gem5_end_to_end}.md`、`data/{backend_compatibility_matrix.csv,backend_run_manifest.jsonl}`、`scripts/{run_dual_backend,run_ruyi_gem5,compare_backend_objects,verify_ownership}.sh`、`records/{07_ruyi_backend_integration,08_dual_backend_regression}.md`；`results/backend_compare/`、`results/ruyi_gem5/` 两个目录已存在。全部内容来自 run_meta / manifest / stats，无手敲数字；每个文件非空否则非零退出。
+- 4 个 `.sh` 为现有 Python 流程的薄封装（路径显式环境变量、唯一输出目录、环境快照 + 输入输出 hash + 日志、失败阶段非零、不吞 stderr）。**Phase 7 不运行其中 3 个**（会重跑测试）；`verify_ownership.sh` 只读，实跑一次 3580/3580 OK、同目录二次写入被拒 rc=2。
+- 本阶段自身错误（已修）：生成器中凭记忆假定的字段名（`ruyi_ir` / `max_cases_per_ll` / `phase4_distinct`）与真实键不符 → 改为运行前先 `print` 真实键再写；两处列表嵌套括号层级错误。
+
+### Phase 7-2 §12 / §22 完成标准逐项核对
+- `scripts/check_completion.py` → `records/phase_reports/07_completion_checklist.md`：**MET 8 / PARTIAL 14 / NOT_MET 0**（22 条）。每条 PARTIAL 都带限制文本并与报告 §12 对应。负对照 387/388 witness → NOT_MET rc=1。
+- 初版含 `or True`、`if False else` 永真检查，运行前自查发现并全部改真；4 处因字段 / 路径假设错误报的 NOT_MET 逐一核实为脚本错而非数据错（`witnesses` 是字典；后端 verdict 覆盖两个 run 共 3580；Phase 0/1 报告在 `records/` 根目录）。
+
+### Phase 7-3 close-out 检查器（`scripts/check_phase5_closeout.py`）
+- `ALLOWED_ADDED` 显式加 Phase 7 四个前缀；匹配器由 `startswith` 收紧为“目录前缀 / run_id 前缀 / 精确相等”并内联自检——负对照发现原实现对 `.bak` / `.jsonx` 近似名放行（Phase 7 之前即存在的漏洞）；新增 4 个包装器的 `bash -n` / 无参拒绝 / 无 `|| true` `2>/dev/null` / 可执行位检查（先误报注释里的字面串，改为只看非注释行；三个负对照各被抓）。当前 **41/41，rc=0**。
+
+### 本阶段新增 / 修改文件
+- 新增：`src/reporting/{build_final_stats,render_final_report,build_deliverables}.py`、`data/final_stats.json`、`data/backend_compatibility_matrix.csv`、`data/backend_run_manifest.jsonl`、`docs/` 5 份、`scripts/{check_final_report,check_completion}.py`、`scripts/` 4 个 `.sh`、`records/07_ruyi_backend_integration.md`、`records/08_dual_backend_regression.md`、`records/phase_reports/07_phase_report.md`、`07_phase_report.en.md`、`07_completion_checklist.md`。
+- 修改：`scripts/check_phase5_closeout.py`（允许列表 + 匹配器 + 包装器检查）、`records/decisions.md`（追加 D-059）、`records/WORKLOG.md`（本条）。
+- **历史文件：零改动**。dtype 矩阵、各阶段 manifest、`results/` 下已提交 run、Phase 0–6 报告均未触碰。
+
+### 测试数量与状态（本阶段未新增测试运行；以下为对已有结果的统计口径）
+- 用例 3580（Phase 2 1258 + Phase 4 2322），Oracle PASS 3580；20 指令全部有设计 / 执行 / PASS；coverpoint 87/87。变异：模型层 388/388 KILLED（分母 388，score 1.0）；MLIR M-DTYPE-01 KILLED 56 / EQUIVALENT 60（分母 56，score 1.0）；M-DTYPE-02 UNRESOLVED。双后端函数级 IDENTICAL 3577 / DIFF_FUNC 3（覆盖 232 份不同 `.ll`）。
+- 失败 / inconclusive：Oracle FAIL 0；R7-001 VERIFIED（历史 3 例 DIFF_FUNC 不改写，修复后重跑另存新目录）；R7-002 INVALIDATED；R7-003…006 CONFIRMED（仅编译期）。待复核 3 项（Phase 6 停点）继续开放。
+
+### 旧文件哈希复核 / 提交前核对
+- 提交前执行：旧项目 10525 文件 `sha256sum -c`、环境 15 哈希、`check_phase_errata.py`、`check_phase5_closeout.py`、`__pycache__` 清理；结果见下一节提交后复核。

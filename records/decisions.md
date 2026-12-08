@@ -558,3 +558,31 @@
 - gem5 选左深树的原因、是否与硬件 RTL 一致：**UNKNOWN**。本工作区无硬件 / RTL 数据，**不得**把 gem5 的选择外推为真实硬件行为。下游注意（非缺陷）：以 gem5 为位级参考对比真实硬件 FP reduce 必须沿用集合比较（`FP_ASSOC_SET`）。
 - close-out 检查脚本的 git 断言显式扩展（不变量不放宽）：允许的 `M` **仅** `src/runner/run_phase2.py`，且该文件内容被**钉到已审查的 git blob id**（`87d59db7ae1e0adac71ac80d8bbc8388f1b413f3`，pin 经程序核对 == 暂存 == 工作树）——runner 日后任何改动都使检查 FAIL，须显式复审；允许新增前缀增加 `results/phase6_repro/` 与 `results/phase2_runs/r7-p2-cm-medium-`；`data/` / `results/` / `tests/` 下任何 M / D 仍然 FAIL。真实仓库 **39/39**。负向对照（临时克隆，**每次运行前用 `cmp` 确认被测脚本为工作树版本**）：正对照 39/39；已提交的 Phase-3 数据修改 → FAIL；runner 多改一行 → FAIL；第二个被修改的跟踪文件 → FAIL；带历史 run_id 前缀的杂散目录 → FAIL；删除已提交的 Phase-5 结果文件 → FAIL；工作树覆盖 Phase-5 结果文件 → FAIL。**第一轮对照无效**，如实记录：NEG 1 之后的 `git checkout 61ff420b6 -- .` 把被跟踪的检查脚本悄悄回退成旧版（NEG 2–5 跑的是旧脚本，对新断言无证明力），且 NEG 5 的 `git rm` 因路径不存在而失败、被 `2>/dev/null` 吞掉，“删除”场景根本未发生——我一度把 FAIL=2 误读为“删除被拒”。第二轮逐项修正后才成立。这正是 Phase 6 提交后复核时记下的同一条教训的再犯，已入 WORKLOG。
 - 决策人：OpenCode（范围解读与分类判断）；用户决定“都执行”。日期：2026-12-07。状态：CLOSED（三项执行完毕，证据已归档；**停在 Phase 6，等待用户人工检查后再进入 Phase 7**——任务书 §8 每阶段后的人工检查要求）。待用户复核项：R7-003 / R7-004 的 §18 分类；R7-002 的状态词汇；是否提交 4 个上游 issue。
+
+## D-058 — Phase 7 启动：统计口径、§19 缺失交付物的补齐方式、历史 run 不改写
+
+- 触发：用户 2026-12-08 “开始 Phase 7 吧”。Phase 6 停点的三项待复核（R7-003 / R7-004 的 §18 分类、R7-002 状态词汇、是否提交上游 issue）**未收到复核意见**，用户直接指示进入 Phase 7——视为对 Phase 6 结果的接受，但三项在最终报告中**继续列为待复核项**，不因进入 Phase 7 而视为已确认。
+- Phase 7 的计算性质：**只从已有数据计算**，不重跑 gem5（延续 Phase 5 / D-057 约束：不重新运行已有测试、不修改历史文件、不覆盖已有结果）。所有新增文件位于此前为空的 `src/reporting/`、新文件 `data/final_stats.json`、新文档。
+- 统计方式（§7 Phase 7 十项 + §18 Phase 7 补充）：`src/reporting/build_final_stats.py` 从原始 manifest 计算 → `data/final_stats.json`；内置跨来源核对（不一致即非零退出）；报告由 `render_final_report.py` 从同一 JSON 渲染中 / 英两版（§20.1 第 4 条“两版一致”由**同一数据源**结构性保证，再由 `check_final_report.py` 独立核对）。任何数字不手敲。
+- **IR 多样性（本阶段新发现的报告限制）**：`.ll` 由 (指令, dtype, 索引 dtype, 操作数契约) 决定，激励在 `inputs.json` 而不在 IR 中 → 3580 次后端比较只覆盖 **232 份不同 `.ll`**（Phase 2 190 / Phase 4 184 / 重叠 142），最大一份 `.ll` 被 102 个用例共享；同一 `.ll` 总产出同一对 (buddy.o, ruyi.o)（0 例外）。§18 的“双后端有效比较数”按用例计 3580，但报告**必须并列**写明 232 份不同 IR，不得把 3580 当作独立 IR 数。
+- **§19 交付物缺失（本阶段盘点发现，此前任何阶段与决策均未处理）**：`docs/{backend_architecture,ruyi_xame_environment,dual_backend_methodology,backend_comparison_results,gem5_end_to_end}.md`、`data/{backend_compatibility_matrix.csv,backend_run_manifest.jsonl}`、`scripts/{run_dual_backend,run_ruyi_gem5,compare_backend_objects,verify_ownership}.sh`、`records/{07_ruyi_backend_integration,08_dual_backend_regression}.md` 共 14 个路径全部不存在。处理原则：
+  - 数据 / 表格部分**程序导出**自 Phase 2 / 4 manifest 与 run_meta（不手敲）；
+  - 文字部分**只陈述有记录的事实**，每条指向证据路径；
+  - 4 个 `.sh` 为现有 Python 流程的薄封装，满足 §19 脚本条款（路径显式、唯一输出目录、记录命令 / hash、失败非零、不吞 stderr）。**本阶段不实际运行它们重跑 gem5**（违反“不重跑”约束），仅做语法与参数解析自检，并在文档中如实标注“Phase 7 未执行，历史运行由 `src/runner/run_phase2.py` 完成”；
+  - 若某项文档内容无证据支撑，写 `UNKNOWN` / `NOT_VERIFIED`，不补造。
+- close-out 检查脚本的允许新增前缀须再次**显式扩展**（含负向对照）后才能提交 Phase 7 文件——不变量不放宽，仅显式登记新前缀。
+- `lean-performance-coding` skill：本会话可用 skill 列表仅 `opencode`、`report`，工作区 `docs/` 无该 skill 内容 → 沿用 `SKILL_CONTENT_UNAVAILABLE`（§20.1 第 1 条），不虚构规则。
+- 决策人：OpenCode（方法与范围）；用户指示进入 Phase 7。日期：2026-12-08。状态：OPEN（Phase 7 执行中）。
+
+## D-059 — Phase 7 执行中的五项数据发现、close-out 检查器的显式扩展与允许列表匹配器的收紧
+
+- 触发：Phase 7 统计脚本 `src/reporting/build_final_stats.py` 的跨来源核对（48/48）在把历史 manifest 的原始字段逐项对照时，暴露出以下**历史数据本身的性质**。它们不是新错误，但最终报告必须按真实口径陈述；历史矩阵 / manifest / 阶段报告**不改写**（延续“不修改历史文件”约束），只在本决策与最终报告中登记。
+- **(a) Phase 4 manifest 的方法标签**：FP 特殊值比较被记为 `EXACT_BITWISE`（`status_reason` 里写明 NaN / Inf / 有符号零）。最终报告按 **EXACT_BITWISE+FP_SPECIAL** 归一化呈现；Phase 4 原始记录 EXACT_BITWISE 2202 / FP_ASSOC_SET 120 → 归一化 1336 / 866 / 120；两阶段合计 2004 / 1298 / 258 / 20（AMESTATUS_ONLY）= 3580。
+- **(b) 最终 dtype 矩阵的 Phase 4 列重复计数**：6 个 `INDEX (ms2)` 行（100 例）是数据行的子集，按全行求和 2422 ≠ 2322 个用例。历史矩阵不重写；报告与 `check_completion.py` 均按**数据行**计 2322。
+- **(c) 30 个 SPEC_UNSUPPORTED 格被静默接受**：dialect verifier / lowering / 两个后端 / 汇编器**全部接受**（0 个被工具链诊断），只有 gem5 以 `amestatus.UN=1` 报告。即“规范不支持”与“工具链不支持”在本项目中**不同时成立**——报告的七类区分按此如实写：这 30 格属“规范不支持、工具链接受、gem5 报告 UN=1”，不得写成工具链不支持。
+- **(d) 报告中的每个数字必须程序来源**：由 `scripts/check_final_report.py` 强制（中英文数字多重集相等 + 可追溯到 `final_stats.json` / 证据文件 / 显式推导；`--selftest` 7 个对照全部检出）。本阶段多次被该核对拦下硬写数字（如 R7-001 行、`UN_OBSERVED` 行），均改为数据驱动。**执行中的一次事实错误**：曾把修复后重跑的 `run_summary.status`（runner 状态 `COMPILED_RUN`）当成 Oracle 状态；跨来源核对拦下后改为读 `oracle/oracle_mismatches.phase3.json`（PASS 3）。教训：runner 状态、Oracle 状态、两种后端比较是三件不同的事，必须分开记录。
+- **(e) profile / opt-level 单值**：按 `len(by_profile)` / `len(by_opt_level)` 条件渲染，不写“唯一的 profile”这种未经核对的断言。
+- **close-out 检查器（`scripts/check_phase5_closeout.py`）**：(1) `ALLOWED_ADDED` **显式**加入 Phase 7 的四个前缀（`src/reporting/`、`data/final_stats.json`、`data/backend_compatibility_matrix.csv`、`data/backend_run_manifest.jsonl`），不做目录通配；(2) **收紧**匹配器——原实现用 `startswith` 匹配所有前缀，负对照发现 `data/final_stats.json.bak` / `.jsonx`、`datatype_support_matrix.final.csv.bak` 这类近似名会被放过（Phase 7 之前对 `datatype_support_matrix.final.csv` 就已存在此漏洞，此前未被发现）。现在：以 `/` 结尾 = 目录前缀；run_id 前缀（`RUN_ID_PREFIXES`）= 其下恰好一层目录分量；其余**精确相等**。匹配器自带 7 接受 / 11 拒绝的内联自检（每次运行都跑）。（3）新增对 4 个 §19 包装脚本的检查：`bash -n`、无参拒绝（非零 + usage）、代码行无 `|| true` / `2>/dev/null`、可执行位——此前包装脚本头注释声称的“已自检”并无脚本支撑，现已有。负对照（临时克隆）：5 个探针全部被抓、rc=1；代码行 `|| true`、`2>/dev/null`、去可执行位各被抓；运行前后 `cmp` 确认检查器未被改动。该脚本不在任何历史 sha256 列表中，无需 errata 登记。
+- `scripts/check_completion.py`（新）：§12 的 12 条 + §22 的 10 条逐项绑定机器可核验的证据，判定 MET / PARTIAL / NOT_MET；任何 NOT_MET 非零退出；PARTIAL 必须带已登记的限制文本。结果 **MET 8 / PARTIAL 14 / NOT_MET 0**。负对照：把 witness 数改坏（387/388）→ NOT_MET、rc=1。**本阶段自身错误**：初版含 `or True` / `if False else` 这类永真“检查”，运行前自查发现并全部改为真检查。
+- `scripts/verify_ownership.sh` 是 4 个包装器中唯一只读的（不碰 gem5 / 工具链），对已提交的 `result.json` 实跑一次：**3580 条记录 0 条不 OK**，第二次写同一目录被拒（rc=2）。其余 3 个包装器 Phase 7 **未执行**（会重跑测试，违反约束）。
+- 决策人：OpenCode。日期：2026-12-08。状态：CLOSED（各项已落实到最终报告与检查脚本；提交前复核见 WORKLOG）。
