@@ -1,6 +1,6 @@
 # AME R7 最终报告 — 20 条指令正确性、边界覆盖与语义变异测试（Buddy-MLIR / Ruyi 双后端，gem5 执行，独立 Oracle）
 
-> 工作区：`/home/dw/AME_Dialect_verification_v2`。任务书：`OPENCODE_TASK_SPEC_AME_R7_MUTATION_TESTING_v1.1.md`（sha256 `65fe7ac6a99e998d…`）。 本报告的**每一个数字**都由 `src/reporting/build_final_stats.py` 从原始 manifest 与运行记录计算（输出 `data/final_stats.json`，内置 49 项跨来源核对全部通过）， 再由 `src/reporting/render_final_report.py` 渲染；没有任何数字是手工填写的。英文版：`records/phase_reports/07_phase_report.en.md`， 两版由同一数据源渲染，`scripts/check_final_report.py` 核对两版数字集合相等。
+> 工作区：`/home/dw/AME_Dialect_verification_v2`。任务书：`OPENCODE_TASK_SPEC_AME_R7_MUTATION_TESTING_v1.1.md`（sha256 `65fe7ac6a99e998d…`）。 本报告的**每一个数字**都由 `src/reporting/build_final_stats.py` 从原始 manifest 与运行记录计算（输出 `data/final_stats.json`，内置 51 项跨来源核对全部通过）， 再由 `src/reporting/render_final_report.py` 渲染；没有任何数字是手工填写的。英文版：`records/phase_reports/07_phase_report.en.md`， 两版由同一数据源渲染，`scripts/check_final_report.py` 核对两版数字集合相等。
 >
 > 写作要求（§20.1 第 1 条）：`lean-performance-coding` skill 在本会话不可用（`SKILL_CONTENT_UNAVAILABLE`，见 `records/environment_snapshot.json`），本报告未虚构该 skill 的规则。
 
@@ -11,7 +11,7 @@
 3. **双后端**：Buddy 与 Ruyi 在 3,580 次比较（**232 份不同 `.ll`**）上函数级机器码 3,577 IDENTICAL + 3 DIFF_FUNC；3 个 DIFF_FUNC 是历史 run 的 R7-001 三例，修复后重跑为 IDENTICAL。
 4. **语义变异**：模型层 388 / 388 = 1.0000；MLIR 层 56 / 56 = 1.0000（两层分开报告，分母均排除 EQUIVALENT / STILLBORN / INCONCLUSIVE / UNRESOLVED）。
 5. **“通过”的边界**：20 个负向 PASS 是契约检查；Phase 2 的 FP_ASSOC_SET 有 137 / 138、Phase 4 有 91 / 120 个用例的集合全是单值（等价于精确比较）； 双后端一致**不是**正确性证明；单次 gem5 PASS **不是**全面覆盖的证明。
-6. **dtype 矩阵的三条读法事实**（详见 §7、§9）：30 个规范不支持的 dtype 格被工具链各层**静默接受**，只有 gem5 以 `amestatus.UN=1` 报告；Phase 4 manifest 的比较方法标签 `EXACT_BITWISE` 实际涵盖 866 个含 NaN / Inf / ±0 的比较（标签口径与 Phase 2 不同，报告已归一）；最终 dtype 矩阵的 Phase 4 列含 6 个 `INDEX (ms2)` 子集行，**全行求和会双计**（2422 ≠ 2322）。
+6. **dtype 矩阵的三条读法事实**（详见 §7、§9）：30 个规范不支持的 dtype 格被工具链各层**静默接受**，只有 gem5 以 `amestatus.UN=1` 报告；Phase 4 manifest 的 `EXACT_BITWISE` 包含 866 个逐位比较的浮点用例（方法标签已归一，不是特殊值实际命中数）；最终 dtype 矩阵的 Phase 4 列含 6 个 `INDEX (ms2)` 子集行，**全行求和会双计**（2422 ≠ 2322）。
 
 ## 1. 项目目标与 R7 测试范围
 
@@ -134,10 +134,10 @@
 lower:       buddy-opt <input.with-ownership.mlir> --lower-ame --expand-strided-metadata --convert-arith-to-llvm --finalize-memref-to-llvm --convert-func-to-llvm=use-bare-ptr-memref-call-conv --reconcile-unrealized-casts -o lowered.mlir
 translate:   buddy-translate --buddy-to-llvmir lowered.mlir -o buddy.ll
 buddy_llc:   buddy-llc buddy.ll -filetype=asm -mtriple=riscv64 -target-abi=lp64d -mattr=+m,+xame,+xame-gem5 -o buddy.s
-assemble:    <old-Ruyi> clang --target=riscv64-unknown-elf -march=rv64gcv_boscztt -mboscztt-profile=ame-gem5 -mabi=lp64d buddy.s -c -o buddy.o
+assemble:    <old-Ruyi> clang --target=riscv64-unknown-elf -march=rv64gcv_boscztt -mboscztt-profile=ame-gem5 -mabi=lp64d buddy.clang.s -c -o buddy.o
 ruyi_ir:     <new-Ruyi> clang --target=riscv64-unknown-elf -march=rv64gc_xame -Xclang -target-feature -Xclang +xame-gem5 -mabi=lp64d -mcmodel=medany -O2 -Wno-override-module -x ir -S buddy.ll -o ruyi.s
 ruyi_asm:    <new-Ruyi> clang --target=riscv64-unknown-elf -march=rv64gc_xame -Xclang -target-feature -Xclang +xame-gem5 -mabi=lp64d ruyi.s -c -o ruyi.o
-link:        <old-Ruyi> clang -O2 -g -Wall -Wextra -Werror -ffreestanding -fno-builtin -mcmodel=medany -fno-unwind-tables -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections -fno-vectorize -fno-slp-vectorize -DCASE_CUSTOM -I/home/dw/AME_gem5-ztt/example/common/include -I/home/dw/AME_Dialect_testing/isa /home/dw/AME_gem5-ztt/example/common/crt0.S /home/dw/AME_gem5-ztt/example/common/runtime.c /home/dw/AME_Dialect_testing/isa/main.c /home/dw/AME_Dialect_testing/isa/trap.S buddy.o -fuse-ld=lld -nostdlib -static -Wl,-T,/home/dw/AME_gem5-ztt/example/common/link.ld -Wl,--gc-sections -Wl,--build-id=none -o probe.elf
+link:        <old-Ruyi> clang --target=riscv64-unknown-elf -march=rv64gcv_boscztt -mboscztt-profile=ame-gem5 -mabi=lp64d -O2 -g -Wall -Wextra -Werror -ffreestanding -fno-builtin -mcmodel=medany -fno-unwind-tables -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections -fno-vectorize -fno-slp-vectorize -DCASE_CUSTOM -I/home/dw/AME_gem5-ztt/example/common/include -I/home/dw/AME_Dialect_testing/isa /home/dw/AME_gem5-ztt/example/common/crt0.S /home/dw/AME_gem5-ztt/example/common/runtime.c /home/dw/AME_Dialect_testing/isa/main.c /home/dw/AME_Dialect_testing/isa/trap.S -I <case-dir> <case-dir>/check.c <selected.o> -fuse-ld=lld -nostdlib -static -Wl,-T,/home/dw/AME_gem5-ztt/example/common/link.ld -Wl,--gc-sections -Wl,--build-id=none -o <selected.elf>
 gem5:        gem5.opt -d <m5out> --debug-flags=Exec --debug-file=exec.log /home/dw/AME_gem5-ztt/example/ame_config.py --cpu minor --mem-size 128MiB --cmd <elf>
 ```
 
@@ -151,10 +151,10 @@ gem5:        gem5.opt -d <m5out> --debug-flags=Exec --debug-file=exec.log /home/
 
 ## 5. 双后端机器码比较（§18 Phase 7 补充）
 
-**方法**（`scripts/compare_backends.py`，对两个对象独立解析 ELF、不依赖反汇编器给出 verdict；§14.3 四档）：
+**方法**：`scripts/compare_backends.py` 解析 ELF，离线复核由 `scripts/backend_verdict.py` 细分历史差异。
 
-- 函数级（`backend_compare_func_verdict`）：按 `STT_FUNC` 符号逐函数比较字节——`IDENTICAL` / `SAME_INSNS_DIFF_WORDS` / `SAME_LENGTH_DIFFERENT` / `DIFFERENT_LENGTH`（本比较器把后三档与长度差异归并为 `DIFF_FUNC`，见 `backend_compare_func_detail`）。**这是谈论探针指令时使用的 verdict。**
-- 段级（`backend_compare_verdict`，历史脚本词）：比较全部 `SHF_EXECINSTR` 段的原始字节。Buddy-llc 把函数对齐到 4 字节、Ruyi 对齐到 2 字节，填充不同 → 段级全部是 `DIFF_SIZE`（D-039：对齐填充，不是指令差异）。
+- 函数级：历史 `backend_compare_func_verdict` 按 `STT_FUNC` 字节给出 `IDENTICAL` / `DIFF_FUNC`。对 `DIFF_FUNC` 用保留的 `buddy.words` / `ruyi.words`、历史函数长度和指令数做 §14.3 分类；相同长度及指令数下的 `lui` / `auipc` 变化归 `SAME_LENGTH_DIFFERENT`。
+- 段级（`backend_compare_verdict`）：比较全部 `SHF_EXECINSTR` 段。Buddy 函数对齐到 4 字节、Ruyi 对齐到 2 字节，填充影响段长。`DIFF_SIZE` 本身无法判断函数中是否还有真实指令差异（D-039）。
 - 比较器自身变异自测通过（`compare_backends.py` 的 self-test：合成字节串 + 对真实对象翻转一个指令字）。
 
 | 指标 / Metric | 数量 / Count |
@@ -175,13 +175,14 @@ gem5:        gem5.opt -d <m5out> --debug-flags=Exec --debug-file=exec.log /home/
 | **不同 (buddy.o, ruyi.o) 对 / distinct object pairs** | **232** |
 | 同一 `.ll` 产出不一致对象对的 IR 数 / IRs with an inconsistent object pair | **0** |
 
-| §14.3 四档 verdict / four verdicts | 函数级（STT_FUNC 字节）/ function level | 段级（含对齐填充）/ section level |
-|---|---:|---:|
-| `IDENTICAL` | **3,577** | 0 |
-| `SAME_INSNS_DIFF_WORDS` | **0** | 0 |
-| `SAME_LENGTH_DIFFERENT` | **0** | 0 |
-| `DIFFERENT_LENGTH` | **0** | 0 |
-| （历史脚本词）/ (legacy comparator word) `DIFF_SIZE` | — | **3,580** |
+| §14.3 函数级 / function verdict | Phase 2 | Phase 4 | 合计 / Total |
+|---|---:|---:|---:|
+| `IDENTICAL` | 1,255 | 2,322 | **3,577** |
+| `SAME_INSNS_DIFF_WORDS` | 0 | 0 | **0** |
+| `SAME_LENGTH_DIFFERENT` | 3 | 0 | **3** |
+| `DIFFERENT_LENGTH` | 0 | 0 | **0** |
+
+独立的历史段级统计 / Separate historical section-level tally: `DIFF_SIZE` 3,580.
 
 **IR 多样性——必须与比较数并列阅读的限制**：`.ll` 由 (指令, dtype, 索引 dtype, 操作数契约) 决定，激励数据在 `inputs.json` 而不在 IR 里，所以大量用例共享同一份 `.ll`。3,580 次比较按**用例**计数；其上是 **232 份不同 `.ll` = 232 对不同对象**（Phase 2 190 / Phase 4 184 / 重叠 142），单份 `.ll` 最多被 102 个用例共享。同一 `.ll` 总是产出同一对 (buddy.o, ruyi.o)（0 例外，后端确定性）。
 
@@ -256,7 +257,9 @@ profile 与优化级别两维**各只有一个取值**（语料只在一个 prof
 
 ## 6. 端到端：Buddy `.ll` → Ruyi 编译 → 链接 ELF → gem5 → Oracle
 
-**链路**：每个 case 目录依次产出 `input.with-ownership.mlir` → `lowered.mlir` → `buddy.ll` →（Buddy）`buddy.s` / `buddy.o` 与（Ruyi）`ruyi.s` / `ruyi.o` → `probe.elf` → `m5out/exec.log` → Oracle 比较。实际运行数：
+**链路**：`input.with-ownership.mlir` → `lowered.mlir` → `buddy.ll` → 两侧汇编与对象 → 实际选用的 ELF → gem5 → Oracle。实际运行数：
+主语料的独立 guard 检查为 `NOT_VERIFIED`；输入回读和目标 PC 有证据。Git 留存逐例清单、哈希、反汇编、运行日志和轨迹摘录；`.o` / ELF 仅在原机器上保留，完整 Exec 日志未留存。
+实际 Ruyi ELF 的代表证据：`results/phase2_runs/r7-p2-20261207T032243Z/R7-mcolshift_ew_x-i32.random0/` 下的 `buddy.ll`、`ruyi.s`、`link_ruyi.log`、`probe_fn_ruyi.dis`、`run_ruyi.log` 和 `trace_extract.txt`。`result.json` 绑定该次 ELF 的哈希。
 
 | 实际上 gem5 的 ELF 后端 / Backend of the ELF that ran on gem5 | 运行数 / runs | gem5 rc 0 | Oracle PASS | trap |
 |---|---:|---:|---:|---|
@@ -299,7 +302,7 @@ ruyi.s:  mcolshift.ew.x	m0, a2, m1
 80000a88: a3b5802b     	mss.rm	m0, a1
 ```
 
-gem5 Exec 轨迹（`trace_extract.txt`；完整 `exec.log` 的 sha256 在 `result.json`，不入 git）。**PC `0x80000a84` 与静态反汇编一致**；gem5 模型内部指令名带 `ztt_` 前缀：
+gem5 Exec 轨迹摘录（`trace_extract.txt`；完整 `exec.log` 不在本轮现存目录，只保留其 SHA-256）。**PC `0x80000a84` 与静态反汇编一致**；gem5 模型内部指令名带 `ztt_` 前缀：
 
 ```text
 # DUT mnemonic: ztt_mcolshift_ew_x
@@ -482,13 +485,13 @@ Phase 2 的 `phase2_status`（Oracle 之前的 runner 状态）：`COMPILED_RUN`
 - **Phase 2 没有数值历史期望**（`json_expected_match` 取值：`N/A_NO_NUMERIC_EXPECTED_IN_PHASE2` 1,258）：Oracle 是这些用例的第一份数值期望，不能说“与历史期望一致”。
 - **20 个负向 PASS 是契约检查**，不是“指令执行并算对”。
 - **Oracle 不是形式化验证**：它是规范的第二个实现，与 DUT 一致只说明两者对这 3,580 个输入一致。
-- 独立性的边界：Oracle 与 DUT 共享**同一份输入生成**（`src/generators/`）；输入生成错误会同时影响两边（Phase 5 的 witness / 变异用于检测参考模型的错误，最小反例 20 个）。
+- 独立性的边界：Oracle 与 DUT 使用同一批输入（`src/generators/`），因此输入生成错误可能同时影响两边。Phase 5 的 20 个最小反例展示的是对选定变异的判别力。
 
 ## 10. 语义变异：设计、有效性、分数
 
 **两个独立的 campaign，分开报告，不与后端比较合并**（§18）：
 
-- **模型层**（`src/mutation/`，`records/05_mutation_testing.md`）：对 20 条指令的 Python 参考模型施加语义变异算子（20 类，388 个 mutant），用 DUT 的 gem5 实际输出作为测试集——mutant 存活意味着“真实硬件输出与变异模型在该输入上无法区分”。
+- **模型层**（`src/mutation/`，`records/05_mutation_testing.md`）：对 20 条指令的 Python 参考模型施加语义变异算子（20 类，388 个 mutant），以 gem5 基线输出和独立 Oracle 判定变异是否可检出。
 - **MLIR 层 M-DTYPE-01**（`mutant_mlir_dtype_final.jsonl`）：在 MLIR 层改写 dtype（i32↔u32、int↔fp），重新编译并在 gem5 上运行，看测试集能否区分。
 
 | 状态 / Status | 模型层 / model level (20 条指令的 Python 参考模型 / reference model) | MLIR 层 / MLIR level (M-DTYPE-01) |
@@ -503,7 +506,7 @@ Phase 2 的 `phase2_status`（Oracle 之前的 runner 状态）：`COMPILED_RUN`
 | **分母 / denominator = KILLED + SURVIVED（排除 EQUIVALENT / STILLBORN / INCONCLUSIVE / UNRESOLVED）** | **388** | **56** |
 | **Mutation score（各层分开报告，不与后端比较合并）/ reported per campaign, never merged with the backend differential** | **1.0000** | **1.0000** |
 
-**有效性检查**：每个 mutant 先经过 stillborn / equivalent 判定（在全部测试输入上与原模型输出相同即 EQUIVALENT，证明后排除在分母之外）；MLIR 层 60 个 EQUIVALENT 已逐一证明（48 个纯位搬运 + 4 个 `mcolid.ew` / `mrowid.ew` i32↔u32 + 8 个整数加法）。模型层 388 / 388 个 mutant 有 witness（至少一个输入上与原模型输出不同）。
+**有效性检查**：当前测试输入无法区分变异，不等于语义等价。MLIR 层 60 个 EQUIVALENT 逐一记录了等价论证（48 个纯位搬运 + 4 个 `mcolid.ew` / `mrowid.ew` i32↔u32 + 8 个整数加法）。模型层 388 / 388 个 mutant 有 witness（至少一个输入上与原模型输出不同）。
 
 - (mutant, 输入) 三元组 20,708：INDISTINGUISHED 4,297，SPEC_VIOLATION 16,411。
 - 测试集：Phase 2 1,226 + Phase 4 2,322 = 3,548 个输入（排除 12 个 zip / unzip 往返链用例，变异模型是单指令的）。
@@ -520,10 +523,10 @@ Phase 2 的 `phase2_status`（Oracle 之前的 runner 状态）：`COMPILED_RUN`
 |---|---|---|---|
 | `R7-001` | Buddy-LLVM 对象在历史链接布局下不可链接（medlow 绝对寻址 vs `0x80000000`）：3 例 Buddy 机器码未上 gem5 | **VERIFIED** | `ORACLE_OR_TEST_HARNESS` |
 | `R7-002` | OBS-1：gem5 上 FP `mreduceadd` 的结合树为左深树——规范允许的实现选择，非缺陷 | **INVALIDATED** | `SPEC_INTERPRETATION` |
-| `R7-003` | `buddy-translate` 对非 4×4 `riscv.ztt.matrix` 类型 SIGSEGV（139），无诊断 | **CONFIRMED** | `LOWERING_OR_INTRINSIC` |
+| `R7-003` | `buddy-translate` 对 2×2 `riscv.ztt.matrix` 最小输入 SIGSEGV（139），无诊断 | **CONFIRMED** | `LOWERING_OR_INTRINSIC` |
 | `R7-004` | `buddy-llc` 对 8×8 矩阵在 ISel 阶段 SIGABRT（134），而非诊断 | **CONFIRMED** | `BUDDY_INSTRUCTION_SELECTION` |
-| `R7-005` | 矩阵元素类型未校验：`i64` 矩阵 / 混合 `i32`/`i64` 操作数静默编译为 `i32` | **CONFIRMED** | `DIALECT_PARSE_OR_VERIFY` |
-| `R7-006` | 未类型化寄存器加载 / 零 `msettyp` descriptor 被接受，静默编译 | **CONFIRMED** | `DIALECT_PARSE_OR_VERIFY` |
+| `R7-005` | `i64` 矩阵配显式 Int32 descriptor、混合 `i32`/`i64` 操作数均无诊断并生成汇编 | **CONFIRMED** | `DIALECT_PARSE_OR_VERIFY` |
+| `R7-006` | 未类型化寄存器加载 / 零 `msettyp` descriptor 无诊断并生成汇编 | **CONFIRMED** | `DIALECT_PARSE_OR_VERIFY` |
 
 - 状态分布：VERIFIED 1，INVALIDATED 1，CONFIRMED 4。根因分类分布：ORACLE_OR_TEST_HARNESS 1，SPEC_INTERPRETATION 1，LOWERING_OR_INTRINSIC 1，BUDDY_INSTRUCTION_SELECTION 1，DIALECT_PARSE_OR_VERIFY 2。
 - **AME 指令实现缺陷：0。** 根因落在实现层（选择 / 编码 / ABI / 运行时胶水 / gem5 模型）的条目：无 / none。R7-003 / 004 虽归类于 Buddy 的 lowering / ISel 层，但它们是**上游编译器在非本语料输入（形状 ≠ 4×4）上的崩溃**，不是 R7 指令的缺陷。
@@ -546,23 +549,25 @@ Phase 2 的 `phase2_status`（Oracle 之前的 runner 状态）：`COMPILED_RUN`
 | 历史手写 20/20 | `/home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912` |
 
 ```text
-python3 src/reporting/build_final_stats.py     # -> data/final_stats.json (49 cross-source checks)
+python3 src/reporting/build_final_stats.py     # -> data/final_stats.json (51 cross-source checks)
 python3 src/reporting/render_final_report.py    # -> records/phase_reports/07_phase_report{,.en}.md
-python3 src/reporting/build_deliverables.py    # -> the 13 files of spec §19 (docs/ data/ scripts/ records/), read-only export
+python3 src/reporting/build_deliverables.py    # -> §19 document and data exports; no toolchain execution
 python3 scripts/check_final_report.py          # zh/en number sets equal; numbers traceable  (--selftest: 7 controls)
 python3 scripts/check_completion.py            # -> records/phase_reports/07_completion_checklist.md (§12 + §22 items)
 python3 scripts/check_phase_errata.py          # registered errata
 python3 scripts/check_phase5_closeout.py       # workspace invariants (git, hashes)
 ```
 
+全阶段复查与修订记录：`records/phase_reports/07_post_review.md`。
+
 **运行时间与超时**：
 
-| 运行 / Run | run_id | 用例 / cases | 并行 jobs | 开始 (UTC) / started | 墙钟 / wall clock | 阶段退出码非零 / non-zero stage exits |
+| 运行 / Run | run_id | 用例 / cases | 并行 jobs | 开始 (UTC) / started | 墙钟 / wall clock | 非零逐次调用 / individual nonzero exits |
 |---|---|---:|---:|---|---:|---|
-| Phase 2 | `r7-p2-20261207T032243Z` | 1258 | 24 | 2026-12-07T03:22:43 | 114.4 s | 0 / 无 |
-| Phase 4 | `r7-p2-20261207T060253Z` | 2322 | 24 | 2026-12-07T06:02:53 | 217.2 s | 0 / 无 |
+| Phase 2 | `r7-p2-20261207T032243Z` | 1258 | 24 | 2026-12-07T03:22:43 | 114.4 s | `link_buddy` × 3 |
+| Phase 4 | `r7-p2-20261207T060253Z` | 2322 | 24 | 2026-12-07T06:02:53 | 217.2 s | 0 |
 
-- 墙钟是整个 run 的时间（24 个并行 job，含全部工具链阶段 + gem5 + 后端比较），不是单用例编译 / 运行时间；单用例 / 单阶段时间**未记录**（`UNKNOWN`）。超时：**0**（两个 `stages.tsv` 的全部阶段退出码为 0，gem5 rc 全 0）。
+- 墙钟包含整个 run 的工具链、gem5 和后端比较（24 个并行 job）；单用例 / 单阶段时间为 `UNKNOWN`。逐次退出码来自 `result.json:stages`，`stages.tsv` 的 `link` 是回退后的结果。已记录超时：**0**，实际 gem5 退出码均为 0。
 
 **未解决事项与未覆盖范围：**
 
@@ -571,15 +576,15 @@ python3 scripts/check_phase5_closeout.py       # workspace invariants (git, hash
 3. **Ruyi ELF 只运行了 3 例**（未做全量）；Buddy 的全部 3,577 例运行了。
 4. **后端比较只覆盖 232 份不同 IR**（按用例计 3,580 次）。
 5. **M-DTYPE-02 UNRESOLVED**；**真实后端 fault 注入未做**；12 个往返链用例不在变异测试集内。
-6. **issue 03 / 04 的运行时声称未验证**；Buddy v0.1.8 的问题本机未复现（该版本未安装）。
+6. **issue 03 / 04 的运行时声称未验证**；Buddy v0.1.8 二进制在本机存在，本轮未复验。
 7. **Phase 6 停点的三项待复核**（用户进入 Phase 7 时未提出异议，仍未明确确认）：R7-003 / R7-004 的 §18 分类；R7-002 的状态词汇 `INVALIDATED`；是否向 GitHub 提交 4 个上游 issue（由管理员在另一台机器决定）。
 8. 同进程重复 acquire / acquire 失败路径未测；`ms1 == md` 别名不可构造；E4 row 方向无用例（Phase 3 报告 §3）。
 9. FP reduce 的结合树：只观察到左深树，不外推到硬件。
 10. `lean-performance-coding` skill：`SKILL_CONTENT_UNAVAILABLE`。
 11. **dtype 矩阵 Phase 4 列全行求和双计**：6 个 `INDEX (ms2)` 行是 data 行的子集（100 例），全行求和 2,422 ≠ data 行 2,322；历史矩阵未改写，报告按 data 行计数（§7）。
-12. **Phase 4 manifest 的方法标签口径与 Phase 2 不同**：Phase 4 的 `EXACT_BITWISE` 标签下有 866 例实际含 NaN / Inf / ±0 比较（记录于 `status_reason`），报告已归一为 `EXACT_BITWISE+FP_SPECIAL`；历史 manifest 未改写。
+12. **Phase 4 manifest 的方法标签口径与 Phase 2 不同**：Phase 4 有 866 个浮点逐位比较归一为 `EXACT_BITWISE+FP_SPECIAL`。固定的 `status_reason` 不代表该用例确实出现 NaN、Inf 或有符号零；历史 manifest 未改写。
 13. **30 个规范不支持的 dtype 格被工具链各层静默接受**（dialect verifier / lowering / 两个 backend / assembler 均未诊断，诊断数 0），只有 gem5 以 `amestatus.UN=1` 报告——它们被记为“规范不支持”，**不**是“工具链不支持”（§7）。
 14. **profile 与优化级别各只有一个取值**：没有做过跨 profile / 跨优化级别的后端对比（§5）。
 
-**§12 / §22 完成标准逐项核对**：见 `records/phase_reports/07_completion_checklist.md`（由 `scripts/check_completion.py` 生成，每项给出绑定的检查与证据，判定为 `MET` / `PARTIAL` / `NOT_MET`）。汇总（22 项）：`MET` 8、`PARTIAL` 14、`NOT_MET` 0。`PARTIAL` 不是通过——每一项的限制都列在检查表的 Limitation 列，并与上面第 1 到 14 条对应；检查表本身不构成“任务完成”的证明。
+**§12 / §22 完成标准逐项核对**：见 `records/phase_reports/07_completion_checklist.md`（由 `scripts/check_completion.py` 生成，每项给出绑定的检查与证据，判定为 `MET` / `PARTIAL` / `NOT_MET`）。汇总（22 项）：`MET` 7、`PARTIAL` 15、`NOT_MET` 0。各项限制见检查表的 Limitation 列；检查表本身不构成“任务完成”的证明。
 

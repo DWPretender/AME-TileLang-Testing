@@ -1,6 +1,6 @@
 # AME R7 Final Report — correctness, boundary coverage and semantic mutation testing of 20 instructions (Buddy-MLIR / Ruyi dual backend, gem5 execution, independent oracle)
 
-> Workspace: `/home/dw/AME_Dialect_verification_v2`. Task spec: `OPENCODE_TASK_SPEC_AME_R7_MUTATION_TESTING_v1.1.md` (sha256 `65fe7ac6a99e998d…`). **Every number** in this report is computed by `src/reporting/build_final_stats.py` from the raw manifests and run records (output `data/final_stats.json`; 49 built-in cross-source checks all pass) and rendered by `src/reporting/render_final_report.py`; no number is typed by hand. Chinese version: `records/phase_reports/07_phase_report.md`; both are rendered from one data source and `scripts/check_final_report.py` asserts that the two number multisets are equal.
+> Workspace: `/home/dw/AME_Dialect_verification_v2`. Task spec: `OPENCODE_TASK_SPEC_AME_R7_MUTATION_TESTING_v1.1.md` (sha256 `65fe7ac6a99e998d…`). **Every number** in this report is computed by `src/reporting/build_final_stats.py` from the raw manifests and run records (output `data/final_stats.json`; 51 built-in cross-source checks all pass) and rendered by `src/reporting/render_final_report.py`; no number is typed by hand. Chinese version: `records/phase_reports/07_phase_report.md`; both are rendered from one data source and `scripts/check_final_report.py` asserts that the two number multisets are equal.
 >
 > Writing requirement (§20.1 item 1): the `lean-performance-coding` skill is not available in this session (`SKILL_CONTENT_UNAVAILABLE`, see `records/environment_snapshot.json`); no skill rule is invented here.
 
@@ -11,7 +11,7 @@
 3. **Dual backend**: Buddy and Ruyi give function-level machine code 3,577 IDENTICAL + 3 DIFF_FUNC over 3,580 comparisons (**232 distinct `.ll`**); the 3 DIFF_FUNC are the three R7-001 cases of the historical run, IDENTICAL after the fix rerun.
 4. **Semantic mutation**: model level 388 / 388 = 1.0000; MLIR level 56 / 56 = 1.0000 (reported per campaign; both denominators exclude EQUIVALENT / STILLBORN / INCONCLUSIVE / UNRESOLVED).
 5. **Limits of "PASS"**: 20 negative PASSes are contract checks; the association set is single-valued (equivalent to an exact comparison) in 137 / 138 Phase-2 and 91 / 120 Phase-4 FP_ASSOC_SET cases; backend agreement is **not** a correctness proof and a single gem5 PASS is **not** proof of full coverage.
-6. **Three reading facts about the dtype matrix** (details in §7, §9): the 30 spec-unsupported dtype cells are **silently accepted** by every toolchain stage and only gem5 reports them, through `amestatus.UN=1`; the Phase-4 manifest's comparison label `EXACT_BITWISE` actually covers 866 comparisons that included NaN / Inf / ±0 (a label vocabulary different from Phase 2; normalised in this report); the final dtype matrix's Phase-4 columns include 6 `INDEX (ms2)` subset rows, so **summing all rows double-counts** (2422 ≠ 2322).
+6. **Three reading facts about the dtype matrix** (details in §7, §9): the 30 spec-unsupported dtype cells are **silently accepted** by every toolchain stage and only gem5 reports them, through `amestatus.UN=1`; Phase 4 `EXACT_BITWISE` includes 866 floating-point cases compared bit for bit (a normalised method label, not a count of special values observed); the final dtype matrix's Phase-4 columns include 6 `INDEX (ms2)` subset rows, so **summing all rows double-counts** (2422 ≠ 2322).
 
 ## 1. Project goal and R7 test scope
 
@@ -134,10 +134,10 @@ Note: the hand-written cases are one MLIR file per instruction (20 files), all w
 lower:       buddy-opt <input.with-ownership.mlir> --lower-ame --expand-strided-metadata --convert-arith-to-llvm --finalize-memref-to-llvm --convert-func-to-llvm=use-bare-ptr-memref-call-conv --reconcile-unrealized-casts -o lowered.mlir
 translate:   buddy-translate --buddy-to-llvmir lowered.mlir -o buddy.ll
 buddy_llc:   buddy-llc buddy.ll -filetype=asm -mtriple=riscv64 -target-abi=lp64d -mattr=+m,+xame,+xame-gem5 -o buddy.s
-assemble:    <old-Ruyi> clang --target=riscv64-unknown-elf -march=rv64gcv_boscztt -mboscztt-profile=ame-gem5 -mabi=lp64d buddy.s -c -o buddy.o
+assemble:    <old-Ruyi> clang --target=riscv64-unknown-elf -march=rv64gcv_boscztt -mboscztt-profile=ame-gem5 -mabi=lp64d buddy.clang.s -c -o buddy.o
 ruyi_ir:     <new-Ruyi> clang --target=riscv64-unknown-elf -march=rv64gc_xame -Xclang -target-feature -Xclang +xame-gem5 -mabi=lp64d -mcmodel=medany -O2 -Wno-override-module -x ir -S buddy.ll -o ruyi.s
 ruyi_asm:    <new-Ruyi> clang --target=riscv64-unknown-elf -march=rv64gc_xame -Xclang -target-feature -Xclang +xame-gem5 -mabi=lp64d ruyi.s -c -o ruyi.o
-link:        <old-Ruyi> clang -O2 -g -Wall -Wextra -Werror -ffreestanding -fno-builtin -mcmodel=medany -fno-unwind-tables -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections -fno-vectorize -fno-slp-vectorize -DCASE_CUSTOM -I/home/dw/AME_gem5-ztt/example/common/include -I/home/dw/AME_Dialect_testing/isa /home/dw/AME_gem5-ztt/example/common/crt0.S /home/dw/AME_gem5-ztt/example/common/runtime.c /home/dw/AME_Dialect_testing/isa/main.c /home/dw/AME_Dialect_testing/isa/trap.S buddy.o -fuse-ld=lld -nostdlib -static -Wl,-T,/home/dw/AME_gem5-ztt/example/common/link.ld -Wl,--gc-sections -Wl,--build-id=none -o probe.elf
+link:        <old-Ruyi> clang --target=riscv64-unknown-elf -march=rv64gcv_boscztt -mboscztt-profile=ame-gem5 -mabi=lp64d -O2 -g -Wall -Wextra -Werror -ffreestanding -fno-builtin -mcmodel=medany -fno-unwind-tables -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections -fno-vectorize -fno-slp-vectorize -DCASE_CUSTOM -I/home/dw/AME_gem5-ztt/example/common/include -I/home/dw/AME_Dialect_testing/isa /home/dw/AME_gem5-ztt/example/common/crt0.S /home/dw/AME_gem5-ztt/example/common/runtime.c /home/dw/AME_Dialect_testing/isa/main.c /home/dw/AME_Dialect_testing/isa/trap.S -I <case-dir> <case-dir>/check.c <selected.o> -fuse-ld=lld -nostdlib -static -Wl,-T,/home/dw/AME_gem5-ztt/example/common/link.ld -Wl,--gc-sections -Wl,--build-id=none -o <selected.elf>
 gem5:        gem5.opt -d <m5out> --debug-flags=Exec --debug-file=exec.log /home/dw/AME_gem5-ztt/example/ame_config.py --cpu minor --mem-size 128MiB --cmd <elf>
 ```
 
@@ -151,10 +151,10 @@ gem5:        gem5.opt -d <m5out> --debug-flags=Exec --debug-file=exec.log /home/
 
 ## 5. Dual-backend machine-code comparison (§18 Phase-7 supplement)
 
-**Method** (`scripts/compare_backends.py`: both objects parsed as ELF independently, verdict without a disassembler; four verdicts per §14.3):
+**Method**: `scripts/compare_backends.py` parses ELF; `scripts/backend_verdict.py` classifies the archived differences offline.
 
-- Function level (`backend_compare_func_verdict`): bytes compared per `STT_FUNC` symbol -- `IDENTICAL` / `SAME_INSNS_DIFF_WORDS` / `SAME_LENGTH_DIFFERENT` / `DIFFERENT_LENGTH` (this comparator folds the last three and length differences into `DIFF_FUNC`, see `backend_compare_func_detail`). **This is the verdict used when speaking about the probe's instructions.**
-- Section level (`backend_compare_verdict`, legacy comparator word): raw bytes of every `SHF_EXECINSTR` section. Buddy-llc aligns functions to 4 bytes, Ruyi to 2, so the padding differs → every section-level verdict is `DIFF_SIZE` (D-039: alignment padding, not an instruction difference).
+- Function level: the historical `backend_compare_func_verdict` compares `STT_FUNC` bytes (`IDENTICAL` / `DIFF_FUNC`). The §14.3 classification uses archived `buddy.words` / `ruyi.words`, function lengths and instruction counts for `DIFF_FUNC`. A `lui` / `auipc` change at the same length and instruction count is `SAME_LENGTH_DIFFERENT`.
+- Section level (`backend_compare_verdict`): all `SHF_EXECINSTR` bytes. Buddy aligns functions to 4 bytes, Ruyi to 2 bytes, affecting section length. `DIFF_SIZE` alone cannot determine whether any function also has a real instruction difference (D-039).
 - The comparator's own mutation self-test passes (`compare_backends.py` self-test: synthetic byte strings + one flipped instruction word in a real object).
 
 | 指标 / Metric | 数量 / Count |
@@ -175,13 +175,14 @@ gem5:        gem5.opt -d <m5out> --debug-flags=Exec --debug-file=exec.log /home/
 | **不同 (buddy.o, ruyi.o) 对 / distinct object pairs** | **232** |
 | 同一 `.ll` 产出不一致对象对的 IR 数 / IRs with an inconsistent object pair | **0** |
 
-| §14.3 四档 verdict / four verdicts | 函数级（STT_FUNC 字节）/ function level | 段级（含对齐填充）/ section level |
-|---|---:|---:|
-| `IDENTICAL` | **3,577** | 0 |
-| `SAME_INSNS_DIFF_WORDS` | **0** | 0 |
-| `SAME_LENGTH_DIFFERENT` | **0** | 0 |
-| `DIFFERENT_LENGTH` | **0** | 0 |
-| （历史脚本词）/ (legacy comparator word) `DIFF_SIZE` | — | **3,580** |
+| §14.3 函数级 / function verdict | Phase 2 | Phase 4 | 合计 / Total |
+|---|---:|---:|---:|
+| `IDENTICAL` | 1,255 | 2,322 | **3,577** |
+| `SAME_INSNS_DIFF_WORDS` | 0 | 0 | **0** |
+| `SAME_LENGTH_DIFFERENT` | 3 | 0 | **3** |
+| `DIFFERENT_LENGTH` | 0 | 0 | **0** |
+
+独立的历史段级统计 / Separate historical section-level tally: `DIFF_SIZE` 3,580.
 
 **IR diversity -- a limit that must be read next to the comparison count**: the `.ll` is determined by (instruction, dtype, index dtype, operand contract); the stimulus lives in `inputs.json`, not in the IR, so many cases share one `.ll`. The 3,580 comparisons are counted **per case**; they rest on **232 distinct `.ll` = 232 distinct object pairs** (Phase 2 190 / Phase 4 184 / overlap 142); one `.ll` is shared by up to 102 cases. The same `.ll` always yields the same (buddy.o, ruyi.o) pair (0 exceptions: deterministic backends).
 
@@ -256,7 +257,9 @@ The profile and optimisation-level dimensions have **exactly one value each** (t
 
 ## 6. End to end: Buddy `.ll` → Ruyi compile → link ELF → gem5 → oracle
 
-**Chain**: every case directory holds `input.with-ownership.mlir` → `lowered.mlir` → `buddy.ll` → (Buddy) `buddy.s` / `buddy.o` and (Ruyi) `ruyi.s` / `ruyi.o` → `probe.elf` → `m5out/exec.log` → oracle comparison. Runs actually performed:
+**Chain**: `input.with-ownership.mlir` → `lowered.mlir` → `buddy.ll` → assembly and objects from both backends → selected ELF → gem5 → Oracle. Runs actually performed:
+Independent memory guards are `NOT_VERIFIED` for the main corpus; input readback and target PCs are recorded. Git retains per-case manifests, hashes, disassembly, run logs and trace excerpts; `.o` / ELF files remain local, and full Exec logs were not retained.
+Actual Ruyi ELF example: `buddy.ll`, `ruyi.s`, `link_ruyi.log`, `probe_fn_ruyi.dis`, `run_ruyi.log` and `trace_extract.txt` under `results/phase2_runs/r7-p2-20261207T032243Z/R7-mcolshift_ew_x-i32.random0/`. `result.json` binds the hash of the ELF that ran.
 
 | 实际上 gem5 的 ELF 后端 / Backend of the ELF that ran on gem5 | 运行数 / runs | gem5 rc 0 | Oracle PASS | trap |
 |---|---:|---:|---:|---|
@@ -299,7 +302,7 @@ Disassembly of the linked ELF (`probe_fn.dis`, produced by the old Ruyi llvm-obj
 80000a88: a3b5802b     	mss.rm	m0, a1
 ```
 
-gem5 Exec trace (`trace_extract.txt`; the sha256 of the full `exec.log` is in `result.json`, the log itself is not in git). **PC `0x80000a84` matches the static disassembly**; gem5's internal instruction names carry a `ztt_` prefix:
+gem5 Exec excerpt (`trace_extract.txt`; only the SHA-256 of the full `exec.log` survives for these runs). **PC `0x80000a84` matches the static disassembly**; gem5's internal instruction names carry a `ztt_` prefix:
 
 ```text
 # DUT mnemonic: ztt_mcolshift_ew_x
@@ -482,7 +485,7 @@ Phase-2 `phase2_status` (runner status before the oracle): `COMPILED_RUN` 1,238 
 - **Phase 2 has no numeric historical expectation** (`json_expected_match` values: `N/A_NO_NUMERIC_EXPECTED_IN_PHASE2` 1,258): the oracle is the first numeric expectation for these cases; one cannot say "consistent with the historical expectation".
 - **The 20 negative PASSes are contract checks**, not "the instruction executed and computed correctly".
 - **The oracle is not formal verification**: it is a second implementation of the specification; agreement with the DUT only shows that both agree on these 3,580 inputs.
-- Limit of independence: oracle and DUT share the **same input generation** (`src/generators/`); an input-generation error affects both (Phase-5 witnesses / mutations exist to catch reference-model errors; 20 minimal counter-examples).
+- Limit of independence: oracle and DUT use the same generated inputs (`src/generators/`), so an input-generation error may affect both. The 20 Phase-5 minimal counterexamples demonstrate sensitivity to selected mutations.
 
 ## 10. Semantic mutation: design, validity, score
 
@@ -503,7 +506,7 @@ Phase-2 `phase2_status` (runner status before the oracle): `COMPILED_RUN` 1,238 
 | **分母 / denominator = KILLED + SURVIVED（排除 EQUIVALENT / STILLBORN / INCONCLUSIVE / UNRESOLVED）** | **388** | **56** |
 | **Mutation score（各层分开报告，不与后端比较合并）/ reported per campaign, never merged with the backend differential** | **1.0000** | **1.0000** |
 
-**Validity check**: every mutant is first tested for stillborn / equivalent (EQUIVALENT when its output equals the original model's on every test input; proved, then excluded from the denominator); the 60 MLIR-level EQUIVALENT mutants were each proved (48 pure bit-moves + 4 `mcolid.ew` / `mrowid.ew` i32↔u32 + 8 integer adds). 388 / 388 model-level mutants have a witness (an input on which they differ from the original model).
+**Validity check**: indistinguishability on the current inputs does not prove semantic equivalence. The 60 MLIR-level EQUIVALENT mutants each have an equivalence argument (48 pure bit-moves + 4 `mcolid.ew` / `mrowid.ew` i32↔u32 + 8 integer adds). 388 / 388 model-level mutants have a witness (an input on which they differ from the original model).
 
 - (mutant, input) triples: 20,708: INDISTINGUISHED 4,297, SPEC_VIOLATION 16,411.
 - Test set: Phase 2 1,226 + Phase 4 2,322 = 3,548 inputs (the 12 zip / unzip round-trip chain cases are excluded; the mutant models are single-instruction).
@@ -520,10 +523,10 @@ Phase-2 `phase2_status` (runner status before the oracle): `COMPILED_RUN` 1,238 
 |---|---|---|---|
 | `R7-001` | Buddy-LLVM 对象在历史链接布局下不可链接（medlow 绝对寻址 vs `0x80000000`）：3 例 Buddy 机器码未上 gem5 | **VERIFIED** | `ORACLE_OR_TEST_HARNESS` |
 | `R7-002` | OBS-1：gem5 上 FP `mreduceadd` 的结合树为左深树——规范允许的实现选择，非缺陷 | **INVALIDATED** | `SPEC_INTERPRETATION` |
-| `R7-003` | `buddy-translate` 对非 4×4 `riscv.ztt.matrix` 类型 SIGSEGV（139），无诊断 | **CONFIRMED** | `LOWERING_OR_INTRINSIC` |
+| `R7-003` | `buddy-translate` 对 2×2 `riscv.ztt.matrix` 最小输入 SIGSEGV（139），无诊断 | **CONFIRMED** | `LOWERING_OR_INTRINSIC` |
 | `R7-004` | `buddy-llc` 对 8×8 矩阵在 ISel 阶段 SIGABRT（134），而非诊断 | **CONFIRMED** | `BUDDY_INSTRUCTION_SELECTION` |
-| `R7-005` | 矩阵元素类型未校验：`i64` 矩阵 / 混合 `i32`/`i64` 操作数静默编译为 `i32` | **CONFIRMED** | `DIALECT_PARSE_OR_VERIFY` |
-| `R7-006` | 未类型化寄存器加载 / 零 `msettyp` descriptor 被接受，静默编译 | **CONFIRMED** | `DIALECT_PARSE_OR_VERIFY` |
+| `R7-005` | `i64` 矩阵配显式 Int32 descriptor、混合 `i32`/`i64` 操作数均无诊断并生成汇编 | **CONFIRMED** | `DIALECT_PARSE_OR_VERIFY` |
+| `R7-006` | 未类型化寄存器加载 / 零 `msettyp` descriptor 无诊断并生成汇编 | **CONFIRMED** | `DIALECT_PARSE_OR_VERIFY` |
 
 - Status distribution: VERIFIED 1, INVALIDATED 1, CONFIRMED 4. Root-cause classes: ORACLE_OR_TEST_HARNESS 1, SPEC_INTERPRETATION 1, LOWERING_OR_INTRINSIC 1, BUDDY_INSTRUCTION_SELECTION 1, DIALECT_PARSE_OR_VERIFY 2.
 - **AME instruction implementation defects: 0.** Entries whose root cause sits in an implementation layer (selection / encoding / ABI / runtime glue / gem5 model): none. R7-003 / 004 are classified under Buddy's lowering / ISel layer, but they are **crashes of the upstream compiler on inputs outside this corpus (shape ≠ 4×4)**, not defects of an R7 instruction.
@@ -546,23 +549,25 @@ Phase-2 `phase2_status` (runner status before the oracle): `COMPILED_RUN` 1,238 
 | historical hand-written 20/20 | `/home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912` |
 
 ```text
-python3 src/reporting/build_final_stats.py     # -> data/final_stats.json (49 cross-source checks)
+python3 src/reporting/build_final_stats.py     # -> data/final_stats.json (51 cross-source checks)
 python3 src/reporting/render_final_report.py    # -> records/phase_reports/07_phase_report{,.en}.md
-python3 src/reporting/build_deliverables.py    # -> the 13 files of spec §19 (docs/ data/ scripts/ records/), read-only export
+python3 src/reporting/build_deliverables.py    # -> §19 document and data exports; no toolchain execution
 python3 scripts/check_final_report.py          # zh/en number sets equal; numbers traceable  (--selftest: 7 controls)
 python3 scripts/check_completion.py            # -> records/phase_reports/07_completion_checklist.md (§12 + §22 items)
 python3 scripts/check_phase_errata.py          # registered errata
 python3 scripts/check_phase5_closeout.py       # workspace invariants (git, hashes)
 ```
 
+Cross-phase audit and correction record: `records/phase_reports/07_post_review.md`.
+
 **Run time and timeouts**:
 
-| 运行 / Run | run_id | 用例 / cases | 并行 jobs | 开始 (UTC) / started | 墙钟 / wall clock | 阶段退出码非零 / non-zero stage exits |
+| 运行 / Run | run_id | 用例 / cases | 并行 jobs | 开始 (UTC) / started | 墙钟 / wall clock | 非零逐次调用 / individual nonzero exits |
 |---|---|---:|---:|---|---:|---|
-| Phase 2 | `r7-p2-20261207T032243Z` | 1258 | 24 | 2026-12-07T03:22:43 | 114.4 s | 0 / 无 |
-| Phase 4 | `r7-p2-20261207T060253Z` | 2322 | 24 | 2026-12-07T06:02:53 | 217.2 s | 0 / 无 |
+| Phase 2 | `r7-p2-20261207T032243Z` | 1258 | 24 | 2026-12-07T03:22:43 | 114.4 s | `link_buddy` × 3 |
+| Phase 4 | `r7-p2-20261207T060253Z` | 2322 | 24 | 2026-12-07T06:02:53 | 217.2 s | 0 |
 
-- The wall clock is that of the whole run (24 parallel jobs; all toolchain stages + gem5 + backend comparison), not a per-case compile / run time; per-case and per-stage times are **not recorded** (`UNKNOWN`). Timeouts: **0** (every stage exit code in both `stages.tsv` is 0, every gem5 rc is 0).
+- Wall clock includes the toolchain, gem5 and backend comparison for the whole run (24 parallel jobs); per-case and per-stage times are `UNKNOWN`. Individual exit codes come from `result.json:stages`; `link` in `stages.tsv` is the result after fallback. Recorded timeouts: **0**; all actual gem5 exit codes were 0.
 
 **Unresolved items and uncovered scope:**
 
@@ -571,15 +576,15 @@ python3 scripts/check_phase5_closeout.py       # workspace invariants (git, hash
 3. **Only 3 Ruyi-ELF cases ran** (no full run); all 3,577 Buddy cases ran.
 4. **The backend comparison covers 232 distinct IRs** (3,580 comparisons per case).
 5. **M-DTYPE-02 UNRESOLVED**; **real-backend fault injection not done**; the 12 round-trip chain cases are outside the mutation test set.
-6. **Runtime claims of issues 03 / 04 not verified**; the Buddy v0.1.8 problem was not reproduced here (that version is not installed).
+6. **Runtime claims of issues 03 / 04 not verified**; Buddy v0.1.8 binaries are present locally, and this campaign did not retest them.
 7. **Three items of the Phase-6 stop point still to be reviewed** (the user raised no objection when entering Phase 7 but did not confirm either): the §18 classes of R7-003 / R7-004; the status word `INVALIDATED` for R7-002; whether to file the 4 upstream issues on GitHub (administrator, other machine).
 8. Repeated acquire in one process / the acquire-failure path not tested; `ms1 == md` aliasing cannot be constructed; no E4 row-direction case (Phase-3 report §3).
 9. FP reduce association tree: only the left-deep tree was observed; not extrapolated to hardware.
 10. `lean-performance-coding` skill: `SKILL_CONTENT_UNAVAILABLE`.
 11. **Summing all Phase-4 columns of the dtype matrix double-counts**: the 6 `INDEX (ms2)` rows are a subset of the data rows (100 cases), so the all-rows sum 2,422 ≠ the data-row sum 2,322; the historical matrix was not rewritten and this report counts data rows (§7).
-12. **The Phase-4 manifest's method label vocabulary differs from Phase 2**: under the Phase-4 `EXACT_BITWISE` label 866 cases actually compared NaN / Inf / ±0 (recorded in `status_reason`); this report normalises them to `EXACT_BITWISE+FP_SPECIAL`; the historical manifest was not rewritten.
+12. **The Phase-4 manifest's method label vocabulary differs from Phase 2**: 866 floating-point bitwise comparisons are normalised to `EXACT_BITWISE+FP_SPECIAL`. The generic `status_reason` does not establish whether a particular case contained NaN, Inf or signed zero; the historical manifest was not rewritten.
 13. **The 30 spec-unsupported dtype cells are silently accepted by every toolchain stage** (dialect verifier / lowering / both backends / assembler diagnosed none: 0 diagnoses); only gem5 reports them, through `amestatus.UN=1` -- they are recorded as "spec-unsupported", **not** as "toolchain-unsupported" (§7).
 14. **The profile and the optimisation level each have exactly one value**: no cross-profile / cross-opt-level backend comparison was made (§5).
 
-**Item-by-item check of the §12 / §22 completion criteria**: `records/phase_reports/07_completion_checklist.md` (generated by `scripts/check_completion.py`; every item lists its bound checks and evidence, verdict `MET` / `PARTIAL` / `NOT_MET`). Summary (22 items): `MET` 8, `PARTIAL` 14, `NOT_MET` 0. A PARTIAL is not a PASS -- each limitation is in the checklist's Limitation column and corresponds to items 1 to 14 above; the checklist does not by itself certify completion.
+**Item-by-item check of the §12 / §22 completion criteria**: `records/phase_reports/07_completion_checklist.md` (generated by `scripts/check_completion.py`; every item lists its bound checks and evidence, verdict `MET` / `PARTIAL` / `NOT_MET`). Summary (22 items): `MET` 7, `PARTIAL` 15, `NOT_MET` 0. See the checklist's Limitation column for each qualification; the checklist does not by itself certify completion.
 

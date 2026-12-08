@@ -18,12 +18,12 @@ gem5 25.1.1.1-dev, binary sha256 `230da6a00e70d15c…`, config `/home/dw/AME_gem
 
 ## Runs actually executed
 
-| Run | run_id | cases | jobs | started (UTC) | wall clock | non-zero stage exits |
+| Run | run_id | cases | jobs | started (UTC) | wall clock | nonzero individual attempts |
 |---|---|---|---|---|---|---|
-| phase2 | r7-p2-20261207T032243Z | 1,258 | 24 | 2026-12-07T03:22:43.203631+00:00 | 114.4 s | 0 |
+| phase2 | r7-p2-20261207T032243Z | 1,258 | 24 | 2026-12-07T03:22:43.203631+00:00 | 114.4 s | `link_buddy` × 3 |
 | phase4 | r7-p2-20261207T060253Z | 2,322 | 24 | 2026-12-07T06:02:53.732173+00:00 | 217.2 s | 0 |
 
-Wall clock is for the whole run (parallel jobs incl. every toolchain stage, gem5 and the backend comparison). Per-case and per-stage times are **not recorded** (`UNKNOWN`). Timeouts: **0** (gem5 exit codes other than 0: none; non-zero stage exits in both stages.tsv: 0).
+Per-case and per-stage times are `UNKNOWN`. Recorded timeouts: **0**. The final `link` exit code in `stages.tsv` includes the Ruyi fallback; individual attempts are in `result.json:stages`.
 
 ## Observation of the DUT execution
 
@@ -31,7 +31,15 @@ Wall clock is for the whole run (parallel jobs incl. every toolchain stage, gem5
 - `trace_pc_matches_static`: all True (Phase 4: 2,322 of 2,322 cases)
 - gem5 exit codes: `0` × 3,580
 
-## One complete example
+## Evidence retained
 
-`results/phase2_runs/r7-p2-cm-medium-20261207T111803Z/R7-mcolshift_ew_x-i32.random0` — the directory holds every intermediate (`lowered.mlir`, `buddy.ll`, `buddy.s`, `ruyi.s`, `probe.elf`, `probe_fn.dis`, `trace_extract.txt`, `check.c`); the final report §6 quotes the snippets read from these files.
+`results/phase2_runs/r7-p2-cm-medium-20261207T111803Z/R7-mcolshift_ew_x-i32.random0` contains the excerpts quoted by the final report. Git retains the MLIR, IR, assembly, selected disassembly, run logs, trace excerpts and hashes. The objects and ELF are local only; full Exec logs were not retained and independent per-case guard checks are `NOT_VERIFIED`.
+
+## New §19 entry points
+
+- `scripts/run_dual_backend.sh OUTPUT [MLIR_DIR]` requires `BUDDY_BIN`, `RUYI_OLD_BIN`, `RUYI_NEW_BIN`.
+- `scripts/run_ruyi_gem5.sh OUTPUT BUDDY_LL CASE_DIR` requires `RUYI_OLD_BIN`, `RUYI_NEW_BIN`, `GEM5_BIN`, `GEM5_CONFIG`, `RUNTIME_GLUE_DIR` (contains `crt0.S`, `runtime.c`, `link.ld` and `include/`), and `ISA_DIR` (contains `main.c` and `trap.S`). `GEM5_EXIT_0` records only process exit; Oracle is `NOT_RUN` in this entry point.
+- `scripts/compare_backend_objects.sh OUTPUT OBJECT_DIR` compares a `buddy.o` / `ruyi.o` pair read-only. `RUYI_OLD_BIN` supplies `llvm-objdump`; the standalone comparison does not establish shared IR provenance.
+- `scripts/verify_ownership.sh OUTPUT [PHASE2_DIR] [PHASE4_DIR]` checks the complete saved records without gem5.
+- `OUTPUT` must be a non-existing child of `results/`, `results/backend_compare/` or `results/ruyi_gem5/`. The scripts save command arguments, exit status, logs and input/output hashes in the new run directory.
 

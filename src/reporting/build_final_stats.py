@@ -28,6 +28,9 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 D = os.path.join(ROOT, "data")
 sys.path.insert(0, os.path.join(ROOT, "src", "reference"))      # the oracle module is imported to ENUMERATE (not re-type) facts
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+from backend_verdict import VERDICTS, classify, function_words
+
 OUT = os.path.join(D, "final_stats.json")
 
 SOURCES = {}            # path -> sha256, recorded in the output so the stats are tied to exact file contents
@@ -258,7 +261,45 @@ def backend(p3, p4, meta2, meta4):
     out["comparisons_valid"] = sum(1 for r in rows if r.get("backend_compare_verdict"))
     for lvl in ("backend_compare_verdict", "backend_compare_func_verdict"):
         out[lvl] = dict(collections.Counter(r[lvl] for r in rows))
-    out["four_verdict_names"] = ["IDENTICAL", "SAME_INSNS_DIFF_WORDS", "SAME_LENGTH_DIFFERENT", "DIFFERENT_LENGTH"]
+    out["four_verdict_names"] = list(VERDICTS)
+    out["function_verdicts_by_run"] = {}
+    out["four_verdicts_by_run"] = {}
+    out["reclassified_functions"] = {}
+    for phase, cases in (("phase2", p3), ("phase4", p4)):
+        recorded = collections.Counter()
+        classified = collections.Counter()
+        for case in cases:
+            verdict = case["backend_compare_func_verdict"]
+            recorded[verdict] += 1
+            if verdict == "DIFF_FUNC":
+                details = case["backend_compare_func_detail"].split("; ")
+                sizes = [{}, {}]
+                for detail in details:
+                    match = re.fullmatch(r"([^:]+):(\d+) vs (\d+) bytes, \d+ units differ", detail)
+                    if not match:
+                        raise ValueError(f"unexpected function-size evidence: {detail}")
+                    for side, size in zip(sizes, match.groups()[1:]):
+                        side[match[1]] = int(size)
+                disassemblies = []
+                for side, expected in zip(("buddy", "ruyi"), sizes):
+                    path = os.path.join(ROOT, case["run_dir"], case["case_id"], f"{side}.words")
+                    with open(path, "rb") as source:
+                        text = source.read()
+                    SOURCES[rel(path)] = hashlib.sha256(text).hexdigest()
+                    disassemblies.append(function_words(text.decode(), expected))
+                verdict = classify(*disassemblies)
+                if verdict == "IDENTICAL":
+                    raise ValueError(f"{case['case_id']}: archived disassembly contradicts DIFF_FUNC")
+                out["reclassified_functions"][case["case_id"]] = verdict
+            if verdict not in VERDICTS:
+                raise ValueError(f"{case['case_id']}: no valid function verdict for {verdict}")
+            classified[verdict] += 1
+        out["function_verdicts_by_run"][phase] = dict(recorded)
+        out["four_verdicts_by_run"][phase] = dict(classified)
+    out["four_verdicts"] = {
+        label: sum(counts.get(label, 0) for counts in out["four_verdicts_by_run"].values())
+        for label in VERDICTS
+    }
     out["verdict_note"] = ("backend_compare_verdict = raw bytes of every SHF_EXECINSTR section (includes inter-function "
                            "alignment padding: Buddy-llc aligns functions to 4 bytes, Ruyi to 2); backend_compare_func_verdict = "
                            "per STT_FUNC symbol bytes. Both are reported; the function-level verdict is the one that speaks "
@@ -493,16 +534,17 @@ def timing(p3, p4, meta2, meta4, sum2, sum4, stages2, stages4):
     """Compile time / run time / timeouts.  Every figure comes from a machine record (run_summary.json, stages.tsv);
     what the records do not hold is stated as UNKNOWN.  `elapsed_s` is the wall clock of the whole run (all toolchain
     stages + gem5 + backend comparison, `jobs` cases in parallel), not a per-case compile or run time."""
-    out = dict(source="results/phase2_runs/<run>/run_summary.json (elapsed_s), results/phase4_runs/stress_v1/run_summary.json, "
-                      "results/*/stages.tsv (stage exit codes), results/*/run_meta.json (started_utc, jobs)")
+    out = dict(source="run_summary.json (elapsed_s), stages.tsv (final pipeline exit codes), "
+                      "result.json:stages (individual attempts), run_meta.json (started_utc, jobs)")
     for name, meta, s in (("phase2", meta2, sum2), ("phase4", meta4, sum4)):
         out[name] = dict(run_id=s["run_id"], n_cases=s["n"], elapsed_s=s["elapsed_s"], started_utc=meta["started_utc"], jobs=meta["jobs"],
                          mean_s_per_case_wall_div_n=(round(s["elapsed_s"] / s["n"], 4) if s["n"] else None),
                          elapsed_matches_manifest=(s["run_id"] == list(collections.Counter(r["run_id"] for r in (p3 if name == "phase2" else p4)).keys())[0]
                                                    and s["n"] == len(p3 if name == "phase2" else p4)))
     STAGES = ("lower", "translate", "llc", "assemble", "ruyi_ir", "ruyi_asm", "link", "gem5")
-    for name, path in (("phase2", stages2), ("phase4", stages4)):
-        with open(path) as f:
+    out["exec_log_bytes"] = {}
+    for name, stage_file, cases in (("phase2", stages2, p3), ("phase4", stages4, p4)):
+        with open(stage_file) as f:
             h = f.readline().rstrip("\n").split("\t")
             rows = [l.rstrip("\n").split("\t") for l in f if l.strip()]
         nz = collections.Counter()
@@ -513,13 +555,28 @@ def timing(p3, p4, meta2, meta4, sum2, sum4, stages2, stages4):
         out[name]["stage_rows"] = len(rows)
         out[name]["stage_exit_codes_nonzero"] = dict(nz)
         out[name]["stage_exit_codes_all_zero"] = not nz
-    out["timeouts"] = "none observed: every toolchain stage and every gem5 invocation in both runs exited 0 (stage_exit_codes_nonzero == {})"
+        attempts = collections.Counter()
+        timeouts = collections.Counter()
+        sizes = []
+        for case in cases:
+            path = os.path.join(os.path.dirname(stage_file), case["case_id"], "result.json")
+            with open(path) as source:
+                result = json.load(source)
+            sizes.append(result["exec_log_bytes"])
+            for stage, rc in result["stages"].items():
+                if stage in ("link", "gem5"):  # aliases for the final selected attempt
+                    continue
+                if rc != 0:
+                    attempts[stage] += 1
+                if rc == 124:  # runner's timeout sentinel
+                    timeouts[stage] += 1
+        out[name]["nonzero_attempts"] = dict(attempts)
+        out[name]["timeout_attempts"] = dict(timeouts)
+        out["exec_log_bytes"][name] = dict(min=min(sizes), max=max(sizes), total=sum(sizes))
+    out["timeouts"] = sum(sum(out[phase]["timeout_attempts"].values()) for phase in ("phase2", "phase4"))
     out["gem5_rc_nonzero"] = sum(1 for r in p3 + p4 if r["gem5_rc"] != 0)
     out["per_case_compile_s"] = "UNKNOWN (the runner records no per-stage timing)"
     out["per_case_gem5_s"] = "UNKNOWN (the runner records no per-case timing)"
-    out["exec_log_bytes"] = dict(phase2=dict(min=min(r["exec_log_bytes"] for r in p3), max=max(r["exec_log_bytes"] for r in p3),
-                                             total=sum(r["exec_log_bytes"] for r in p3)),
-                                 phase4="not recorded in stress manifest (exec_log_sha256 only)")
     return out
 
 
@@ -645,6 +702,11 @@ def main():
     xcheck("Ruyi-ELF runs (3) == Buddy link FAIL (3) == DIFF_FUNC (3)",
            bk["elf_runs_by_backend"].get("Ruyi-LLVM", {}).get("n", 0) == bk["buddy_link"].get("FAIL", 0) == bk["backend_compare_func_verdict"].get("DIFF_FUNC", 0) == 3)
     xcheck("function-level IDENTICAL + DIFF_FUNC == comparisons", sum(bk["backend_compare_func_verdict"].values()) == bk["comparisons_valid"])
+    xcheck("four-way function verdicts partition each run and account for every archived DIFF_FUNC",
+           all(sum(bk["four_verdicts_by_run"][phase].values()) == len(cases)
+               for phase, cases in (("phase2", p3), ("phase4", p4)))
+           and sum(bk["four_verdicts"].values()) == bk["comparisons_valid"]
+           and len(bk["reclassified_functions"]) == bk["backend_compare_func_verdict"].get("DIFF_FUNC", 0))
     xcheck("one .ll <=> exactly one (buddy.o, ruyi.o) pair across all 3580 cases (deterministic backends)",
            bk["ir_diversity"]["irs_with_inconsistent_object_pair"] == [] and bk["ir_diversity"]["irs_with_unique_object_pair"] == bk["ll_sha256_distinct"])
     xcheck("distinct .ll == 232 (190 phase-2 + 184 phase-4, overlap 142)",
@@ -678,9 +740,12 @@ def main():
     xcheck("run_summary.n == manifest rows (phase2 1258, phase4 2322) and run_id matches",
            T["phase2"]["elapsed_matches_manifest"] and T["phase4"]["elapsed_matches_manifest"],
            (T["phase2"]["n_cases"], T["phase4"]["n_cases"]))
-    xcheck("all toolchain stage exit codes are 0 in both stages.tsv (no timeout / tool failure)",
+    xcheck("both stages.tsv files record successful final pipeline status after any link fallback",
            T["phase2"]["stage_exit_codes_all_zero"] and T["phase4"]["stage_exit_codes_all_zero"],
            (T["phase2"]["stage_exit_codes_nonzero"], T["phase4"]["stage_exit_codes_nonzero"]))
+    xcheck("individual nonzero attempts match the archived Buddy link failures; no timeout recorded",
+           T["phase2"]["nonzero_attempts"] == {"link_buddy": bk["buddy_link"]["FAIL"]}
+           and not T["phase4"]["nonzero_attempts"] and T["timeouts"] == 0)
     p2rep = open(os.path.join(ROOT, "records/phase_reports/02_phase_report.md")).read()
     xcheck("phase-2 elapsed_s in run_summary (%s) equals the figure printed in the Phase-2 report" % T["phase2"]["elapsed_s"],
            ("%.1f s" % T["phase2"]["elapsed_s"]) in p2rep)

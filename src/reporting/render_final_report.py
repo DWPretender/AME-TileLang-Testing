@@ -173,11 +173,13 @@ def tbl_backend():
         ("同一 `.ll` 产出不一致对象对的 IR 数 / IRs with an inconsistent object pair", len(IRD["irs_with_inconsistent_object_pair"])),
     ]
     out = ["| 指标 / Metric | 数量 / Count |", "|---|---:|"] + ["| %s | **%s** |" % (a, n(b)) for a, b in rows]
-    fv, sv = BK["backend_compare_func_verdict"], BK["backend_compare_verdict"]
-    out += ["", "| §14.3 四档 verdict / four verdicts | 函数级（STT_FUNC 字节）/ function level | 段级（含对齐填充）/ section level |", "|---|---:|---:|"]
+    by_run = BK["four_verdicts_by_run"]
+    out += ["", "| §14.3 函数级 / function verdict | Phase 2 | Phase 4 | 合计 / Total |", "|---|---:|---:|---:|"]
     for name in BK["four_verdict_names"]:
-        out.append("| `%s` | **%s** | %s |" % (name, n(fv.get(name, 0)), n(sv.get(name, 0))))
-    out.append("| （历史脚本词）/ (legacy comparator word) `DIFF_SIZE` | — | **%s** |" % n(sv.get("DIFF_SIZE", 0)))
+        out.append("| `%s` | %s | %s | **%s** |" % (
+            name, n(by_run["phase2"].get(name, 0)), n(by_run["phase4"].get(name, 0)), n(BK["four_verdicts"][name])))
+    out += ["", "独立的历史段级统计 / Separate historical section-level tally: " +
+            ", ".join(f"`{label}` {n(count)}" for label, count in BK["backend_compare_verdict"].items()) + "."]
     return out
 
 
@@ -321,13 +323,16 @@ def tbl_coverpoints():
 
 
 def tbl_timing():
-    a, b = T["phase2"], T["phase4"]
-    return [
-        "| 运行 / Run | run_id | 用例 / cases | 并行 jobs | 开始 (UTC) / started | 墙钟 / wall clock | 阶段退出码非零 / non-zero stage exits |",
+    out = [
+        "| 运行 / Run | run_id | 用例 / cases | 并行 jobs | 开始 (UTC) / started | 墙钟 / wall clock | 非零逐次调用 / individual nonzero exits |",
         "|---|---|---:|---:|---|---:|---|",
-        "| Phase 2 | `%s` | %d | %d | %s | %.1f s | %s |" % (a["run_id"], a["n_cases"], a["jobs"], a["started_utc"][:19], a["elapsed_s"], "0 / 无" if a["stage_exit_codes_all_zero"] else a["stage_exit_codes_nonzero"]),
-        "| Phase 4 | `%s` | %d | %d | %s | %.1f s | %s |" % (b["run_id"], b["n_cases"], b["jobs"], b["started_utc"][:19], b["elapsed_s"], "0 / 无" if b["stage_exit_codes_all_zero"] else b["stage_exit_codes_nonzero"]),
     ]
+    for phase, label in (("phase2", "Phase 2"), ("phase4", "Phase 4")):
+        run = T[phase]
+        failures = ", ".join(f"`{stage}` × {count}" for stage, count in run["nonzero_attempts"].items()) or "0"
+        out.append("| %s | `%s` | %d | %d | %s | %.1f s | %s |" % (
+            label, run["run_id"], run["n_cases"], run["jobs"], run["started_utc"][:19], run["elapsed_s"], failures))
+    return out
 
 
 # ------------------------------------------------------------------------------------------------------------- text
@@ -358,7 +363,7 @@ def header(L):
                 n(CS["all_runs"]["classification"].get("negative_contract_observed", 0)),
                 OO["phase2"]["fp_assoc_set_cases_all_lines_single_valued"], OO["phase2"]["fp_assoc_set_cases"],
                 OO["phase4"]["fp_assoc_set_cases_all_lines_single_valued"], OO["phase4"]["fp_assoc_set_cases"]),
-            "6. **dtype 矩阵的三条读法事实**（详见 §7、§9）：%d 个规范不支持的 dtype 格被工具链各层**静默接受**，只有 gem5 以 `amestatus.UN=1` 报告；Phase 4 manifest 的比较方法标签 `EXACT_BITWISE` 实际涵盖 %s 个含 NaN / Inf / ±0 的比较（标签口径与 Phase 2 不同，报告已归一）；最终 dtype 矩阵的 Phase 4 列含 %d 个 `INDEX (ms2)` 子集行，**全行求和会双计**（%s ≠ %s）。" % (
+            "6. **dtype 矩阵的三条读法事实**（详见 §7、§9）：%d 个规范不支持的 dtype 格被工具链各层**静默接受**，只有 gem5 以 `amestatus.UN=1` 报告；Phase 4 manifest 的 `EXACT_BITWISE` 包含 %s 个逐位比较的浮点用例（方法标签已归一，不是特殊值实际命中数）；最终 dtype 矩阵的 Phase 4 列含 %d 个 `INDEX (ms2)` 子集行，**全行求和会双计**（%s ≠ %s）。" % (
                 DM["spec_unsupported_rows"], OO["phase4"]["oracle_method_normalised"].get("EXACT_BITWISE+FP_SPECIAL", 0), DM["phase4_index_role_rows"],
                 sum(DM["phase4_split_sum_all_rows"].values()), sum(DM["phase4_split_sum_data_rows"].values())),
             "",
@@ -388,7 +393,7 @@ def header(L):
             n(CS["all_runs"]["classification"].get("negative_contract_observed", 0)),
             OO["phase2"]["fp_assoc_set_cases_all_lines_single_valued"], OO["phase2"]["fp_assoc_set_cases"],
             OO["phase4"]["fp_assoc_set_cases_all_lines_single_valued"], OO["phase4"]["fp_assoc_set_cases"]),
-        "6. **Three reading facts about the dtype matrix** (details in §7, §9): the %d spec-unsupported dtype cells are **silently accepted** by every toolchain stage and only gem5 reports them, through `amestatus.UN=1`; the Phase-4 manifest's comparison label `EXACT_BITWISE` actually covers %s comparisons that included NaN / Inf / ±0 (a label vocabulary different from Phase 2; normalised in this report); the final dtype matrix's Phase-4 columns include %d `INDEX (ms2)` subset rows, so **summing all rows double-counts** (%s ≠ %s)." % (
+        "6. **Three reading facts about the dtype matrix** (details in §7, §9): the %d spec-unsupported dtype cells are **silently accepted** by every toolchain stage and only gem5 reports them, through `amestatus.UN=1`; Phase 4 `EXACT_BITWISE` includes %s floating-point cases compared bit for bit (a normalised method label, not a count of special values observed); the final dtype matrix's Phase-4 columns include %d `INDEX (ms2)` subset rows, so **summing all rows double-counts** (%s ≠ %s)." % (
             DM["spec_unsupported_rows"], OO["phase4"]["oracle_method_normalised"].get("EXACT_BITWISE+FP_SPECIAL", 0), DM["phase4_index_role_rows"],
             sum(DM["phase4_split_sum_all_rows"].values()), sum(DM["phase4_split_sum_data_rows"].values())),
         "",
@@ -558,10 +563,10 @@ def section_toolchains(L):
         ] + code(["lower:       buddy-opt <input.with-ownership.mlir> " + " ".join(cmd["lower"]) + " -o lowered.mlir",
                   "translate:   buddy-translate --buddy-to-llvmir lowered.mlir -o buddy.ll",
                   "buddy_llc:   buddy-llc buddy.ll " + " ".join(cmd["buddy_llc"]) + " -o buddy.s",
-                  "assemble:    <old-Ruyi> clang " + " ".join(cmd["old_ruyi_march"]) + " buddy.s -c -o buddy.o",
+                  "assemble:    <old-Ruyi> clang " + " ".join(cmd["old_ruyi_march"]) + " buddy.clang.s -c -o buddy.o",
                   "ruyi_ir:     <new-Ruyi> clang " + " ".join(cmd["new_ruyi_ir"]) + " buddy.ll -o ruyi.s",
                   "ruyi_asm:    <new-Ruyi> clang " + " ".join(cmd["new_ruyi_asm"]) + " ruyi.s -c -o ruyi.o",
-                  "link:        <old-Ruyi> clang " + " ".join(cmd["link_flags"]) + " buddy.o " + " ".join(cmd["link_tail"]) + " -o probe.elf",
+                  "link:        <old-Ruyi> clang " + " ".join(cmd["old_ruyi_march"] + cmd["link_flags"]) + " -I <case-dir> <case-dir>/check.c <selected.o> " + " ".join(cmd["link_tail"]) + " -o <selected.elf>",
                   "gem5:        gem5.opt " + " ".join(cmd["gem5"])], "text") + [
             "",
             "（以上参数列表原样取自 `run_meta.json`，未改写。历史 run 的 `buddy_llc` 没有 `--code-model` 选项——即 buddy-llc 默认 code model，这正是 R7-001 的诱因；修复后的重跑 `%s` 使用 `--code-model=medium`，见该 run 的 `run_meta.json`。）" % FIX_RUN_DIR,
@@ -608,10 +613,10 @@ def section_toolchains(L):
     ] + code(["lower:       buddy-opt <input.with-ownership.mlir> " + " ".join(cmd["lower"]) + " -o lowered.mlir",
               "translate:   buddy-translate --buddy-to-llvmir lowered.mlir -o buddy.ll",
               "buddy_llc:   buddy-llc buddy.ll " + " ".join(cmd["buddy_llc"]) + " -o buddy.s",
-              "assemble:    <old-Ruyi> clang " + " ".join(cmd["old_ruyi_march"]) + " buddy.s -c -o buddy.o",
+              "assemble:    <old-Ruyi> clang " + " ".join(cmd["old_ruyi_march"]) + " buddy.clang.s -c -o buddy.o",
               "ruyi_ir:     <new-Ruyi> clang " + " ".join(cmd["new_ruyi_ir"]) + " buddy.ll -o ruyi.s",
               "ruyi_asm:    <new-Ruyi> clang " + " ".join(cmd["new_ruyi_asm"]) + " ruyi.s -c -o ruyi.o",
-              "link:        <old-Ruyi> clang " + " ".join(cmd["link_flags"]) + " buddy.o " + " ".join(cmd["link_tail"]) + " -o probe.elf",
+              "link:        <old-Ruyi> clang " + " ".join(cmd["old_ruyi_march"] + cmd["link_flags"]) + " -I <case-dir> <case-dir>/check.c <selected.o> " + " ".join(cmd["link_tail"]) + " -o <selected.elf>",
               "gem5:        gem5.opt " + " ".join(cmd["gem5"])], "text") + [
         "",
         "(The argument lists above are taken verbatim from `run_meta.json`. The historical run's `buddy_llc` has no `--code-model` option -- buddy-llc's default code model, which is the trigger of R7-001; the post-fix rerun `%s` uses `--code-model=medium`, see that run's `run_meta.json`.)" % FIX_RUN_DIR,
@@ -631,10 +636,10 @@ def section_backend(L):
         return [
             "## 5. 双后端机器码比较（§18 Phase 7 补充）",
             "",
-            "**方法**（`scripts/compare_backends.py`，对两个对象独立解析 ELF、不依赖反汇编器给出 verdict；§14.3 四档）：",
+            "**方法**：`scripts/compare_backends.py` 解析 ELF，离线复核由 `scripts/backend_verdict.py` 细分历史差异。",
             "",
-            "- 函数级（`backend_compare_func_verdict`）：按 `STT_FUNC` 符号逐函数比较字节——`IDENTICAL` / `SAME_INSNS_DIFF_WORDS` / `SAME_LENGTH_DIFFERENT` / `DIFFERENT_LENGTH`（本比较器把后三档与长度差异归并为 `DIFF_FUNC`，见 `backend_compare_func_detail`）。**这是谈论探针指令时使用的 verdict。**",
-            "- 段级（`backend_compare_verdict`，历史脚本词）：比较全部 `SHF_EXECINSTR` 段的原始字节。Buddy-llc 把函数对齐到 4 字节、Ruyi 对齐到 2 字节，填充不同 → 段级全部是 `DIFF_SIZE`（D-039：对齐填充，不是指令差异）。",
+            "- 函数级：历史 `backend_compare_func_verdict` 按 `STT_FUNC` 字节给出 `IDENTICAL` / `DIFF_FUNC`。对 `DIFF_FUNC` 用保留的 `buddy.words` / `ruyi.words`、历史函数长度和指令数做 §14.3 分类；相同长度及指令数下的 `lui` / `auipc` 变化归 `SAME_LENGTH_DIFFERENT`。",
+            "- 段级（`backend_compare_verdict`）：比较全部 `SHF_EXECINSTR` 段。Buddy 函数对齐到 4 字节、Ruyi 对齐到 2 字节，填充影响段长。`DIFF_SIZE` 本身无法判断函数中是否还有真实指令差异（D-039）。",
             "- 比较器自身变异自测通过（`compare_backends.py` 的 self-test：合成字节串 + 对真实对象翻转一个指令字）。",
             "",
         ] + tbl_backend() + [
@@ -670,10 +675,10 @@ def section_backend(L):
     return [
         "## 5. Dual-backend machine-code comparison (§18 Phase-7 supplement)",
         "",
-        "**Method** (`scripts/compare_backends.py`: both objects parsed as ELF independently, verdict without a disassembler; four verdicts per §14.3):",
+        "**Method**: `scripts/compare_backends.py` parses ELF; `scripts/backend_verdict.py` classifies the archived differences offline.",
         "",
-        "- Function level (`backend_compare_func_verdict`): bytes compared per `STT_FUNC` symbol -- `IDENTICAL` / `SAME_INSNS_DIFF_WORDS` / `SAME_LENGTH_DIFFERENT` / `DIFFERENT_LENGTH` (this comparator folds the last three and length differences into `DIFF_FUNC`, see `backend_compare_func_detail`). **This is the verdict used when speaking about the probe's instructions.**",
-        "- Section level (`backend_compare_verdict`, legacy comparator word): raw bytes of every `SHF_EXECINSTR` section. Buddy-llc aligns functions to 4 bytes, Ruyi to 2, so the padding differs → every section-level verdict is `DIFF_SIZE` (D-039: alignment padding, not an instruction difference).",
+        "- Function level: the historical `backend_compare_func_verdict` compares `STT_FUNC` bytes (`IDENTICAL` / `DIFF_FUNC`). The §14.3 classification uses archived `buddy.words` / `ruyi.words`, function lengths and instruction counts for `DIFF_FUNC`. A `lui` / `auipc` change at the same length and instruction count is `SAME_LENGTH_DIFFERENT`.",
+        "- Section level (`backend_compare_verdict`): all `SHF_EXECINSTR` bytes. Buddy aligns functions to 4 bytes, Ruyi to 2 bytes, affecting section length. `DIFF_SIZE` alone cannot determine whether any function also has a real instruction difference (D-039).",
         "- The comparator's own mutation self-test passes (`compare_backends.py` self-test: synthetic byte strings + one flipped instruction word in a real object).",
         "",
     ] + tbl_backend() + [
@@ -714,7 +719,9 @@ def section_gem5(L):
         return [
             "## 6. 端到端：Buddy `.ll` → Ruyi 编译 → 链接 ELF → gem5 → Oracle",
             "",
-            "**链路**：每个 case 目录依次产出 `input.with-ownership.mlir` → `lowered.mlir` → `buddy.ll` →（Buddy）`buddy.s` / `buddy.o` 与（Ruyi）`ruyi.s` / `ruyi.o` → `probe.elf` → `m5out/exec.log` → Oracle 比较。实际运行数：",
+            "**链路**：`input.with-ownership.mlir` → `lowered.mlir` → `buddy.ll` → 两侧汇编与对象 → 实际选用的 ELF → gem5 → Oracle。实际运行数：",
+            "主语料的独立 guard 检查为 `NOT_VERIFIED`；输入回读和目标 PC 有证据。Git 留存逐例清单、哈希、反汇编、运行日志和轨迹摘录；`.o` / ELF 仅在原机器上保留，完整 Exec 日志未留存。",
+            "实际 Ruyi ELF 的代表证据：`%s/%s/` 下的 `buddy.ll`、`ruyi.s`、`link_ruyi.log`、`probe_fn_ruyi.dis`、`run_ruyi.log` 和 `trace_extract.txt`。`result.json` 绑定该次 ELF 的哈希。" % (HIST_RUN_DIR, EXAMPLE_CASE),
             "",
         ] + tbl_elf_runs() + [
             "",
@@ -744,7 +751,7 @@ def section_gem5(L):
             "",
         ] + code(ev(ex + "/probe_fn.dis", r"^80000a64|^80000a84|^80000a88", 0, 0), "asm") + [
             "",
-            "gem5 Exec 轨迹（`trace_extract.txt`；完整 `exec.log` 的 sha256 在 `result.json`，不入 git）。**PC `0x80000a84` 与静态反汇编一致**；gem5 模型内部指令名带 `ztt_` 前缀：",
+            "gem5 Exec 轨迹摘录（`trace_extract.txt`；完整 `exec.log` 不在本轮现存目录，只保留其 SHA-256）。**PC `0x80000a84` 与静态反汇编一致**；gem5 模型内部指令名带 `ztt_` 前缀：",
             "",
         ] + code([l[:150] for l in ev(ex + "/trace_extract.txt", r"ztt_mcolshift|ztt_ame_acquire|ztt_ame_release", 0, 0)], "text") + [
             "",
@@ -756,7 +763,9 @@ def section_gem5(L):
     return [
         "## 6. End to end: Buddy `.ll` → Ruyi compile → link ELF → gem5 → oracle",
         "",
-        "**Chain**: every case directory holds `input.with-ownership.mlir` → `lowered.mlir` → `buddy.ll` → (Buddy) `buddy.s` / `buddy.o` and (Ruyi) `ruyi.s` / `ruyi.o` → `probe.elf` → `m5out/exec.log` → oracle comparison. Runs actually performed:",
+        "**Chain**: `input.with-ownership.mlir` → `lowered.mlir` → `buddy.ll` → assembly and objects from both backends → selected ELF → gem5 → Oracle. Runs actually performed:",
+        "Independent memory guards are `NOT_VERIFIED` for the main corpus; input readback and target PCs are recorded. Git retains per-case manifests, hashes, disassembly, run logs and trace excerpts; `.o` / ELF files remain local, and full Exec logs were not retained.",
+        "Actual Ruyi ELF example: `buddy.ll`, `ruyi.s`, `link_ruyi.log`, `probe_fn_ruyi.dis`, `run_ruyi.log` and `trace_extract.txt` under `%s/%s/`. `result.json` binds the hash of the ELF that ran." % (HIST_RUN_DIR, EXAMPLE_CASE),
         "",
     ] + tbl_elf_runs() + [
         "",
@@ -786,7 +795,7 @@ def section_gem5(L):
         "",
     ] + code(ev(ex + "/probe_fn.dis", r"^80000a64|^80000a84|^80000a88", 0, 0), "asm") + [
         "",
-        "gem5 Exec trace (`trace_extract.txt`; the sha256 of the full `exec.log` is in `result.json`, the log itself is not in git). **PC `0x80000a84` matches the static disassembly**; gem5's internal instruction names carry a `ztt_` prefix:",
+        "gem5 Exec excerpt (`trace_extract.txt`; only the SHA-256 of the full `exec.log` survives for these runs). **PC `0x80000a84` matches the static disassembly**; gem5's internal instruction names carry a `ztt_` prefix:",
         "",
     ] + code([l[:150] for l in ev(ex + "/trace_extract.txt", r"ztt_mcolshift|ztt_ame_acquire|ztt_ame_release", 0, 0)], "text") + [
         "",
@@ -902,7 +911,7 @@ def section_oracle(L):
                 "，".join("`%s` %s" % (k, n(v)) for k, v in P2["json_expected_match"].items())),
             "- **%s 个负向 PASS 是契约检查**，不是“指令执行并算对”。" % n(NNEG),
             "- **Oracle 不是形式化验证**：它是规范的第二个实现，与 DUT 一致只说明两者对这 %s 个输入一致。" % n(ALL),
-            "- 独立性的边界：Oracle 与 DUT 共享**同一份输入生成**（`src/generators/`）；输入生成错误会同时影响两边（Phase 5 的 witness / 变异用于检测参考模型的错误，最小反例 %s 个）。" % MINCE,
+            "- 独立性的边界：Oracle 与 DUT 使用同一批输入（`src/generators/`），因此输入生成错误可能同时影响两边。Phase 5 的 %s 个最小反例展示的是对选定变异的判别力。" % MINCE,
             "",
         ]
     return [
@@ -925,7 +934,7 @@ def section_oracle(L):
             ", ".join("`%s` %s" % (k, n(v)) for k, v in P2["json_expected_match"].items())),
         "- **The %s negative PASSes are contract checks**, not \"the instruction executed and computed correctly\"." % n(NNEG),
         "- **The oracle is not formal verification**: it is a second implementation of the specification; agreement with the DUT only shows that both agree on these %s inputs." % n(ALL),
-        "- Limit of independence: oracle and DUT share the **same input generation** (`src/generators/`); an input-generation error affects both (Phase-5 witnesses / mutations exist to catch reference-model errors; %s minimal counter-examples)." % MINCE,
+        "- Limit of independence: oracle and DUT use the same generated inputs (`src/generators/`), so an input-generation error may affect both. The %s Phase-5 minimal counterexamples demonstrate sensitivity to selected mutations." % MINCE,
         "",
     ]
 
@@ -937,12 +946,12 @@ def section_mutation(L):
             "",
             "**两个独立的 campaign，分开报告，不与后端比较合并**（§18）：",
             "",
-            "- **模型层**（`src/mutation/`，`records/05_mutation_testing.md`）：对 %d 条指令的 Python 参考模型施加语义变异算子（%d 类，%d 个 mutant），用 DUT 的 gem5 实际输出作为测试集——mutant 存活意味着“真实硬件输出与变异模型在该输入上无法区分”。" % (NINS, ML["operators"], ML["n"]),
+            "- **模型层**（`src/mutation/`，`records/05_mutation_testing.md`）：对 %d 条指令的 Python 参考模型施加语义变异算子（%d 类，%d 个 mutant），以 gem5 基线输出和独立 Oracle 判定变异是否可检出。" % (NINS, ML["operators"], ML["n"]),
             "- **MLIR 层 M-DTYPE-01**（`mutant_mlir_dtype_final.jsonl`）：在 MLIR 层改写 dtype（i32↔u32、int↔fp），重新编译并在 gem5 上运行，看测试集能否区分。",
             "",
         ] + tbl_mutants() + [
             "",
-            "**有效性检查**：每个 mutant 先经过 stillborn / equivalent 判定（在全部测试输入上与原模型输出相同即 EQUIVALENT，证明后排除在分母之外）；MLIR 层 %d 个 EQUIVALENT 已逐一证明（%d 个纯位搬运 + %d 个 `mcolid.ew` / `mrowid.ew` i32↔u32 + %d 个整数加法）。模型层 %d / %d 个 mutant 有 witness（至少一个输入上与原模型输出不同）。" % (
+            "**有效性检查**：当前测试输入无法区分变异，不等于语义等价。MLIR 层 %d 个 EQUIVALENT 逐一记录了等价论证（%d 个纯位搬运 + %d 个 `mcolid.ew` / `mrowid.ew` i32↔u32 + %d 个整数加法）。模型层 %d / %d 个 mutant 有 witness（至少一个输入上与原模型输出不同）。" % (
                 EQ["total"], EQ["pure_bit_move"], EQ["id_i32_u32"], EQ["integer_add"], ML["n"], ML["n"]),
             "",
             "- (mutant, 输入) 三元组 %s：%s。" % (n(ML["tri_pairs_total"]), "，".join("%s %s" % (k, n(v)) for k, v in ML["tri_pairs"].items())),
@@ -966,7 +975,7 @@ def section_mutation(L):
         "",
     ] + tbl_mutants() + [
         "",
-        "**Validity check**: every mutant is first tested for stillborn / equivalent (EQUIVALENT when its output equals the original model's on every test input; proved, then excluded from the denominator); the %d MLIR-level EQUIVALENT mutants were each proved (%d pure bit-moves + %d `mcolid.ew` / `mrowid.ew` i32↔u32 + %d integer adds). %d / %d model-level mutants have a witness (an input on which they differ from the original model)." % (
+        "**Validity check**: indistinguishability on the current inputs does not prove semantic equivalence. The %d MLIR-level EQUIVALENT mutants each have an equivalence argument (%d pure bit-moves + %d `mcolid.ew` / `mrowid.ew` i32↔u32 + %d integer adds). %d / %d model-level mutants have a witness (an input on which they differ from the original model)." % (
             EQ["total"], EQ["pure_bit_move"], EQ["id_i32_u32"], EQ["integer_add"], ML["n"], ML["n"]),
         "",
         "- (mutant, input) triples: %s: %s." % (n(ML["tri_pairs_total"]), ", ".join("%s %s" % (k, n(v)) for k, v in ML["tri_pairs"].items())),
@@ -1036,8 +1045,8 @@ def completion_summary(L):
         return "检查表格式无法解析 / checklist UNPARSEABLE."
     met, part, notm, tot = m.groups()
     if L == 0:
-        return ("汇总（%s 项）：`MET` %s、`PARTIAL` %s、`NOT_MET` %s。`PARTIAL` 不是通过——每一项的限制都列在检查表的 Limitation 列，并与上面第 1 到 14 条对应；检查表本身不构成“任务完成”的证明。" % (tot, met, part, notm))
-    return ("Summary (%s items): `MET` %s, `PARTIAL` %s, `NOT_MET` %s. A PARTIAL is not a PASS -- each limitation is in the checklist's Limitation column and corresponds to items 1 to 14 above; the checklist does not by itself certify completion." % (tot, met, part, notm))
+        return ("汇总（%s 项）：`MET` %s、`PARTIAL` %s、`NOT_MET` %s。各项限制见检查表的 Limitation 列；检查表本身不构成“任务完成”的证明。" % (tot, met, part, notm))
+    return ("Summary (%s items): `MET` %s, `PARTIAL` %s, `NOT_MET` %s. See the checklist's Limitation column for each qualification; the checklist does not by itself certify completion." % (tot, met, part, notm))
 
 
 def section_repro(L):
@@ -1059,18 +1068,20 @@ def section_repro(L):
             "```text",
             "python3 src/reporting/build_final_stats.py     # -> data/final_stats.json (CROSS_SOURCE_CHECK_COUNT cross-source checks)",
             "python3 src/reporting/render_final_report.py    # -> records/phase_reports/07_phase_report{,.en}.md",
-            "python3 src/reporting/build_deliverables.py    # -> the 13 files of spec §19 (docs/ data/ scripts/ records/), read-only export",
+            "python3 src/reporting/build_deliverables.py    # -> §19 document and data exports; no toolchain execution",
             "python3 scripts/check_final_report.py          # zh/en number sets equal; numbers traceable  (--selftest: 7 controls)",
             "python3 scripts/check_completion.py            # -> records/phase_reports/07_completion_checklist.md (§12 + §22 items)",
             "python3 scripts/check_phase_errata.py          # registered errata",
             "python3 scripts/check_phase5_closeout.py       # workspace invariants (git, hashes)",
             "```",
             "",
+            "全阶段复查与修订记录：`records/phase_reports/07_post_review.md`。",
+            "",
             "**运行时间与超时**：",
             "",
         ] + tbl_timing() + [
             "",
-            "- 墙钟是整个 run 的时间（%d 个并行 job，含全部工具链阶段 + gem5 + 后端比较），不是单用例编译 / 运行时间；单用例 / 单阶段时间**未记录**（`UNKNOWN`）。超时：**0**（两个 `stages.tsv` 的全部阶段退出码为 0，gem5 rc 全 0）。" % T["phase2"]["jobs"],
+            "- 墙钟包含整个 run 的工具链、gem5 和后端比较（%d 个并行 job）；单用例 / 单阶段时间为 `UNKNOWN`。逐次退出码来自 `result.json:stages`，`stages.tsv` 的 `link` 是回退后的结果。已记录超时：**%s**，实际 gem5 退出码均为 0。" % (T["phase2"]["jobs"], n(T["timeouts"])),
             "",
             "**未解决事项与未覆盖范围：**",
             "",
@@ -1079,14 +1090,14 @@ def section_repro(L):
             "3. **Ruyi ELF 只运行了 %s 例**（未做全量）；Buddy 的全部 %s 例运行了。" % (BK["elf_runs_by_backend"]["Ruyi-LLVM"]["n"], n(BK["elf_runs_by_backend"]["Buddy-LLVM"]["n"])),
             "4. **后端比较只覆盖 %s 份不同 IR**（按用例计 %s 次）。" % (n(IRD["distinct_ll"]), n(BK["comparisons_valid"])),
             "5. **M-DTYPE-02 UNRESOLVED**；**真实后端 fault 注入未做**；%d 个往返链用例不在变异测试集内。" % F["round_trip_cases"],
-            "6. **issue 03 / 04 的运行时声称未验证**；Buddy v0.1.8 的问题本机未复现（该版本未安装）。",
+            "6. **issue 03 / 04 的运行时声称未验证**；Buddy v0.1.8 二进制在本机存在，本轮未复验。",
             "7. **Phase 6 停点的三项待复核**（用户进入 Phase 7 时未提出异议，仍未明确确认）：R7-003 / R7-004 的 §18 分类；R7-002 的状态词汇 `INVALIDATED`；是否向 GitHub 提交 4 个上游 issue（由管理员在另一台机器决定）。",
             "8. 同进程重复 acquire / acquire 失败路径未测；`ms1 == md` 别名不可构造；E4 row 方向无用例（Phase 3 报告 §3）。",
             "9. FP reduce 的结合树：只观察到左深树，不外推到硬件。",
             "10. `lean-performance-coding` skill：`SKILL_CONTENT_UNAVAILABLE`。",
             "11. **dtype 矩阵 Phase 4 列全行求和双计**：%d 个 `INDEX (ms2)` 行是 data 行的子集（%s 例），全行求和 %s ≠ data 行 %s；历史矩阵未改写，报告按 data 行计数（§7）。" % (
                 DM["phase4_index_role_rows"], DM["phase4_index_role_cases"], n(sum(DM["phase4_split_sum_all_rows"].values())), n(sum(DM["phase4_split_sum_data_rows"].values()))),
-            "12. **Phase 4 manifest 的方法标签口径与 Phase 2 不同**：Phase 4 的 `EXACT_BITWISE` 标签下有 %s 例实际含 NaN / Inf / ±0 比较（记录于 `status_reason`），报告已归一为 `EXACT_BITWISE+FP_SPECIAL`；历史 manifest 未改写。" % n(
+            "12. **Phase 4 manifest 的方法标签口径与 Phase 2 不同**：Phase 4 有 %s 个浮点逐位比较归一为 `EXACT_BITWISE+FP_SPECIAL`。固定的 `status_reason` 不代表该用例确实出现 NaN、Inf 或有符号零；历史 manifest 未改写。" % n(
                 OO["phase4"]["oracle_method_normalised"].get("EXACT_BITWISE+FP_SPECIAL", 0)),
             "13. **%d 个规范不支持的 dtype 格被工具链各层静默接受**（dialect verifier / lowering / 两个 backend / assembler 均未诊断，诊断数 %d），只有 gem5 以 `amestatus.UN=1` 报告——它们被记为“规范不支持”，**不**是“工具链不支持”（§7）。" % (
                 DM["spec_unsupported_rows"], DM["spec_unsupported_toolchain_diagnosed"]),
@@ -1113,18 +1124,20 @@ def section_repro(L):
         "```text",
         "python3 src/reporting/build_final_stats.py     # -> data/final_stats.json (CROSS_SOURCE_CHECK_COUNT cross-source checks)",
         "python3 src/reporting/render_final_report.py    # -> records/phase_reports/07_phase_report{,.en}.md",
-        "python3 src/reporting/build_deliverables.py    # -> the 13 files of spec §19 (docs/ data/ scripts/ records/), read-only export",
+        "python3 src/reporting/build_deliverables.py    # -> §19 document and data exports; no toolchain execution",
         "python3 scripts/check_final_report.py          # zh/en number sets equal; numbers traceable  (--selftest: 7 controls)",
         "python3 scripts/check_completion.py            # -> records/phase_reports/07_completion_checklist.md (§12 + §22 items)",
         "python3 scripts/check_phase_errata.py          # registered errata",
         "python3 scripts/check_phase5_closeout.py       # workspace invariants (git, hashes)",
         "```",
         "",
+        "Cross-phase audit and correction record: `records/phase_reports/07_post_review.md`.",
+        "",
         "**Run time and timeouts**:",
         "",
     ] + tbl_timing() + [
         "",
-        "- The wall clock is that of the whole run (%d parallel jobs; all toolchain stages + gem5 + backend comparison), not a per-case compile / run time; per-case and per-stage times are **not recorded** (`UNKNOWN`). Timeouts: **0** (every stage exit code in both `stages.tsv` is 0, every gem5 rc is 0)." % T["phase2"]["jobs"],
+        "- Wall clock includes the toolchain, gem5 and backend comparison for the whole run (%d parallel jobs); per-case and per-stage times are `UNKNOWN`. Individual exit codes come from `result.json:stages`; `link` in `stages.tsv` is the result after fallback. Recorded timeouts: **%s**; all actual gem5 exit codes were 0." % (T["phase2"]["jobs"], n(T["timeouts"])),
         "",
         "**Unresolved items and uncovered scope:**",
         "",
@@ -1133,14 +1146,14 @@ def section_repro(L):
         "3. **Only %s Ruyi-ELF cases ran** (no full run); all %s Buddy cases ran." % (BK["elf_runs_by_backend"]["Ruyi-LLVM"]["n"], n(BK["elf_runs_by_backend"]["Buddy-LLVM"]["n"])),
         "4. **The backend comparison covers %s distinct IRs** (%s comparisons per case)." % (n(IRD["distinct_ll"]), n(BK["comparisons_valid"])),
         "5. **M-DTYPE-02 UNRESOLVED**; **real-backend fault injection not done**; the %d round-trip chain cases are outside the mutation test set." % F["round_trip_cases"],
-        "6. **Runtime claims of issues 03 / 04 not verified**; the Buddy v0.1.8 problem was not reproduced here (that version is not installed).",
+        "6. **Runtime claims of issues 03 / 04 not verified**; Buddy v0.1.8 binaries are present locally, and this campaign did not retest them.",
         "7. **Three items of the Phase-6 stop point still to be reviewed** (the user raised no objection when entering Phase 7 but did not confirm either): the §18 classes of R7-003 / R7-004; the status word `INVALIDATED` for R7-002; whether to file the 4 upstream issues on GitHub (administrator, other machine).",
         "8. Repeated acquire in one process / the acquire-failure path not tested; `ms1 == md` aliasing cannot be constructed; no E4 row-direction case (Phase-3 report §3).",
         "9. FP reduce association tree: only the left-deep tree was observed; not extrapolated to hardware.",
         "10. `lean-performance-coding` skill: `SKILL_CONTENT_UNAVAILABLE`.",
         "11. **Summing all Phase-4 columns of the dtype matrix double-counts**: the %d `INDEX (ms2)` rows are a subset of the data rows (%s cases), so the all-rows sum %s ≠ the data-row sum %s; the historical matrix was not rewritten and this report counts data rows (§7)." % (
             DM["phase4_index_role_rows"], DM["phase4_index_role_cases"], n(sum(DM["phase4_split_sum_all_rows"].values())), n(sum(DM["phase4_split_sum_data_rows"].values()))),
-        "12. **The Phase-4 manifest's method label vocabulary differs from Phase 2**: under the Phase-4 `EXACT_BITWISE` label %s cases actually compared NaN / Inf / ±0 (recorded in `status_reason`); this report normalises them to `EXACT_BITWISE+FP_SPECIAL`; the historical manifest was not rewritten." % n(
+        "12. **The Phase-4 manifest's method label vocabulary differs from Phase 2**: %s floating-point bitwise comparisons are normalised to `EXACT_BITWISE+FP_SPECIAL`. The generic `status_reason` does not establish whether a particular case contained NaN, Inf or signed zero; the historical manifest was not rewritten." % n(
             OO["phase4"]["oracle_method_normalised"].get("EXACT_BITWISE+FP_SPECIAL", 0)),
         "13. **The %d spec-unsupported dtype cells are silently accepted by every toolchain stage** (dialect verifier / lowering / both backends / assembler diagnosed none: %d diagnoses); only gem5 reports them, through `amestatus.UN=1` -- they are recorded as \"spec-unsupported\", **not** as \"toolchain-unsupported\" (§7)." % (
             DM["spec_unsupported_rows"], DM["spec_unsupported_toolchain_diagnosed"]),

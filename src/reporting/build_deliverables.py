@@ -1,26 +1,20 @@
 #!/usr/bin/env python3
-"""Phase 7 / task spec §19: build the 14 registered deliverables from the data already on disk.
+"""Export the §19 documents and data from the saved results.
 
-Everything written here is EXPORTED from data/final_stats.json, the run_meta.json of the committed runs and the
-case manifests -- nothing is typed, no test is re-run, no gem5, no toolchain is touched.  The four shell scripts are
-thin wrappers around the existing Python drivers; in Phase 7 they are only syntax-checked (bash -n) and their
-argument parser is exercised by calling each wrapper without arguments (usage + non-zero exit; see scripts/check_phase5_closeout.py);
-they are NOT executed against gem5 or any toolchain.
+This exporter does not run the toolchain or simulator. The four shell entry
+points are maintained independently in scripts/ and are never overwritten here.
 
 Deliverables (paths fixed by the task spec §19):
   docs/backend_architecture.md, docs/ruyi_xame_environment.md, docs/dual_backend_methodology.md,
   docs/backend_comparison_results.md, docs/gem5_end_to_end.md
   data/backend_compatibility_matrix.csv, data/backend_run_manifest.jsonl
-  scripts/run_dual_backend.sh, scripts/run_ruyi_gem5.sh, scripts/compare_backend_objects.sh, scripts/verify_ownership.sh
   records/07_ruyi_backend_integration.md, records/08_dual_backend_regression.md
 Exit status is non-zero if any input is missing or any produced file is empty.
 """
-import collections
 import csv
 import hashlib
 import json
 import os
-import stat
 import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -53,11 +47,6 @@ def w(path, text):
         raise SystemExit("refusing to write an empty deliverable: " + path)
     open(p, "w").write(text)
     WRITTEN.append(path)
-
-
-def w_exec(path, text):
-    w(path, text)
-    os.chmod(os.path.join(ROOT, path), os.stat(os.path.join(ROOT, path)).st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
 
 
 def n(x):
@@ -100,14 +89,14 @@ def doc_backend_architecture():
          "                                                        │",
          "             gem5 runs the ELF linked from buddy.o + runtime glue (profile %s)" % M2["profile"],
          "```", "",
-         "## 2. Recorded stage commands (verbatim from run_meta.json)", ""]
+         "## 2. Command templates from run_meta.json and the runner", ""]
     L += code_block(["lower:       buddy-opt <input.with-ownership.mlir> " + " ".join(c["lower"]) + " -o lowered.mlir",
                      "translate:   buddy-translate --buddy-to-llvmir lowered.mlir -o buddy.ll",
                      "buddy_llc:   buddy-llc buddy.ll " + " ".join(c["buddy_llc"]) + " -o buddy.s",
-                     "assemble:    <old-Ruyi> clang " + " ".join(c["old_ruyi_march"]) + " buddy.s -c -o buddy.o",
+                     "assemble:    <old-Ruyi> clang " + " ".join(c["old_ruyi_march"]) + " buddy.clang.s -c -o buddy.o",
                      "ruyi_ir:     <new-Ruyi> clang " + " ".join(c["new_ruyi_ir"]) + " buddy.ll -o ruyi.s",
                      "ruyi_asm:    <new-Ruyi> clang " + " ".join(c["new_ruyi_asm"]) + " ruyi.s -c -o ruyi.o",
-                     "link:        <old-Ruyi> clang " + " ".join(c["link_flags"]) + " buddy.o " + " ".join(c["link_tail"]) + " -o probe.elf",
+                     "link:        <old-Ruyi> clang " + " ".join(c["old_ruyi_march"] + c["link_flags"]) + " -I <case-dir> <case-dir>/check.c <selected.o> " + " ".join(c["link_tail"]) + " -o <selected.elf>",
                      "gem5:        gem5.opt " + " ".join(c["gem5"])], "text") + [""]
     L += ["The historical run's `buddy_llc` has no `--code-model` option (buddy-llc's default code model). That default is the trigger of "
           "R7-001; the post-fix rerun `%s` uses `--code-model=medium` (its `run_meta.json:commands.buddy_llc`)." % RUNS["fix_rerun"], "",
@@ -159,8 +148,8 @@ def doc_methodology():
          "- Section level: " + bc["method"],
          "- Function level: " + bc["method_functions"], "",
          "## Verdict vocabulary", "",
-         "`IDENTICAL` / `DIFF_WORDS` / `DIFF_SIZE` / `ONLY_BUDDY` / `ONLY_RUYI` / `MISSING_OBJECT`; the function-level verdict "
-         "(without inter-function alignment padding) is the one reported.", "",
+         "Historical section verdicts and the §14.3 function verdicts are separate. `scripts/backend_verdict.py` uses "
+         "saved sized-function disassembly to subdivide historical `DIFF_FUNC`; padding between functions is excluded.", "",
          "## Comparator self-test on this run", "",
          "`self_test_all_pass = %s`; `self_test_real_obj = %s`." % (bc.get("self_test_all_pass"), json.dumps(bc.get("self_test_real_obj"))[:300]), "",
          "## What agreement does and does not mean", "",
@@ -178,10 +167,12 @@ def doc_backend_results():
          "## Compile status (Buddy / Ruyi), all %s cases of the two main runs" % n(CS["all_runs"]["n"]), ""]
     L += tbl(["Stage", "Status", "Cases"], [[st, k, n(v)] for st in ("buddy_compile", "ruyi_compile", "buddy_link")
                                             for k, v in BK.get(st, {}).items()]) + ["",
-             "## Function-level verdicts (historical run, %s cases)" % n(CS["phase2"]["n"]), ""]
-    L += tbl(["Verdict", "Cases"], [[k, n(v)] for k, v in BK["backend_compare_func_verdict"].items()]) + ["",
-             "The %s `DIFF_FUNC` cases are the R7-001 cases (Buddy object did not link under the historical layout; the Ruyi-linked ELF ran). "
-             "They are **not** merged with the post-fix rerun." % BK["backend_compare_func_verdict"].get("DIFF_FUNC", 0), "",
+             "## Function-level verdicts by run", ""]
+    L += tbl(["§14.3 verdict", "Phase 2 cases", "Phase 4 cases", "Total"],
+             [[k, n(BK["four_verdicts_by_run"]["phase2"].get(k, 0)), n(BK["four_verdicts_by_run"]["phase4"].get(k, 0)),
+               n(BK["four_verdicts"][k])] for k in BK["four_verdict_names"]]) + ["",
+             "The Phase-2 `SAME_LENGTH_DIFFERENT` entries are the historical R7-001 cases (`DIFF_FUNC` in the raw record): "
+             "`lui` versus `auipc`. Their Ruyi-linked ELF ran after the Buddy link failed.", "",
              "## Post-fix rerun (`%s`, new run directory)" % RUNS["fix_rerun"], ""]
     fr = S["failure_isolation"]["r7_001"]["fix_rerun"]
     L += tbl(["Item", "Value"], [["cases", fr["n"]], ["function verdicts", json.dumps(fr["function_verdicts"])],
@@ -211,21 +202,31 @@ def doc_gem5_end_to_end():
          "gem5 %s, binary sha256 `%s…`, config `%s` sha256 `%s…`." % (ENV["gem5"]["version"], ENV["gem5"]["sha256"]["gem5.opt"][:16],
                                                                      ENV["gem5"]["config"], ENV["gem5"]["sha256"]["ame_config.py"][:16]), "",
          "## Runs actually executed", ""]
-    L += tbl(["Run", "run_id", "cases", "jobs", "started (UTC)", "wall clock", "non-zero stage exits"],
+    L += tbl(["Run", "run_id", "cases", "jobs", "started (UTC)", "wall clock", "nonzero individual attempts"],
              [[k, T[k]["run_id"] if "run_id" in T[k] else RUNS[k], n(T[k]["n_cases"]), T[k].get("jobs", M2["jobs"]), T[k].get("started_utc", ""),
-               "%.1f s" % T[k]["elapsed_s"], n(len(T[k]["stage_exit_codes_nonzero"]))] for k in ("phase2", "phase4")]) + ["",
-             "Wall clock is for the whole run (parallel jobs incl. every toolchain stage, gem5 and the backend comparison). Per-case and "
-             "per-stage times are **not recorded** (`UNKNOWN`). Timeouts: **%s** (gem5 exit codes other than 0: %s; non-zero stage exits in both "
-             "stages.tsv: %s)." % (n(sum(v for k, v in CS["all_runs"]["gem5_rc"].items() if k != "0")),
-                                   ", ".join("`%s` × %s" % (k, n(v)) for k, v in CS["all_runs"]["gem5_rc"].items() if k != "0") or "none",
-                                   n(len(T["phase2"]["stage_exit_codes_nonzero"]) + len(T["phase4"]["stage_exit_codes_nonzero"]))), "",
+               "%.1f s" % T[k]["elapsed_s"],
+               ", ".join(f"`{stage}` × {count}" for stage, count in T[k]["nonzero_attempts"].items()) or "0"]
+              for k in ("phase2", "phase4")]) + ["",
+             "Per-case and per-stage times are `UNKNOWN`. Recorded timeouts: **%s**. "
+             "The final `link` exit code in `stages.tsv` includes the Ruyi fallback; individual attempts are in `result.json:stages`." % n(T["timeouts"]), "",
              "## Observation of the DUT execution", "",
              "- `trace_dut_hits`: " + ", ".join("`%s` × %s" % (k, n(v)) for k, v in CS["all_runs"]["trace_dut_hits"].items()),
              "- `trace_pc_matches_static`: all True (Phase 4: %s of %s cases)" % (n(sum(1 for r in P4 if r.get("trace_pc_matches_static") is True)), n(len(P4))),
              "- gem5 exit codes: " + ", ".join("`%s` × %s" % (k, n(v)) for k, v in CS["all_runs"]["gem5_rc"].items()), "",
-             "## One complete example", "",
-             "`%s` — the directory holds every intermediate (`lowered.mlir`, `buddy.ll`, `buddy.s`, `ruyi.s`, `probe.elf`, `probe_fn.dis`, "
-             "`trace_extract.txt`, `check.c`); the final report §6 quotes the snippets read from these files." % ex, ""]
+             "## Evidence retained", "",
+             "`%s` contains the excerpts quoted by the final report. Git retains the MLIR, IR, assembly, selected "
+             "disassembly, run logs, trace excerpts and hashes. The objects and ELF are local only; full Exec logs were "
+             "not retained and independent per-case guard checks are `NOT_VERIFIED`." % ex, "",
+             "## New §19 entry points", "",
+             "- `scripts/run_dual_backend.sh OUTPUT [MLIR_DIR]` requires `BUDDY_BIN`, `RUYI_OLD_BIN`, `RUYI_NEW_BIN`.",
+             "- `scripts/run_ruyi_gem5.sh OUTPUT BUDDY_LL CASE_DIR` requires `RUYI_OLD_BIN`, `RUYI_NEW_BIN`, `GEM5_BIN`, "
+             "`GEM5_CONFIG`, `RUNTIME_GLUE_DIR` (contains `crt0.S`, `runtime.c`, `link.ld` and `include/`), and `ISA_DIR` "
+             "(contains `main.c` and `trap.S`). `GEM5_EXIT_0` records only process exit; Oracle is `NOT_RUN` in this entry point.",
+             "- `scripts/compare_backend_objects.sh OUTPUT OBJECT_DIR` compares a `buddy.o` / `ruyi.o` pair read-only. "
+             "`RUYI_OLD_BIN` supplies `llvm-objdump`; the standalone comparison does not establish shared IR provenance.",
+             "- `scripts/verify_ownership.sh OUTPUT [PHASE2_DIR] [PHASE4_DIR]` checks the complete saved records without gem5.",
+             "- `OUTPUT` must be a non-existing child of `results/`, `results/backend_compare/` or `results/ruyi_gem5/`. "
+             "The scripts save command arguments, exit status, logs and input/output hashes in the new run directory.", ""]
     w("docs/gem5_end_to_end.md", "\n".join(L) + "\n")
 
 
@@ -234,154 +235,48 @@ def csv_compat_matrix():
     cols = DM["column_names"]
     rows = list(csv.DictReader(open(os.path.join(D, "datatype_support_matrix.final.csv"))))
     keep = [c for c in cols if c in rows[0]]
-    out = [["instruction", "dtype/role key"] + keep]
+    out = [["dtype/role key", "row_scope", "phase4_additive_cases"] + keep]
     for r in rows:
         key = "|".join(str(r.get(c, "")) for c in ("operand_role", "matrix_element_dtype", "index_element_dtype", "scalar_shift_dtype") if c in r)
-        out.append([r["instruction"], key] + [r[c] for c in keep])
-    w("data/backend_compatibility_matrix.csv", "\n".join(",".join('"%s"' % c.replace('"', '""') for c in row) for row in out) + "\n")
+        is_index = r["operand_role"].startswith("INDEX")
+        out.append([key, "INDEX_SUBSET" if is_index else "DATA",
+                    0 if is_index else int(r["phase4_cases"] or "0")] + [r[c] for c in keep])
+    w("data/backend_compatibility_matrix.csv", "\n".join(",".join('"%s"' % str(c).replace('"', '""') for c in row) for row in out) + "\n")
 
 
 # ---------------------------------------------------------------------------------------------- data/backend_run_manifest.jsonl
 def jsonl_run_manifest():
+    fix = os.path.join(ROOT, RUNS["fix_rerun"])
+    with open(os.path.join(fix, "oracle/test_case_manifest.phase3.jsonl")) as source:
+        rerun = [json.loads(line) for line in source]
+    with open(os.path.join(fix, "backend_compare.json")) as source:
+        rerun_comparisons = {entry[0]: entry for entry in json.load(source)["entries"]}
     out = []
-    for ph, rows in (("phase2", P3), ("phase4", P4)):
+    for ph, rows in (("phase2", P3), ("phase4", P4), ("fix_rerun", rerun)):
         for r in rows:
+            cid = r["case_id"]
+            recorded_function = r["backend_compare_func_verdict"]
+            section = r["backend_compare_verdict"]
+            ll_hash, buddy_hash, ruyi_hash = (r["llvm_ir_sha256"], r["buddy_object_sha256"], r["ruyi_object_sha256"])
+            if ph == "fix_rerun":
+                # The runner manifest retains a separate comparison with historical objects.
+                _, section, _, recorded_function, _, hashes = rerun_comparisons[cid]
+                ll_hash, buddy_hash, ruyi_hash = (hashes["ll_sha256"], hashes["buddy_o_sha256"], hashes["ruyi_o_sha256"])
+            verdict = BK["reclassified_functions"].get(cid, recorded_function) if ph != "fix_rerun" else recorded_function
             out.append(json.dumps(dict(
-                run_id=M2["run_id"] if ph == "phase2" else S["timing"]["phase4"]["run_id"], phase=ph, case_id=r["case_id"], instruction=r["instruction"],
+                run_id=META[ph]["run_id"], run_dir=RUNS[ph], phase=ph, case_id=cid, instruction=r["instruction"],
                 dtype=r.get("dtype"), legality=r.get("legality"), shape=r.get("shape"),
+                profile=META[ph]["profile"], abi=META[ph]["abi"], mattr=META[ph]["mattr"], march=r["march"], opt_level=META[ph]["opt_level"],
+                buddy_toolchain_id=META[ph]["buddy_toolchain_id"], ruyi_toolchain_id=META[ph]["ruyi_toolchain_id"],
                 buddy_compile=r.get("buddy_compile_status"), ruyi_compile=r.get("ruyi_compile_status"), buddy_link=r.get("buddy_link_status"),
-                elf_backend=r.get("elf_backend"), gem5_backend=r.get("gem5_backend"),
-                backend_compare_verdict=r.get("backend_compare_verdict"), backend_compare_func_verdict=r.get("backend_compare_func_verdict"),
-                ll_sha256=r.get("llvm_ir_sha256"), gem5_rc=r.get("gem5_rc"), trace_dut_hits=r.get("trace_dut_hits"),
+                ruyi_link=r.get("ruyi_link_status"), elf_backend=r.get("elf_backend"), gem5_backend=r.get("gem5_backend"),
+                backend_compare_verdict=section, backend_compare_func_verdict=recorded_function, function_verdict_v1_1=verdict,
+                ll_sha256=ll_hash, buddy_object_sha256=buddy_hash, ruyi_object_sha256=ruyi_hash,
+                mlir_sha256=r["mlir_sha256"], elf_sha256=r["elf_sha256"], gem5_rc=r.get("gem5_rc"), trace_dut_hits=r.get("trace_dut_hits"),
+                owner_acquire_status=r["owner_acquire_status"], owner_release_status=r["owner_release_status"],
+                owner_clear_after_release=r["owner_clear_after_release"],
                 oracle_status=r.get("status"), oracle_method=r.get("comparison_method") or r.get("oracle_method")), sort_keys=True))
-    fr = S["failure_isolation"]["r7_001"]["fix_rerun"]
-    for cid in S["failure_isolation"]["r7_001"]["subjects"]:
-        out.append(json.dumps(dict(run_id=fr["run_id"], phase="fix_rerun", case_id=cid, note="R7-001 post-fix rerun (buddy-llc --code-model=medium); "
-                            "function verdicts %s; oracle %s" % (json.dumps(fr["function_verdicts"]), json.dumps(fr["oracle_counts"]))), sort_keys=True))
     w("data/backend_run_manifest.jsonl", "\n".join(out) + "\n")
-
-
-# ---------------------------------------------------------------------------------------------- scripts/*.sh (thin wrappers)
-SH_COMMON = r'''#!/usr/bin/env bash
-# %(doc)s
-#
-# Thin wrapper (task spec §19): every toolchain path and the output directory are EXPLICIT arguments or
-# environment variables -- no implicit PATH lookup; a fresh unique output directory per run; full command,
-# environment snapshot, input/output hashes and logs are saved; a failing stage returns non-zero and is named;
-# stderr is never swallowed (no `|| true`, no 2>/dev/null); UNSUPPORTED / NOT_RUN / INCONCLUSIVE are never
-# written as PASS.  It only reads old results and never overwrites an existing run_id.
-#
-# In Phase 7 this wrapper was NOT executed against the toolchain / gem5 (no re-run of existing tests).  What IS checked on every
-# close-out run (scripts/check_phase5_closeout.py): `bash -n`, refusal without arguments (non-zero + usage), no `|| true`, no
-# `2>/dev/null` on a code line, executable bit.  scripts/verify_ownership.sh is additionally read-only and was run once
-# against the committed result.json files (3580 records, 0 not OK) -- it does not touch gem5 or any toolchain.
-set -euo pipefail
-cd "$(dirname "$0")/.."
-WS=$PWD
-OUT=${1:?usage: %(usage)s}
-if [ -e "$OUT" ]; then echo "refusing to overwrite existing output directory: $OUT" >&2; exit 2; fi
-mkdir -p "$OUT"
-exec_snapshot() {
-  { date -u +"%%Y-%%m-%%T%%z"; uname -a; for v in BUDDY_BIN RUYI_NEW_BIN RUYI_OLD_BIN GEM5_BIN GEM5_CONFIG; do printf '%%s=%%s\n' "$v" "${!v:-}"; done; } > "$OUT/environment.txt"
-}
-'''
-
-
-def sh_run_dual_backend():
-    body = SH_COMMON % dict(doc="run_dual_backend.sh -- lower + translate + both backends + object comparison for MLIR inputs under a directory (wrapper around scripts/run_dtype_probe.sh and scripts/compare_backends.py).",
-                            usage="$0 <new-output-dir> [mlir-source-dir]") + r'''
-SRC=${2:-results/phase1_dtype_probe/mlir}
-export BUDDY_BIN=${BUDDY_BIN:?BUDDY_BIN must point at the Buddy-MLIR bin directory}
-export RUYI_NEW_BIN=${RUYI_NEW_BIN:?RUYI_NEW_BIN must point at the new Ruyi bin directory}
-export RUYI_OLD_BIN=${RUYI_OLD_BIN:?RUYI_OLD_BIN must point at the old Ruyi bin directory (assembles the Buddy asm)}
-exec_snapshot
-sha256sum "$BUDDY_BIN"/buddy-opt "$BUDDY_BIN"/buddy-translate "$BUDDY_BIN"/buddy-llc "$RUYI_NEW_BIN"/clang "$RUYI_OLD_BIN"/clang > "$OUT/toolchain.sha256"
-find "$SRC" -name '*.mlir' -print0 | sort -z | xargs -0 sha256sum > "$OUT/inputs.sha256"
-echo "[run_dual_backend] stage=probe src=$SRC" | tee -a "$OUT/stages.log"
-bash scripts/run_dtype_probe.sh "$SRC" "$OUT/probe" 2>&1 | tee "$OUT/probe.log" ; rc=${PIPESTATUS[0]}
-if [ "$rc" -ne 0 ]; then echo "[run_dual_backend] FAILED stage=probe rc=$rc" | tee -a "$OUT/stages.log"; exit "$rc"; fi
-echo "[run_dual_backend] stage=compare" | tee -a "$OUT/stages.log"
-python3 scripts/compare_backends.py --run "$OUT/probe" --out "$OUT/probe/backend_compare" 2>&1 | tee "$OUT/compare.log" ; rc=${PIPESTATUS[0]}
-if [ "$rc" -ne 0 ]; then echo "[run_dual_backend] FAILED stage=compare rc=$rc" | tee -a "$OUT/stages.log"; exit "$rc"; fi
-find "$OUT" -type f ! -name '*.log' -print0 | sort -z | xargs -0 sha256sum > "$OUT/outputs.sha256"
-echo "[run_dual_backend] DONE (verdicts are in $OUT/probe/backend_compare.json; NOT_RUN / UNSUPPORTED entries are not PASS)"
-'''
-    w_exec("scripts/run_dual_backend.sh", body)
-
-
-def sh_run_ruyi_gem5():
-    body = SH_COMMON % dict(doc="run_ruyi_gem5.sh -- compile ONE buddy.ll with the new Ruyi backend, assemble, link against the runtime glue and run the ELF on gem5 (Ruyi object on gem5).",
-                            usage="$0 <new-output-dir> <buddy.ll> [case-dir-with-check.c]") + r'''
-LL=${2:?usage: $0 <new-output-dir> <buddy.ll> [case-dir]}
-CASE=${3:?case directory (check.c / inputs.json) is required: $0 <new-output-dir> <buddy.ll> <case-dir>}
-export RUYI_NEW_BIN=${RUYI_NEW_BIN:?RUYI_NEW_BIN must point at the new Ruyi bin directory}
-export RUYI_OLD_BIN=${RUYI_OLD_BIN:?RUYI_OLD_BIN must point at the old Ruyi bin directory (linker + runtime glue toolchain)}
-export GEM5_BIN=${GEM5_BIN:?GEM5_BIN must point at gem5.opt}
-export GEM5_CONFIG=${GEM5_CONFIG:?GEM5_CONFIG must point at the gem5 config .py}
-GLUE=${RUNTIME_GLUE_DIR:?RUNTIME_GLUE_DIR must point at the directory holding crt0.S runtime.c link.ld}
-exec_snapshot
-sha256sum "$LL" "$RUYI_NEW_BIN"/clang "$RUYI_OLD_BIN"/clang "$GEM5_BIN" "$GEM5_CONFIG" > "$OUT/inputs.sha256"
-run_stage() { # name, command...
-  local name=$1; shift
-  echo "[run_ruyi_gem5] stage=$name: $*" | tee -a "$OUT/stages.log"
-  ( "$@" ) > "$OUT/$name.log" 2>&1 ; local rc=$?
-  if [ "$rc" -ne 0 ]; then echo "[run_ruyi_gem5] FAILED stage=$name rc=$rc (see $OUT/$name.log)" | tee -a "$OUT/stages.log"; exit "$rc"; fi
-}
-run_stage ruyi_ir   "$RUYI_NEW_BIN"/clang --target=riscv64-unknown-elf -march=rv64gc_xame -Xclang -target-feature -Xclang +xame-gem5 -mabi=lp64d -mcmodel=medany -O2 -Wno-override-module -x ir -S "$LL" -o "$OUT/ruyi.s"
-run_stage ruyi_asm  "$RUYI_NEW_BIN"/clang --target=riscv64-unknown-elf -march=rv64gc_xame -Xclang -target-feature -Xclang +xame-gem5 -mabi=lp64d "$OUT/ruyi.s" -c -o "$OUT/ruyi.o"
-run_stage link      "$RUYI_OLD_BIN"/clang -O2 -g -Wall -Wextra -Werror -ffreestanding -fno-builtin -mcmodel=medany -fno-unwind-tables -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections -fno-vectorize -fno-slp-vectorize -DCASE_CUSTOM -I"$GLUE/../include" -I"$GLUE" "$GLUE/crt0.S" "$GLUE/runtime.c" "$CASE/check.c" "$OUT/ruyi.o" -T"$GLUE/link.ld" -nostdlib -o "$OUT/probe.elf"
-run_stage gem5      "$GEM5_BIN" -d "$OUT/m5out" --debug-flags=Exec --debug-file=exec.log "$GEM5_CONFIG" --cpu minor --mem-size 128MiB --cmd "$OUT/probe.elf"
-sha256sum "$OUT"/ruyi.o "$OUT"/probe.elf > "$OUT/outputs.sha256"
-echo "[run_ruyi_gem5] DONE: gem5 exit status is in $OUT/gem5.log; the ELF ran on gem5 with the Ruyi object -- oracle judgement is NOT done here"
-'''
-    w_exec("scripts/run_ruyi_gem5.sh", body)
-
-
-def sh_compare_objects():
-    body = SH_COMMON % dict(doc="compare_backend_objects.sh -- function-level machine-code comparison of one buddy.o and one ruyi.o (wrapper around scripts/compare_backends.py).",
-                            usage="$0 <new-output-dir> <dir-containing-buddy.o-and-ruyi.o>") + r'''
-SRC=${2:?usage: $0 <new-output-dir> <dir with buddy.o and ruyi.o>}
-export RUYI_OLD_BIN=${RUYI_OLD_BIN:?RUYI_OLD_BIN must point at the old Ruyi bin directory (llvm-objdump used for readable evidence only)}
-exec_snapshot
-[ -f "$SRC/buddy.o" ] || { echo "missing $SRC/buddy.o" >&2; exit 3; }
-[ -f "$SRC/ruyi.o" ]  || { echo "missing $SRC/ruyi.o" >&2; exit 3; }
-sha256sum "$SRC/buddy.o" "$SRC/ruyi.o" "$RUYI_OLD_BIN"/llvm-objdump > "$OUT/inputs.sha256"
-echo "[compare_backend_objects] stage=compare src=$SRC" | tee -a "$OUT/stages.log"
-python3 scripts/compare_backends.py --run "$SRC" --out "$OUT/backend_compare" 2>&1 | tee "$OUT/compare.log" ; rc=${PIPESTATUS[0]}
-if [ "$rc" -ne 0 ]; then echo "[compare_backend_objects] FAILED stage=compare rc=$rc" | tee -a "$OUT/stages.log"; exit "$rc"; fi
-sha256sum "$OUT"/backend_compare.json "$OUT"/backend_compare.txt > "$OUT/outputs.sha256"
-echo "[compare_backend_objects] DONE: verdict in $OUT/backend_compare.json (a MISSING_OBJECT verdict is NOT a PASS)"
-'''
-    w_exec("scripts/compare_backend_objects.sh", body)
-
-
-def sh_verify_ownership():
-    body = SH_COMMON % dict(doc="verify_ownership.sh -- re-check the three ownership records (acquire OK / release OK / owner cleared) of committed Phase-2 / Phase-4 case manifests; read-only, no gem5.",
-                            usage="$0 <new-output-dir> [phase2-run-dir] [phase4-run-dir]") + r'''
-P2DIR=${2:-results/phase2_runs/r7-p2-20261207T032243Z}
-P4DIR=${3:-results/phase4_runs/stress_v1}
-exec_snapshot
-sha256sum "$P2DIR"/run_meta.json "$P4DIR"/run_meta.json > "$OUT/inputs.sha256"
-echo "[verify_ownership] stage=verify p2=$P2DIR p4=$P4DIR" | tee -a "$OUT/stages.log"
-python3 - "$P2DIR" "$P4DIR" "$OUT/ownership.json" 2>&1 <<'PY' | tee "$OUT/verify.log"
-import glob, json, os, sys
-p2, p4, out = sys.argv[1:4]
-rows = []
-for d in (p2, p4):
-    for f in sorted(glob.glob(os.path.join(d, "*", "result.json"))):
-        r = json.load(open(f))
-        rows.append(dict(case_dir=os.path.dirname(f), acquire=r.get("owner_acquire_status"), release=r.get("owner_release_status"),
-                         cleared_after_release=r.get("owner_clear_after_release")))
-bad = [r for r in rows if not (r["acquire"] == "OK" and r["release"] == "OK" and r["cleared_after_release"] is True)]
-json.dump(dict(n=len(rows), all_ok=not bad, not_ok=bad[:50], not_ok_n=len(bad), keys_note="owner_acquire_status / owner_release_status / owner_clear_after_release read from result.json"), open(out, "w"), indent=1)
-print("ownership records: %d cases, %d not OK" % (len(rows), len(bad)))
-sys.exit(1 if (bad or not rows) else 0)
-PY
-rc=${PIPESTATUS[0]}
-if [ "$rc" -ne 0 ]; then echo "[verify_ownership] FAILED stage=verify rc=$rc (see $OUT/ownership.json)" | tee -a "$OUT/stages.log"; exit "$rc"; fi
-echo "[verify_ownership] DONE: every record OK (acquire OK / release OK / owner cleared after release); see $OUT/ownership.json"
-'''
-    w_exec("scripts/verify_ownership.sh", body)
 
 
 # ---------------------------------------------------------------------------------------------- records/07 & 08
@@ -412,10 +307,9 @@ def rec_dual_backend_regression():
     L = ["# 08 Dual-backend regression record", "",
          "Generated by `src/reporting/build_deliverables.py` (Phase 7) from `data/final_stats.json:dual_backend` and `failure_isolation`.", "",
          "## Historical run `%s` (%s cases)" % (M2["run_id"], n(CS["phase2"]["n"])), ""]
-    L += tbl(["Function verdict", "Cases"], [[k, n(v)] for k, v in BK["backend_compare_func_verdict"].items()]) + ["",
+    L += tbl(["Function verdict", "Cases"], [[k, n(v)] for k, v in BK["function_verdicts_by_run"]["phase2"].items()]) + ["",
              "## Phase 4 stress run `%s`" % S["timing"]["phase4"]["run_id"], ""]
-    p4v = collections.Counter(r.get("backend_compare_func_verdict") for r in P4)
-    L += tbl(["Function verdict", "Cases"], [[k or "null", n(v)] for k, v in p4v.items()]) + ["",
+    L += tbl(["Function verdict", "Cases"], [[k, n(v)] for k, v in BK["function_verdicts_by_run"]["phase4"].items()]) + ["",
              "## Regression event R7-001 and its re-check", "",
              "- Historical: %s `DIFF_FUNC` (Buddy object not linkable under the historical layout; Ruyi-linked ELF ran)." % BK["backend_compare_func_verdict"].get("DIFF_FUNC", 0),
              "- Isolation experiment `%s`: subjects %s, controls %s, arm A link rc %s, arm B link rc %s, predictions %s, result `%s`." % (
@@ -435,7 +329,6 @@ def rec_dual_backend_regression():
 def main():
     doc_backend_architecture(); doc_ruyi_environment(); doc_methodology(); doc_backend_results(); doc_gem5_end_to_end()
     csv_compat_matrix(); jsonl_run_manifest()
-    sh_run_dual_backend(); sh_run_ruyi_gem5(); sh_compare_objects(); sh_verify_ownership()
     rec_ruyi_integration(); rec_dual_backend_regression()
     for p in WRITTEN:
         print("wrote %-44s %7d bytes  sha256 %s…" % (p, os.path.getsize(os.path.join(ROOT, p)), sha(os.path.join(ROOT, p))[:16]))

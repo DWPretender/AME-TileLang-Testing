@@ -145,6 +145,21 @@ def run(zh, en):
             untrace[k] += v
     if untrace:
         fails.append("numbers in the report not traceable to final_stats.json / evidence / listed derivations: %s" % dict(untrace))
+    # A valid number elsewhere in the report is not evidence for a specific table cell.
+    for language, text in (("zh", zh), ("en", en)):
+        for label, total in BK["four_verdicts"].items():
+            phase2 = BK["four_verdicts_by_run"]["phase2"].get(label, 0)
+            phase4 = BK["four_verdicts_by_run"]["phase4"].get(label, 0)
+            expected = f"| `{label}` | {phase2:,} | {phase4:,} | **{total:,}** |"
+            rows = [row for row in text.splitlines() if row.startswith(f"| `{label}` |") and "**" in row]
+            if expected not in rows:
+                fails.append(f"{language}: four-way verdict row for {label} must match {expected}")
+        for phase, label in (("phase2", "Phase 2"), ("phase4", "Phase 4")):
+            timing = S["timing"][phase]
+            prefix = f"| {label} | `{timing['run_id']}` |"
+            failures = ", ".join(f"`{stage}` × {count}" for stage, count in timing["nonzero_attempts"].items()) or "0"
+            if not any(row.startswith(prefix) and row.endswith(f"| {failures} |") for row in text.splitlines()):
+                fails.append(f"{language}: individual nonzero attempts for {label} must be {failures}")
     # 4. the seven-way distinction is worded in both versions
     for word in ("规范不支持", "工具链不支持", "gem5 不支持", "测试尚未执行", "inconclusive", "失败且已确认", "通过"):
         if word not in zh:
@@ -186,6 +201,13 @@ def selftest():
          "toolchain -> spec"),
         ("seven-way wording removed (测试尚未执行 deleted from zh)", zh.replace("测试尚未执行", "", 1), en, "lacks the category wording"),
         ("hex changed by value (0x1 -> 0x2)", zh.replace("0x1 (UN)", "0x2 (UN)", 1), en.replace("0x1 (UN)", "0x2 (UN)", 1), "not traceable"),
+        ("historical difference bucket zeroed in both reports",
+         zh.replace("| `SAME_LENGTH_DIFFERENT` | 3 | 0 | **3** |", "| `SAME_LENGTH_DIFFERENT` | 0 | 0 | **0** |"),
+         en.replace("| `SAME_LENGTH_DIFFERENT` | 3 | 0 | **3** |", "| `SAME_LENGTH_DIFFERENT` | 0 | 0 | **0** |"),
+         "four-way verdict row"),
+        ("post-fallback status substituted for failed link attempts",
+         zh.replace("| `link_buddy` × 3 |", "| 0 |"), en.replace("| `link_buddy` × 3 |", "| 0 |"),
+         "individual nonzero attempts"),
     ]
     bad = 0
     for label, z, e, expect in controls:

@@ -8,10 +8,10 @@ Phase 6（失败隔离、最小化、Bug 归档）的归档目录。每条 Bug �
 |---|---|---|---|---|---|---|
 | [`R7-001`](R7-001.md) | Buddy-LLVM 对象在历史链接布局下不可链接（medlow 绝对寻址 vs `0x80000000`）：3 例 Buddy 机器码未上 gem5 | **VERIFIED**（Phase 6 CONFIRMED → FIXED → VERIFIED） | Toolchain-limitation | link | `ORACLE_OR_TEST_HARNESS` | Phase 2（D-037）→ Phase 6 隔离复现（D-055，R7-EXP-001）→ 修复 + 重跑（R7-EXP-002） |
 | [`R7-002`](R7-002.md) | OBS-1：gem5 上 FP `mreduceadd` 的结合树为左深树——规范允许的实现选择，非缺陷 | **INVALIDATED**（“是缺陷”的假设被规范原文推翻；观察本身成立） | 无 | 无失败 | `SPEC_INTERPRETATION` | Phase 4 观察 → Phase 6 登记（用户决定“都执行”第 3 项） |
-| [`R7-003`](R7-003.md) | `buddy-translate` 对非 4×4 `riscv.ztt.matrix` 类型 SIGSEGV（139），无诊断 | **CONFIRMED**（本工作区复现，编译期） | Crash | translate | `LOWERING_OR_INTRINSIC` | 旧项目 negative-dialect 测试 → 本工作区复现（“都执行”第 2 项） |
+| [`R7-003`](R7-003.md) | `buddy-translate` 对 2×2 `riscv.ztt.matrix` 最小输入 SIGSEGV（139），无诊断 | **CONFIRMED**（本工作区复现，编译期） | Crash | translate | `LOWERING_OR_INTRINSIC` | 旧项目 negative-dialect 测试 → 本工作区复现（“都执行”第 2 项） |
 | [`R7-004`](R7-004.md) | `buddy-llc` 对 8×8 矩阵在 ISel 阶段 SIGABRT（134），而非诊断 | **CONFIRMED**（本工作区复现，编译期） | Crash | llc | `BUDDY_INSTRUCTION_SELECTION` | 同上 |
-| [`R7-005`](R7-005.md) | 矩阵元素类型未校验：`i64` 矩阵 / 混合 `i32`/`i64` 操作数静默编译为 `i32` | **CONFIRMED**（本工作区复现，编译期；运行时声称未验证） | Silent-miscompile | verify | `DIALECT_PARSE_OR_VERIFY` | 同上 |
-| [`R7-006`](R7-006.md) | 未类型化寄存器加载 / 零 `msettyp` descriptor 被接受，静默编译 | **CONFIRMED**（本工作区复现，编译期；运行时声称未验证） | Silent-miscompile | verify | `DIALECT_PARSE_OR_VERIFY` | 同上 |
+| [`R7-005`](R7-005.md) | `i64` 矩阵配显式 Int32 descriptor、混合 `i32`/`i64` 操作数均无诊断并生成汇编 | **CONFIRMED**（仅编译期现象；运行时未复验） | Missing diagnostic | verify | `DIALECT_PARSE_OR_VERIFY` | 同上 |
+| [`R7-006`](R7-006.md) | 未类型化寄存器加载 / 零 `msettyp` descriptor 无诊断并生成汇编 | **CONFIRMED**（仅编译期现象；运行时未复验） | Missing diagnostic | verify | `DIALECT_PARSE_OR_VERIFY` | 同上 |
 
 **归属说明**：R7-001 是本工作区的 harness 问题（已修复）；R7-002 不是缺陷；R7-003 … R7-006 是 **Buddy-MLIR 上游**的编译器问题（不是 AME 指令实现 Bug，不是 Ruyi 问题，不影响 R7 的 1258 例结论），其 issue 草稿在旧项目 `/home/dw/AME_Dialect_testing/issues/buddy-mlir/`，**是否提交由管理员决定**。
 

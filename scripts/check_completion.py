@@ -93,7 +93,7 @@ item("§12", 4, "正向测试使用独立 oracle", [
     ("every case carries an oracle comparison method (%s)" % kv(OO["oracle_method_normalised_total"]), sum(OO["oracle_method_normalised_total"].values()) == CS["all_runs"]["n"]),
     ("Phase 2 had no numeric historical expectation (oracle is the first)", CS["phase2"]["json_expected_match"] == {"N/A_NO_NUMERIC_EXPECTED_IN_PHASE2": CS["phase2"]["n"]}),
     ("oracle harness self-test consistent (Phase 3, not re-run)", S["oracle_harness_selftest"]["consistent"]),
-], limitation="The oracle shares the input generator with the DUT; %s minimal counter-examples bound the reference-model errors found by mutation." % ML["minimal_counterexamples"])
+], limitation="The oracle and DUT use the same generated inputs; the %s minimal counterexamples demonstrate sensitivity to selected mutations, not errors in the original oracle." % ML["minimal_counterexamples"])
 
 item("§12", 5, "mutation campaign 的 mutant 有效性经过检查", [
     ("every model-level mutant has a witness (%s / %s)" % (ML["witnesses"].get("HAS_WITNESS", 0), ML["n"]), ML["witnesses"].get("HAS_WITNESS", 0) == ML["n"]),
@@ -120,7 +120,10 @@ item("§12", 8, "失败用例尽可能完成单指令隔离和最小化", [
 
 pr = sorted(os.listdir(os.path.join(ROOT, "records"))) + sorted(os.listdir(os.path.join(ROOT, "records", "phase_reports")))
 item("§12", 9, "过程记录、运行 manifest、结果和 Bug 清单完整", [
-    ("per-phase reports 00..05 and the final report 07 (zh + en) present", all(any(f.startswith("%02d_" % i) for f in pr) for i in range(6)) and exists("records", "phase_reports", "07_phase_report.md") and exists("records", "phase_reports", "07_phase_report.en.md")),
+    ("Phase 0–5 reports, Phase 6 triage, and bilingual Phase 7 reports are present",
+     all(any(f.startswith("%02d_" % i) for f in pr) for i in range(6))
+     and exists("records", "06_failure_triage.md")
+     and all(exists("records", "phase_reports", name) for name in ("07_phase_report.md", "07_phase_report.en.md"))),
     ("run manifests: phase2 / phase4 / fix rerun", all(exists(p, "run_meta.json") for p in (HIST, P4RUN, FIX))),
     ("WORKLOG and decisions.md present", exists("records", "WORKLOG.md") and exists("records", "decisions.md")),
     ("final stats present with no failing cross-source check", not S["cross_source_checks"]["failed"]),
@@ -134,8 +137,10 @@ item("§12", 10, "旧项目、旧工具链和历史结果未被修改", [
 
 item("§12", 11, "新工作区 Git 状态清楚，提交可追溯", [
     ("workspace is a git repository with a HEAD commit", git("rev-parse", "--is-inside-work-tree") == "true" and len(git("rev-parse", "HEAD")) == 40),
-    ("no remote is configured (the user pushes from another machine)", git("remote") == ""),
-], limitation="Phase-7 files are uncommitted until the Phase-7 commit; the close-out check requires a clean tree afterwards.")
+    ("final stats and the main report are tracked in Git",
+     set(git("ls-files", "data/final_stats.json", "records/phase_reports/07_phase_report.md").splitlines())
+     == {"data/final_stats.json", "records/phase_reports/07_phase_report.md"}),
+], limitation="The final clean-tree check is performed separately after commit.")
 
 zh = open(os.path.join(ROOT, "records", "phase_reports", "07_phase_report.md")).read()
 en = open(os.path.join(ROOT, "records", "phase_reports", "07_phase_report.en.md")).read()
@@ -162,10 +167,13 @@ bc = jl(HIST, "backend_compare.json")
 item("§22", 3, "对比器自身变异自测通过", [
     ("comparator self-test all pass (historical run)", bc["self_test_all_pass"] is True),
     ("mutation check on a real object recorded", bool(bc.get("self_test_real_obj"))),
-])
+], limitation="The historical byte comparator did not separately exercise all four task mutation scenarios. "
+             "The new §19 classifier includes operand, deletion, bytes-only and order controls; it does not rerun the historical comparisons.")
 
 item("§22", 4, "双后端比较结果按四类 verdict 统计，没有把机器码差异直接等同于语义 Bug", [
-    ("function verdict distribution %s sums to the case count of both main runs" % kv(BK["backend_compare_func_verdict"]), sum(BK["backend_compare_func_verdict"].values()) == CS["all_runs"]["n"]),
+    ("four-way function verdict distribution %s partitions both main runs" % kv(BK["four_verdicts"]),
+     sum(BK["four_verdicts"].values()) == CS["all_runs"]["n"]
+     and all(sum(BK["four_verdicts_by_run"][phase].values()) == CS[phase]["n"] for phase in ("phase2", "phase4"))),
     ("the %s DIFF_FUNC cases are a harness (link) defect, not an instruction bug" % BK["backend_compare_func_verdict"].get("DIFF_FUNC", 0), BG["ame_instruction_implementation_bugs"] == 0 and FI["r7_001"]["status"] == "VERIFIED"),
     ("mutation score reported separately from the backend comparison", "never merged" in en),
 ])
@@ -174,15 +182,19 @@ RU = BK["elf_runs_by_backend"]["Ruyi-LLVM"]
 item("§22", 5, "Ruyi 直接编译 Buddy LLVM IR、链接 ELF、运行 gem5 的链路有完整可复现证据", [
     ("Ruyi compiled the Buddy .ll for every case (%s OK of %s)" % (BK["ruyi_compile"].get("OK", 0), CS["all_runs"]["n"]), BK["ruyi_compile"].get("OK", 0) == CS["all_runs"]["n"]),
     ("Ruyi-linked ELF ran on gem5 for %s cases, oracle %s" % (RU["n"], kv(RU["oracle"])), RU["n"] > 0 and RU["oracle"] == {"PASS": RU["n"]}),
-    ("stage commands and a complete example case directory on disk", exists(HIST, "run_meta.json") and exists(FIX, "R7-mcolshift_ew_x-i32.random0", "probe_fn.dis")),
-], limitation="Only %s cases ran with a Ruyi-linked ELF (the R7-001 historical cases); the other %s gem5 runs used the Buddy-linked ELF." % (RU["n"], BK["elf_runs_by_backend"]["Buddy-LLVM"]["n"]))
+    ("Ruyi fallback link log, run log and trace excerpt are recorded in the historical case",
+     all(exists(HIST, FI["r7_001"]["subjects"][0], name)
+         for name in ("link_ruyi.log", "run_ruyi.log", "probe_fn_ruyi.dis", "trace_extract.txt"))),
+], limitation="Only %s cases ran with a Ruyi-linked ELF (the R7-001 historical cases); the other %s gem5 runs used the Buddy-linked ELF. "
+              "The ELF and objects are local, with hashes tracked in Git." % (RU["n"], BK["elf_runs_by_backend"]["Buddy-LLVM"]["n"]))
 
 item("§22", 6, "gem5 的实际输出由独立 Oracle 核对，包含必要的 guard、输入完整性、运行状态和目标指令执行轨迹", [
     ("input integrity recorded for every case (%s)" % kv(CS["all_runs"]["input_integrity"]), set(CS["all_runs"]["input_integrity"]) <= {"True", "N/A_NO_INPUTS"}),
     ("DUT hit in the Exec trace for every case (%s)" % kv(CS["all_runs"]["trace_dut_hits"]), set(CS["all_runs"]["trace_dut_hits"]) == {"1"}),
     ("gem5 exit code 0 for every case (%s)" % kv(CS["all_runs"]["gem5_rc"]), set(CS["all_runs"]["gem5_rc"]) == {"0"}),
     ("oracle PASS for every case", CS["all_runs"]["status"] == {"PASS": CS["all_runs"]["n"]}),
-], limitation="%s negative PASSes are contract checks (amestatus.UN=1), not computed results." % CS["all_runs"]["classification"].get("negative_contract_observed", 0))
+], limitation="Independent per-case memory guards are NOT_VERIFIED. The archive retains trace excerpts, not full Exec logs. "
+              "%s negative PASSes are contract checks (amestatus.UN=1), not computed results." % CS["all_runs"]["classification"].get("negative_contract_observed", 0))
 
 item("§22", 7, "ownership acquire/release 在新测试链路中得到保留并有证据", [
     ("acquire OK / release OK / owner cleared for every case (%s cases)" % OO["ownership_checks_total"], OO["ownership_checks_total"] == CS["all_runs"]["n"]),

@@ -18,16 +18,16 @@ lowered.mlir ── buddy-translate --buddy-to-llvmir ──▶ buddy.ll
              gem5 runs the ELF linked from buddy.o + runtime glue (profile ame-gem5 (+xame-gem5))
 ```
 
-## 2. Recorded stage commands (verbatim from run_meta.json)
+## 2. Command templates from run_meta.json and the runner
 
 ```text
 lower:       buddy-opt <input.with-ownership.mlir> --lower-ame --expand-strided-metadata --convert-arith-to-llvm --finalize-memref-to-llvm --convert-func-to-llvm=use-bare-ptr-memref-call-conv --reconcile-unrealized-casts -o lowered.mlir
 translate:   buddy-translate --buddy-to-llvmir lowered.mlir -o buddy.ll
 buddy_llc:   buddy-llc buddy.ll -filetype=asm -mtriple=riscv64 -target-abi=lp64d -mattr=+m,+xame,+xame-gem5 -o buddy.s
-assemble:    <old-Ruyi> clang --target=riscv64-unknown-elf -march=rv64gcv_boscztt -mboscztt-profile=ame-gem5 -mabi=lp64d buddy.s -c -o buddy.o
+assemble:    <old-Ruyi> clang --target=riscv64-unknown-elf -march=rv64gcv_boscztt -mboscztt-profile=ame-gem5 -mabi=lp64d buddy.clang.s -c -o buddy.o
 ruyi_ir:     <new-Ruyi> clang --target=riscv64-unknown-elf -march=rv64gc_xame -Xclang -target-feature -Xclang +xame-gem5 -mabi=lp64d -mcmodel=medany -O2 -Wno-override-module -x ir -S buddy.ll -o ruyi.s
 ruyi_asm:    <new-Ruyi> clang --target=riscv64-unknown-elf -march=rv64gc_xame -Xclang -target-feature -Xclang +xame-gem5 -mabi=lp64d ruyi.s -c -o ruyi.o
-link:        <old-Ruyi> clang -O2 -g -Wall -Wextra -Werror -ffreestanding -fno-builtin -mcmodel=medany -fno-unwind-tables -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections -fno-vectorize -fno-slp-vectorize -DCASE_CUSTOM -I/home/dw/AME_gem5-ztt/example/common/include -I/home/dw/AME_Dialect_testing/isa /home/dw/AME_gem5-ztt/example/common/crt0.S /home/dw/AME_gem5-ztt/example/common/runtime.c /home/dw/AME_Dialect_testing/isa/main.c /home/dw/AME_Dialect_testing/isa/trap.S buddy.o -fuse-ld=lld -nostdlib -static -Wl,-T,/home/dw/AME_gem5-ztt/example/common/link.ld -Wl,--gc-sections -Wl,--build-id=none -o probe.elf
+link:        <old-Ruyi> clang --target=riscv64-unknown-elf -march=rv64gcv_boscztt -mboscztt-profile=ame-gem5 -mabi=lp64d -O2 -g -Wall -Wextra -Werror -ffreestanding -fno-builtin -mcmodel=medany -fno-unwind-tables -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections -fno-vectorize -fno-slp-vectorize -DCASE_CUSTOM -I/home/dw/AME_gem5-ztt/example/common/include -I/home/dw/AME_Dialect_testing/isa /home/dw/AME_gem5-ztt/example/common/crt0.S /home/dw/AME_gem5-ztt/example/common/runtime.c /home/dw/AME_Dialect_testing/isa/main.c /home/dw/AME_Dialect_testing/isa/trap.S -I <case-dir> <case-dir>/check.c <selected.o> -fuse-ld=lld -nostdlib -static -Wl,-T,/home/dw/AME_gem5-ztt/example/common/link.ld -Wl,--gc-sections -Wl,--build-id=none -o <selected.elf>
 gem5:        gem5.opt -d <m5out> --debug-flags=Exec --debug-file=exec.log /home/dw/AME_gem5-ztt/example/ame_config.py --cpu minor --mem-size 128MiB --cmd <elf>
 ```
 

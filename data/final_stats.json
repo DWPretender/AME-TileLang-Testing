@@ -2498,6 +2498,35 @@
    "SAME_LENGTH_DIFFERENT",
    "DIFFERENT_LENGTH"
   ],
+  "function_verdicts_by_run": {
+   "phase2": {
+    "IDENTICAL": 1255,
+    "DIFF_FUNC": 3
+   },
+   "phase4": {
+    "IDENTICAL": 2322
+   }
+  },
+  "four_verdicts_by_run": {
+   "phase2": {
+    "IDENTICAL": 1255,
+    "SAME_LENGTH_DIFFERENT": 3
+   },
+   "phase4": {
+    "IDENTICAL": 2322
+   }
+  },
+  "reclassified_functions": {
+   "R7-mcolshift_ew_x-i32.random0": "SAME_LENGTH_DIFFERENT",
+   "R7-mcolshift_ew_x-u32.random0": "SAME_LENGTH_DIFFERENT",
+   "R7-mrowshift_ew_x-f32.random0": "SAME_LENGTH_DIFFERENT"
+  },
+  "four_verdicts": {
+   "IDENTICAL": 3577,
+   "SAME_INSNS_DIFF_WORDS": 0,
+   "SAME_LENGTH_DIFFERENT": 3,
+   "DIFFERENT_LENGTH": 0
+  },
   "verdict_note": "backend_compare_verdict = raw bytes of every SHF_EXECINSTR section (includes inter-function alignment padding: Buddy-llc aligns functions to 4 bytes, Ruyi to 2); backend_compare_func_verdict = per STT_FUNC symbol bytes. Both are reported; the function-level verdict is the one that speaks about the instructions of the probe (D-039).",
   "by_instruction": {
    "mcolgather.ew": {
@@ -3456,7 +3485,7 @@
    {
     "id": "R7-003",
     "status": "CONFIRMED",
-    "title": "`buddy-translate` 对非 4×4 `riscv.ztt.matrix` 类型 SIGSEGV（139），无诊断",
+    "title": "`buddy-translate` 对 2×2 `riscv.ztt.matrix` 最小输入 SIGSEGV（139），无诊断",
     "root_cause_class": "LOWERING_OR_INTRINSIC"
    },
    {
@@ -3468,20 +3497,20 @@
    {
     "id": "R7-005",
     "status": "CONFIRMED",
-    "title": "矩阵元素类型未校验：`i64` 矩阵 / 混合 `i32`/`i64` 操作数静默编译为 `i32`",
+    "title": "`i64` 矩阵配显式 Int32 descriptor、混合 `i32`/`i64` 操作数均无诊断并生成汇编",
     "root_cause_class": "DIALECT_PARSE_OR_VERIFY"
    },
    {
     "id": "R7-006",
     "status": "CONFIRMED",
-    "title": "未类型化寄存器加载 / 零 `msettyp` descriptor 被接受，静默编译",
+    "title": "未类型化寄存器加载 / 零 `msettyp` descriptor 无诊断并生成汇编",
     "root_cause_class": "DIALECT_PARSE_OR_VERIFY"
    }
   ],
   "source": "bugs/README.md (index table)"
  },
  "timing": {
-  "source": "results/phase2_runs/<run>/run_summary.json (elapsed_s), results/phase4_runs/stress_v1/run_summary.json, results/*/stages.tsv (stage exit codes), results/*/run_meta.json (started_utc, jobs)",
+  "source": "run_summary.json (elapsed_s), stages.tsv (final pipeline exit codes), result.json:stages (individual attempts), run_meta.json (started_utc, jobs)",
   "phase2": {
    "run_id": "r7-p2-20261207T032243Z",
    "n_cases": 1258,
@@ -3492,7 +3521,11 @@
    "elapsed_matches_manifest": true,
    "stage_rows": 1258,
    "stage_exit_codes_nonzero": {},
-   "stage_exit_codes_all_zero": true
+   "stage_exit_codes_all_zero": true,
+   "nonzero_attempts": {
+    "link_buddy": 3
+   },
+   "timeout_attempts": {}
   },
   "phase4": {
    "run_id": "r7-p2-20261207T060253Z",
@@ -3504,20 +3537,26 @@
    "elapsed_matches_manifest": true,
    "stage_rows": 2322,
    "stage_exit_codes_nonzero": {},
-   "stage_exit_codes_all_zero": true
+   "stage_exit_codes_all_zero": true,
+   "nonzero_attempts": {},
+   "timeout_attempts": {}
   },
-  "timeouts": "none observed: every toolchain stage and every gem5 invocation in both runs exited 0 (stage_exit_codes_nonzero == {})",
-  "gem5_rc_nonzero": 0,
-  "per_case_compile_s": "UNKNOWN (the runner records no per-stage timing)",
-  "per_case_gem5_s": "UNKNOWN (the runner records no per-case timing)",
   "exec_log_bytes": {
    "phase2": {
     "min": 1048702,
     "max": 4935677,
     "total": 2969120265
    },
-   "phase4": "not recorded in stress manifest (exec_log_sha256 only)"
-  }
+   "phase4": {
+    "min": 1039835,
+    "max": 3532305,
+    "total": 5813567287
+   }
+  },
+  "timeouts": 0,
+  "gem5_rc_nonzero": 0,
+  "per_case_compile_s": "UNKNOWN (the runner records no per-stage timing)",
+  "per_case_gem5_s": "UNKNOWN (the runner records no per-case timing)"
  },
  "failure_isolation": {
   "r7_001": {
@@ -3726,6 +3765,12 @@
   "records/environment_snapshot.json": "be1f31e8ae84a13e852a6da2587628c3bd37c26a111ded6748c4505e33fab0be",
   "data/assoc_tree_observation.phase4.json": "a12b97621362eee9fb74575fac5197e0197dcfa86cead2ac3ab248fb5c551b07",
   "data/mutant_minimal_counterexamples.json": "0f72f1e266ceb788048ad1ce63852704595110239b485ca5e1bd77e704f8f354",
+  "results/phase2_runs/r7-p2-20261207T032243Z/R7-mcolshift_ew_x-i32.random0/buddy.words": "bf678a472c46fe1333969653690becef74f0d8fe6921e09d212d1ddeceeaa1c0",
+  "results/phase2_runs/r7-p2-20261207T032243Z/R7-mcolshift_ew_x-i32.random0/ruyi.words": "25069edf411123a56eda3fe7be9e353c004abf98c18540a627a7e9d3268c29ac",
+  "results/phase2_runs/r7-p2-20261207T032243Z/R7-mcolshift_ew_x-u32.random0/buddy.words": "6b45e6965a19eedd65c01271a3bd00a2b09f4beaed6f41c4129a0a2b015b7e81",
+  "results/phase2_runs/r7-p2-20261207T032243Z/R7-mcolshift_ew_x-u32.random0/ruyi.words": "5f4c3a6ca3134222eaea60dec62e30644999548cf0478407408101109db7ab10",
+  "results/phase2_runs/r7-p2-20261207T032243Z/R7-mrowshift_ew_x-f32.random0/buddy.words": "174fc956a1fdadcb9195a8a36647f06dbc40961739f63c3e2356345b22e90476",
+  "results/phase2_runs/r7-p2-20261207T032243Z/R7-mrowshift_ew_x-f32.random0/ruyi.words": "70ee0cfcd328a70044fa1e4bc946ff876135bd4f72d11dc82e260270841839b3",
   "results/phase2_runs/r7-p2-cm-medium-20261207T111803Z/R7-001_fix_evidence.json": "bbd57eb498d0c67e2e0c29b0da6f8d722f17db278b9e691c3372460761bfda0e",
   "results/phase6_isolation/R7-EXP-001/experiment.json": "ac5b19152d8d2eb25713e0f014af708872185f702221fd3f301c1feb2a1e4728",
   "results/phase2_runs/r7-p2-cm-medium-20261207T111803Z/run_summary.json": "d7c9db1d34559707acc189cbcc071e4a53950bdfb14209c35f34739217efccc2",
@@ -3736,7 +3781,7 @@
   "results/phase4_runs/stress_v1/stages.tsv": "1686cd78aee677ddde99578b7b89d970441d8c77e7f4695cedc344a4bf76c7d0"
  },
  "cross_source_checks": {
-  "n": 49,
+  "n": 51,
   "failed": [],
   "checks": [
    {
@@ -3786,6 +3831,11 @@
    },
    {
     "check": "function-level IDENTICAL + DIFF_FUNC == comparisons",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "check": "four-way function verdicts partition each run and account for every archived DIFF_FUNC",
     "ok": true,
     "detail": ""
    },
@@ -3855,9 +3905,14 @@
     "detail": "(1258, 2322)"
    },
    {
-    "check": "all toolchain stage exit codes are 0 in both stages.tsv (no timeout / tool failure)",
+    "check": "both stages.tsv files record successful final pipeline status after any link fallback",
     "ok": true,
     "detail": "({}, {})"
+   },
+   {
+    "check": "individual nonzero attempts match the archived Buddy link failures; no timeout recorded",
+    "ok": true,
+    "detail": ""
    },
    {
     "check": "phase-2 elapsed_s in run_summary (114.4) equals the figure printed in the Phase-2 report",
