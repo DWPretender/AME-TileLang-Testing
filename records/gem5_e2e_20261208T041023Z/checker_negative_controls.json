@@ -1,0 +1,412 @@
+{
+ "caught": 27,
+ "n_scenarios": 27,
+ "scenarios": [
+  {
+   "case_id": "R7-mcolshift_ew_x-i32.random0",
+   "caught": true,
+   "expected": [
+    "PASS",
+    null,
+    null
+   ],
+   "got": [
+    "PASS",
+    null,
+    ""
+   ],
+   "scenario": "unmodified copy still passes"
+  },
+  {
+   "case_id": "R7-mcolshift_ew_x-i32.random0",
+   "caught": true,
+   "expected": [
+    "FAIL",
+    "gem5",
+    "differs from guest output"
+   ],
+   "got": [
+    "FAIL",
+    "gem5",
+    "result JSON differs from guest output or input readback"
+   ],
+   "scenario": "result.json outs word flipped"
+  },
+  {
+   "case_id": "R7-mcolshift_ew_x-i32.random0",
+   "caught": true,
+   "expected": [
+    "FAIL",
+    "gem5",
+    "differs from guest output"
+   ],
+   "got": [
+    "FAIL",
+    "gem5",
+    "result JSON differs from guest output or input readback"
+   ],
+   "scenario": "result.json amestatus set to UN"
+  },
+  {
+   "case_id": "R7-mcolshift_ew_x-i32.random0",
+   "caught": true,
+   "expected": [
+    "FAIL",
+    "gem5",
+    "DUT trace and static PC disagree"
+   ],
+   "got": [
+    "FAIL",
+    "gem5",
+    "DUT trace and static PC disagree"
+   ],
+   "scenario": "trace_dut_hits = 0"
+  },
+  {
+   "case_id": "R7-mcolshift_ew_x-i32.random0",
+   "caught": true,
+   "expected": [
+    "FAIL",
+    "gem5",
+    "DUT trace and static PC disagree"
+   ],
+   "got": [
+    "FAIL",
+    "gem5",
+    "DUT trace and static PC disagree"
+   ],
+   "scenario": "trace PC does not match static disassembly"
+  },
+  {
+   "case_id": "R7-mcolshift_ew_x-i32.random0",
+   "caught": true,
+   "expected": [
+    "FAIL",
+    "gem5",
+    "full Exec trace hash mismatch"
+   ],
+   "got": [
+    "FAIL",
+    "gem5",
+    "full Exec trace hash mismatch"
+   ],
+   "scenario": "exec.log sha256 altered"
+  },
+  {
+   "case_id": "R7-mcolshift_ew_x-i32.random0",
+   "caught": true,
+   "expected": [
+    "FAIL",
+    "gem5",
+    "ownership record disagrees"
+   ],
+   "got": [
+    "FAIL",
+    "gem5",
+    "runner ownership record disagrees with guest log"
+   ],
+   "scenario": "owner_release_status altered"
+  },
+  {
+   "case_id": "R7-mcolshift_ew_x-i32.random0",
+   "caught": true,
+   "expected": [
+    "FAIL",
+    "compile",
+    "nonzero or missing compilation stage"
+   ],
+   "got": [
+    "FAIL",
+    "compile",
+    "nonzero or missing compilation stage"
+   ],
+   "scenario": "compile stage lower nonzero"
+  },
+  {
+   "case_id": "R7-mcolshift_ew_x-i32.random0",
+   "caught": true,
+   "expected": [
+    "FAIL",
+    "compile",
+    "nonzero or missing compilation stage"
+   ],
+   "got": [
+    "FAIL",
+    "compile",
+    "nonzero or missing compilation stage"
+   ],
+   "scenario": "compile stage llc missing"
+  },
+  {
+   "case_id": "R7-mcolshift_ew_x-i32.random0",
+   "caught": true,
+   "expected": [
+    "FAIL",
+    "compile",
+    "nonzero or missing compilation stage"
+   ],
+   "got": [
+    "FAIL",
+    "compile",
+    "nonzero or missing compilation stage"
+   ],
+   "scenario": "ruyi_ir compile stage nonzero"
+  },
+  {
+   "case_id": "R7-mcolshift_ew_x-i32.random0",
+   "caught": true,
+   "expected": [
+    "FAIL",
+    "compile",
+    "buddy.ll hash mismatch"
+   ],
+   "got": [
+    "FAIL",
+    "compile",
+    "buddy.ll hash mismatch"
+   ],
+   "scenario": "buddy.ll modified"
+  },
+  {
+   "case_id": "R7-mcolshift_ew_x-i32.random0",
+   "caught": true,
+   "expected": [
+    "FAIL",
+    "compile",
+    "buddy.o hash mismatch"
+   ],
+   "got": [
+    "FAIL",
+    "compile",
+    "buddy.o hash mismatch"
+   ],
+   "scenario": "buddy.o modified"
+  },
+  {
+   "case_id": "R7-mcolshift_ew_x-i32.random0",
+   "caught": true,
+   "expected": [
+    "FAIL",
+    "compile",
+    "ruyi.o hash mismatch"
+   ],
+   "got": [
+    "FAIL",
+    "compile",
+    "ruyi.o hash mismatch"
+   ],
+   "scenario": "ruyi.o modified"
+  },
+  {
+   "case_id": "R7-mcolshift_ew_x-i32.random0",
+   "caught": true,
+   "expected": [
+    "FAIL",
+    "link",
+    "selected ELF hash mismatch"
+   ],
+   "got": [
+    "FAIL",
+    "link",
+    "selected ELF hash mismatch"
+   ],
+   "scenario": "selected ELF modified"
+  },
+  {
+   "case_id": "R7-mcolshift_ew_x-i32.random0",
+   "caught": true,
+   "expected": [
+    "FAIL",
+    "link",
+    "No such file"
+   ],
+   "got": [
+    "FAIL",
+    "link",
+    "[Errno 2] No such file or directory: '/tmp/opencode/r7-acc-neg-rj4a2f2m/suite/phase2/R7-mcolshift_ew_x-i32.random0/probe_ruyi.elf'"
+   ],
+   "scenario": "link_buddy failed, Ruyi fallback claimed without Ruyi artifacts"
+  },
+  {
+   "case_id": "R7-mcolshift_ew_x-i32.random0",
+   "caught": true,
+   "expected": [
+    "FAIL",
+    "gem5",
+    "selected gem5 process returned nonzero"
+   ],
+   "got": [
+    "FAIL",
+    "gem5",
+    "selected gem5 process returned nonzero"
+   ],
+   "scenario": "gem5_buddy nonzero"
+  },
+  {
+   "case_id": "R7-mcolshift_ew_x-i32.random0",
+   "caught": true,
+   "expected": [
+    "FAIL",
+    "gem5",
+    "selected gem5 process returned nonzero"
+   ],
+   "got": [
+    "FAIL",
+    "gem5",
+    "selected gem5 process returned nonzero"
+   ],
+   "scenario": "gem5 timeout (124)"
+  },
+  {
+   "case_id": "R7-mcolshift_ew_x-i32.random0",
+   "caught": true,
+   "expected": [
+    "FAIL",
+    "gem5",
+    "did not select the recorded ELF"
+   ],
+   "got": [
+    "FAIL",
+    "gem5",
+    "gem5 command did not select the recorded ELF"
+   ],
+   "scenario": "gem5 command line names another ELF"
+  },
+  {
+   "case_id": "R7-mcolshift_ew_x-i32.random0",
+   "caught": true,
+   "expected": [
+    "FAIL",
+    "gem5",
+    "differs from guest output"
+   ],
+   "got": [
+    "FAIL",
+    "gem5",
+    "result JSON differs from guest output or input readback"
+   ],
+   "scenario": "guest OUT word flipped in run.log"
+  },
+  {
+   "case_id": "R7-mcolshift_ew_x-i32.random0",
+   "caught": true,
+   "expected": [
+    "FAIL",
+    "gem5",
+    "guest input readback missing or changed"
+   ],
+   "got": [
+    "FAIL",
+    "gem5",
+    "guest input readback missing or changed"
+   ],
+   "scenario": "guest IN_ word flipped in run.log"
+  },
+  {
+   "case_id": "R7-mcolshift_ew_x-i32.random0",
+   "caught": true,
+   "expected": [
+    "FAIL",
+    "gem5",
+    "unexpected guest exit or trap"
+   ],
+   "got": [
+    "FAIL",
+    "gem5",
+    "unexpected guest exit or trap"
+   ],
+   "scenario": "guest trap line present"
+  },
+  {
+   "case_id": "R7-mcolshift_ew_x-i32.random0",
+   "caught": true,
+   "expected": [
+    "FAIL",
+    "gem5",
+    "ownership acquire/release contract"
+   ],
+   "got": [
+    "FAIL",
+    "gem5",
+    "ownership acquire/release contract not met"
+   ],
+   "scenario": "ownership not released in run.log"
+  },
+  {
+   "case_id": "R7-mcolgather_ew-i32.neg_idxdt_i16",
+   "caught": true,
+   "expected": [
+    "FAIL",
+    "gem5",
+    "differs from guest output"
+   ],
+   "got": [
+    "FAIL",
+    "gem5",
+    "result JSON differs from guest output or input readback"
+   ],
+   "scenario": "guest AMESTATUS UN cleared in run.log (negative case)"
+  },
+  {
+   "case_id": "R7-mcolgather_ew-i32.neg_idxdt_i16",
+   "caught": true,
+   "expected": [
+    "FAIL",
+    "gem5",
+    "differs from guest output"
+   ],
+   "got": [
+    "FAIL",
+    "gem5",
+    "result JSON differs from guest output or input readback"
+   ],
+   "scenario": "guest md sentinel overwritten in run.log (negative case)"
+  },
+  {
+   "case_id": "R7-mcolshift_ew_x-i32.random0",
+   "caught": true,
+   "expected": [
+    "FAIL",
+    "execution_evidence",
+    "copied input hash mismatch"
+   ],
+   "got": [
+    "FAIL",
+    "execution_evidence",
+    "copied input hash mismatch"
+   ],
+   "scenario": "copied check.c modified"
+  },
+  {
+   "case_id": "R7-mcolshift_ew_x-i32.random0",
+   "caught": true,
+   "expected": [
+    "FAIL",
+    "execution_evidence",
+    "wrong case ID"
+   ],
+   "got": [
+    "FAIL",
+    "execution_evidence",
+    "wrong case ID in result"
+   ],
+   "scenario": "wrong case id in result.json"
+  },
+  {
+   "case_id": "R7-mcolshift_ew_x-i32.random0",
+   "caught": true,
+   "expected": [
+    "SKIP",
+    null,
+    "runner result missing"
+   ],
+   "got": [
+    "SKIP",
+    null,
+    "runner result missing"
+   ],
+   "scenario": "result.json missing -> SKIP, never PASS"
+  }
+ ],
+ "suite": "results/r7-e2e-20261208T041023Z"
+}

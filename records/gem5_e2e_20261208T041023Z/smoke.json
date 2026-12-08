@@ -1,0 +1,310 @@
+[
+  {
+    "case_id": "R7-mcolgather_ew-i32.neg_idxdt_i16",
+    "function_verdict": "IDENTICAL",
+    "log_dir": "results/r7-e2e-20261208T041023Z-smoke-ruyi-R7-mcolgather_ew-i32.neg_idxdt_i16",
+    "oracle": {
+      "case_id": "R7-mcolgather_ew-i32.neg_idxdt_i16",
+      "category": "directed",
+      "comparison_method": "AMESTATUS_ONLY",
+      "detail": {
+        "amestatus": "0x0000000000000001",
+        "checks": {
+          "amestatus_is_exactly_un": true,
+          "dst_memory_intact": true,
+          "input_integrity_flag": true,
+          "no_trap": true,
+          "out0_equals_pre_instruction_md": true,
+          "ownership_released": true
+        },
+        "md_preimage_source": "check.c out0[] sentinel (== case.inputs.dst)",
+        "md_preimage_words": [
+          "deadbeef",
+          "deadbeef",
+          "deadbeef",
+          "deadbeef",
+          "deadbeef",
+          "deadbeef",
+          "deadbeef",
+          "deadbeef",
+          "deadbeef",
+          "deadbeef",
+          "deadbeef",
+          "deadbeef",
+          "deadbeef",
+          "deadbeef",
+          "deadbeef",
+          "deadbeef"
+        ],
+        "negative_kind": "negative: packed index element dtype Int16 (pack_factor 2 on unit=32)"
+      },
+      "dtype": "i32",
+      "gem5_actual_match": true,
+      "gem5_backend": "Ruyi-LLVM",
+      "index_dtype": "i16",
+      "input_hash": "e3eda474d788a3936c0a66fc456d004b51bf79093fe9f4bfdf7c6c8f97f383de",
+      "instruction": "mcolgather.ew",
+      "json_expected_match": "N/A_NO_NUMERIC_EXPECTED_IN_PHASE2",
+      "legality": "ILLEGAL",
+      "oracle_output": null,
+      "oracle_output_hash": null,
+      "oracle_version": "ame-oracle/1.0",
+      "phase2_status": null,
+      "policy_version": "oracle-policy/1.0",
+      "reason": "unsupported-datatype-tuple contract observed: amestatus.UN=1 only, md not written, no trap",
+      "seed": null,
+      "status": "PASS",
+      "tolerance_policy": "NONE (contract check)"
+    },
+    "source": "tests/phase2/cases/gather_id_shift/R7-mcolgather_ew-i32.neg_idxdt_i16",
+    "status": "PASS"
+  },
+  {
+    "case_id": "R7-mcolshift_ew_x-i32.random0",
+    "function_verdict": "IDENTICAL",
+    "log_dir": "results/r7-e2e-20261208T041023Z-smoke-ruyi-R7-mcolshift_ew_x-i32.random0",
+    "oracle": {
+      "case_id": "R7-mcolshift_ew_x-i32.random0",
+      "category": "random",
+      "comparison_method": "EXACT_BITWISE",
+      "detail": {},
+      "dtype": "i32",
+      "gem5_actual_match": true,
+      "gem5_backend": "Ruyi-LLVM",
+      "index_dtype": "n/a",
+      "input_hash": "c9380593a5fba02e42246f3d6d38967120de703fefd62d996881da9ef16f8d1d",
+      "instruction": "mcolshift.ew.x",
+      "json_expected_match": "N/A_NO_NUMERIC_EXPECTED_IN_PHASE2",
+      "legality": "LEGAL",
+      "oracle_output": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "oracle_output_hash": "8b93a260efc6de920431f15756ace18d5da18b2a1deac783a111b4beb5876b6d",
+      "oracle_version": "ame-oracle/1.0",
+      "phase2_status": null,
+      "policy_version": "oracle-policy/1.0",
+      "reason": "bit-exact match",
+      "seed": 2026120800,
+      "status": "PASS",
+      "tolerance_policy": "NONE (bit-exact; pure data movement, spec guarantees bit-for-bit copy)"
+    },
+    "source": "tests/phase2/cases/gather_id_shift/R7-mcolshift_ew_x-i32.random0",
+    "status": "PASS"
+  },
+  {
+    "case_id": "R7P4-mreduceadd_col-bf16.all_negative",
+    "function_verdict": "IDENTICAL",
+    "log_dir": "results/r7-e2e-20261208T041023Z-smoke-ruyi-R7P4-mreduceadd_col-bf16.all_negative",
+    "oracle": {
+      "case_id": "R7P4-mreduceadd_col-bf16.all_negative",
+      "category": "stress",
+      "comparison_method": "FP_ASSOC_SET",
+      "detail": {
+        "lines_with_nontrivial_set": 0,
+        "note": "all lines: actual is in the 5-tree association set (0 of 8 lines have a non-trivial set)",
+        "per_line": [
+          {
+            "actual": "cd00",
+            "broadcast_consistent": true,
+            "in_narrow_set": true,
+            "in_wide_set": true,
+            "leaves": [
+              "cc80",
+              "bf00",
+              "cc80",
+              "ba80"
+            ],
+            "line": 0,
+            "set": [
+              "cd00"
+            ],
+            "sq": 0,
+            "wide_set": null
+          },
+          {
+            "actual": "c080",
+            "broadcast_consistent": true,
+            "in_narrow_set": true,
+            "in_wide_set": true,
+            "leaves": [
+              "c000",
+              "c000",
+              "ba80",
+              "a180"
+            ],
+            "line": 1,
+            "set": [
+              "c080"
+            ],
+            "sq": 0,
+            "wide_set": null
+          },
+          {
+            "actual": "c19a",
+            "broadcast_consistent": true,
+            "in_narrow_set": true,
+            "in_wide_set": true,
+            "leaves": [
+              "c000",
+              "c180",
+              "be80",
+              "bf80"
+            ],
+            "line": 2,
+            "set": [
+              "c19a"
+            ],
+            "sq": 0,
+            "wide_set": null
+          },
+          {
+            "actual": "c1d0",
+            "broadcast_consistent": true,
+            "in_narrow_set": true,
+            "in_wide_set": true,
+            "leaves": [
+              "c180",
+              "c0e0",
+              "c040",
+              "ba80"
+            ],
+            "line": 3,
+            "set": [
+              "c1d0"
+            ],
+            "sq": 0,
+            "wide_set": null
+          },
+          {
+            "actual": "c088",
+            "broadcast_consistent": true,
+            "in_narrow_set": true,
+            "in_wide_set": true,
+            "leaves": [
+              "c040",
+              "be80",
+              "bf00",
+              "bf00"
+            ],
+            "line": 0,
+            "set": [
+              "c088"
+            ],
+            "sq": 1,
+            "wide_set": null
+          },
+          {
+            "actual": "c098",
+            "broadcast_consistent": true,
+            "in_narrow_set": true,
+            "in_wide_set": true,
+            "leaves": [
+              "c040",
+              "bfc0",
+              "ba80",
+              "be80"
+            ],
+            "line": 1,
+            "set": [
+              "c098"
+            ],
+            "sq": 1,
+            "wide_set": null
+          },
+          {
+            "actual": "c481",
+            "broadcast_consistent": true,
+            "in_narrow_set": true,
+            "in_wide_set": true,
+            "leaves": [
+              "c0e0",
+              "bfc0",
+              "c480",
+              "c000"
+            ],
+            "line": 2,
+            "set": [
+              "c481"
+            ],
+            "sq": 1,
+            "wide_set": null
+          },
+          {
+            "actual": "cc80",
+            "broadcast_consistent": true,
+            "in_narrow_set": true,
+            "in_wide_set": true,
+            "leaves": [
+              "c0e0",
+              "c180",
+              "c480",
+              "cc80"
+            ],
+            "line": 3,
+            "set": [
+              "cc80"
+            ],
+            "sq": 1,
+            "wide_set": null
+          }
+        ],
+        "set_size_max": 1
+      },
+      "dtype": "bf16",
+      "gem5_actual_match": true,
+      "gem5_backend": "Ruyi-LLVM",
+      "index_dtype": "n/a",
+      "input_hash": "cd1979fa29798360ac4c21454de18928d25f970ec3512a92656879fada5f60f7",
+      "instruction": "mreduceadd.col",
+      "json_expected_match": "N/A_NO_NUMERIC_EXPECTED_IN_PHASE2",
+      "legality": "LEGAL",
+      "oracle_output": [
+        [
+          3229666560,
+          3251683738,
+          3229666560,
+          3251683738,
+          3229666560,
+          3251683738,
+          3229666560,
+          3251683738,
+          3231236232,
+          3430990977,
+          3231236232,
+          3430990977,
+          3231236232,
+          3430990977,
+          3231236232,
+          3430990977
+        ]
+      ],
+      "oracle_output_hash": "8562c48090e3df315a63d4af091de8221cf88725d3ee14a276a4fce33de0ce38",
+      "oracle_version": "ame-oracle/1.0",
+      "phase2_status": null,
+      "policy_version": "oracle-policy/1.0",
+      "reason": "all lines: actual is in the 5-tree association set (0 of 8 lines have a non-trivial set)",
+      "seed": 1732734272,
+      "status": "PASS",
+      "tolerance_policy": "NONE (exact membership in the set of 5 association trees, Ztt 6.100)"
+    },
+    "source": "tests/dtype/stress_v1/cases/reduction/R7P4-mreduceadd_col-bf16.all_negative",
+    "status": "PASS"
+  }
+]
