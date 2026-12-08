@@ -1,6 +1,6 @@
 # AME R7 Final Report — correctness, boundary coverage and semantic mutation testing of 20 instructions (Buddy-MLIR / Ruyi dual backend, gem5 execution, independent oracle)
 
-> Workspace: `/home/dw/AME_Dialect_verification_v2`. Task spec: `OPENCODE_TASK_SPEC_AME_R7_MUTATION_TESTING_v1.1.md` (sha256 `65fe7ac6a99e998d…`). **Every number** in this report is computed by `src/reporting/build_final_stats.py` from the raw manifests and run records (output `data/final_stats.json`; 48 built-in cross-source checks all pass) and rendered by `src/reporting/render_final_report.py`; no number is typed by hand. Chinese version: `records/phase_reports/07_phase_report.md`; both are rendered from one data source and `scripts/check_final_report.py` asserts that the two number multisets are equal.
+> Workspace: `/home/dw/AME_Dialect_verification_v2`. Task spec: `OPENCODE_TASK_SPEC_AME_R7_MUTATION_TESTING_v1.1.md` (sha256 `65fe7ac6a99e998d…`). **Every number** in this report is computed by `src/reporting/build_final_stats.py` from the raw manifests and run records (output `data/final_stats.json`; 49 built-in cross-source checks all pass) and rendered by `src/reporting/render_final_report.py`; no number is typed by hand. Chinese version: `records/phase_reports/07_phase_report.md`; both are rendered from one data source and `scripts/check_final_report.py` asserts that the two number multisets are equal.
 >
 > Writing requirement (§20.1 item 1): the `lean-performance-coding` skill is not available in this session (`SKILL_CONTENT_UNAVAILABLE`, see `records/environment_snapshot.json`); no skill rule is invented here.
 
@@ -546,7 +546,7 @@ Phase-2 `phase2_status` (runner status before the oracle): `COMPILED_RUN` 1,238 
 | historical hand-written 20/20 | `/home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912` |
 
 ```text
-python3 src/reporting/build_final_stats.py     # -> data/final_stats.json (48 cross-source checks)
+python3 src/reporting/build_final_stats.py     # -> data/final_stats.json (49 cross-source checks)
 python3 src/reporting/render_final_report.py    # -> records/phase_reports/07_phase_report{,.en}.md
 python3 src/reporting/build_deliverables.py    # -> the 13 files of spec §19 (docs/ data/ scripts/ records/), read-only export
 python3 scripts/check_final_report.py          # zh/en number sets equal; numbers traceable  (--selftest: 7 controls)

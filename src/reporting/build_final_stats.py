@@ -732,6 +732,14 @@ def main():
     xcheck("Phase-2 UN_OBSERVED cases == the negative (AMESTATUS_ONLY) cases (the runner marks exactly those unobserved)",
            cs["phase2"]["phase2_status"].get("UN_OBSERVED", 0) == len(cs["negative_cases"]) == OO_["phase2"]["oracle_method"].get("AMESTATUS_ONLY", 0),
            (cs["phase2"]["phase2_status"], len(cs["negative_cases"])))
+    # The two "3577"s in the report are different quantities with ONE cause: the 3 DIFF_FUNC cases are exactly the
+    # cases whose Buddy object did not link (historical layout), so their Ruyi-linked ELF ran instead.  Therefore
+    # {Ruyi-ELF runs} == {R7-001 subjects} == {DIFF_FUNC cases} and #Buddy-ELF runs == #IDENTICAL == N - |that set|.
+    RU_ = bk["elf_runs_by_backend"]["Ruyi-LLVM"]["n"]
+    xcheck("Ruyi-ELF run cases == R7-001 subjects (the DIFF_FUNC cases); #Buddy-ELF runs == #IDENTICAL == N - |Ruyi set|",
+           sorted(c["case_id"] for c in bk["ruyi_elf_run_cases"]) == sorted(FI_["r7_001"]["subjects"]) and RU_ == bk["backend_compare_func_verdict"].get("DIFF_FUNC")
+           and bk["elf_runs_by_backend"]["Buddy-LLVM"]["n"] == bk["backend_compare_func_verdict"]["IDENTICAL"] == cs["all_runs"]["n"] - RU_,
+           (RU_, bk["backend_compare_func_verdict"], bk["elf_runs_by_backend"]["Buddy-LLVM"]["n"]))
     OS = S["oracle_harness_selftest"]
     xcheck("Phase 2 has no numeric historical expectation: every json_expected_match is N/A_NO_NUMERIC_EXPECTED_IN_PHASE2 (so the oracle is the FIRST numeric expectation)",
            cs["phase2"]["json_expected_match"] == {"N/A_NO_NUMERIC_EXPECTED_IN_PHASE2": cs["phase2"]["n"]}, cs["phase2"]["json_expected_match"])

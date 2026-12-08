@@ -801,3 +801,10 @@
 
 ### 旧文件哈希复核 / 提交前核对
 - 提交前执行：旧项目 10525 文件 `sha256sum -c`、环境 15 哈希、`check_phase_errata.py`、`check_phase5_closeout.py`、`__pycache__` 清理；结果见下一节提交后复核。
+
+### 2026-12-08 — Phase 7 提交 `9f500fd3b` 后复核，及一次有据修订（核对 48 → 49）
+- 提交后对**已提交状态**复核：`check_phase5_closeout.py` 41/41 rc=0；`check_phase_errata.py` 一致；`check_completion.py` 可复现（MET 8 / PARTIAL 14 / NOT_MET 0）；`check_final_report.py` ALL OK + selftest 7/7；4 个包装器以 `100755` 入库；工作树干净、无 `__pycache__`。旧项目 10525 哈希 rc=0（提交前执行）、环境 15 哈希 rc=0。
+- 通读报告 §0 / §12 时核实一个表面巧合：§0 的“3,577 IDENTICAL”与 §12 的“Buddy ELF 运行 3,577 例”是**两个不同的量、同一个原因**——3 个 DIFF_FUNC 例正是 Buddy 对象链接失败、改用 Ruyi 链接 ELF 运行的 3 例。此前这个关系只靠读者推断。新增一条跨来源核对（Ruyi ELF 运行集 == R7-001 subjects == DIFF_FUNC 三例；Buddy 运行数 == IDENTICAL 数 == N − |Ruyi 集|），**49/49**。报告中的核对数由占位符渲染，自动变为 49。
+- **被自己的不变量拦下一次（预期行为，记录在此）**：重新生成后 `check_phase5_closeout.py` 报 1 FAIL——“data/ 下已提交文件被修改”（`final_stats.json`、`build_final_stats.py`）。这是“`data/` 零修改”不变量在正确工作，**不放宽**（不把 Phase 7 生成物加进 `ALLOWED_MODIFIED`——`final_stats.json` 恰是最不该可随意改的文件）。处理方式：本次修订作为独立、有据的提交入库；提交后不变量恢复绿。此后任何对 Phase 7 生成物的再生成都按同样方式处理。
+- 渲染器的行数标签此前数的是列表元素（563）而非文件行数（585），已改为数真实行数；不影响文件内容。
+- 提交前 / 后核对结果见下一节。

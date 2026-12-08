@@ -3736,7 +3736,7 @@
   "results/phase4_runs/stress_v1/stages.tsv": "1686cd78aee677ddde99578b7b89d970441d8c77e7f4695cedc344a4bf76c7d0"
  },
  "cross_source_checks": {
-  "n": 48,
+  "n": 49,
   "failed": [],
   "checks": [
    {
@@ -3918,6 +3918,11 @@
     "check": "Phase-2 UN_OBSERVED cases == the negative (AMESTATUS_ONLY) cases (the runner marks exactly those unobserved)",
     "ok": true,
     "detail": "({'COMPILED_RUN': 1238, 'UN_OBSERVED': 20}, 20)"
+   },
+   {
+    "check": "Ruyi-ELF run cases == R7-001 subjects (the DIFF_FUNC cases); #Buddy-ELF runs == #IDENTICAL == N - |Ruyi set|",
+    "ok": true,
+    "detail": "(3, {'IDENTICAL': 3577, 'DIFF_FUNC': 3}, 3577)"
    },
    {
     "check": "Phase 2 has no numeric historical expectation: every json_expected_match is N/A_NO_NUMERIC_EXPECTED_IN_PHASE2 (so the oracle is the FIRST numeric expectation)",

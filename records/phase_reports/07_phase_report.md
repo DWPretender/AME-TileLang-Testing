@@ -1,6 +1,6 @@
 # AME R7 最终报告 — 20 条指令正确性、边界覆盖与语义变异测试（Buddy-MLIR / Ruyi 双后端，gem5 执行，独立 Oracle）
 
-> 工作区：`/home/dw/AME_Dialect_verification_v2`。任务书：`OPENCODE_TASK_SPEC_AME_R7_MUTATION_TESTING_v1.1.md`（sha256 `65fe7ac6a99e998d…`）。 本报告的**每一个数字**都由 `src/reporting/build_final_stats.py` 从原始 manifest 与运行记录计算（输出 `data/final_stats.json`，内置 48 项跨来源核对全部通过）， 再由 `src/reporting/render_final_report.py` 渲染；没有任何数字是手工填写的。英文版：`records/phase_reports/07_phase_report.en.md`， 两版由同一数据源渲染，`scripts/check_final_report.py` 核对两版数字集合相等。
+> 工作区：`/home/dw/AME_Dialect_verification_v2`。任务书：`OPENCODE_TASK_SPEC_AME_R7_MUTATION_TESTING_v1.1.md`（sha256 `65fe7ac6a99e998d…`）。 本报告的**每一个数字**都由 `src/reporting/build_final_stats.py` 从原始 manifest 与运行记录计算（输出 `data/final_stats.json`，内置 49 项跨来源核对全部通过）， 再由 `src/reporting/render_final_report.py` 渲染；没有任何数字是手工填写的。英文版：`records/phase_reports/07_phase_report.en.md`， 两版由同一数据源渲染，`scripts/check_final_report.py` 核对两版数字集合相等。
 >
 > 写作要求（§20.1 第 1 条）：`lean-performance-coding` skill 在本会话不可用（`SKILL_CONTENT_UNAVAILABLE`，见 `records/environment_snapshot.json`），本报告未虚构该 skill 的规则。
 
@@ -546,7 +546,7 @@ Phase 2 的 `phase2_status`（Oracle 之前的 runner 状态）：`COMPILED_RUN`
 | 历史手写 20/20 | `/home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912` |
 
 ```text
-python3 src/reporting/build_final_stats.py     # -> data/final_stats.json (48 cross-source checks)
+python3 src/reporting/build_final_stats.py     # -> data/final_stats.json (49 cross-source checks)
 python3 src/reporting/render_final_report.py    # -> records/phase_reports/07_phase_report{,.en}.md
 python3 src/reporting/build_deliverables.py    # -> the 13 files of spec §19 (docs/ data/ scripts/ records/), read-only export
 python3 scripts/check_final_report.py          # zh/en number sets equal; numbers traceable  (--selftest: 7 controls)
