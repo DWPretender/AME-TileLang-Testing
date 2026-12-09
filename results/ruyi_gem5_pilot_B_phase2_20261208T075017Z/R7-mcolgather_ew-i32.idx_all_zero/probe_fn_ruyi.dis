@@ -1,0 +1,14 @@
+
+0000000080000b44 <probe_mcolgather_ew>:
+80000b44: 400006b7     	lui	a3, 0x40000
+80000b48: 02068693     	addi	a3, a3, 0x20
+80000b4c: a236802b     	msettyp	m0, a3
+80000b50: a386002b     	mls.rm	m0, a2
+80000b54: a23680ab     	msettyp	m1, a3
+80000b58: a38500ab     	mls.rm	m1, a0
+80000b5c: a236812b     	msettyp	m2, a3
+80000b60: a385812b     	mls.rm	m2, a1
+80000b64: 6620802b     	mcolgather.ew	m0, m1, m2
+80000b68: a3b6002b     	mss.rm	m0, a2
+80000b6c: 8082         	ret
+

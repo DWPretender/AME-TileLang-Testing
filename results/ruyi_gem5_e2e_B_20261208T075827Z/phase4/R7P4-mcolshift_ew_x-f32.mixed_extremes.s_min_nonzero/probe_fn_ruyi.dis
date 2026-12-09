@@ -1,0 +1,13 @@
+
+0000000080000a68 <probe_mcolshift_ew_x>:
+80000a68: 20300637     	lui	a2, 0x20300
+80000a6c: 12060613     	addi	a2, a2, 0x120
+80000a70: a236002b     	msettyp	m0, a2
+80000a74: a385802b     	mls.rm	m0, a1
+80000a78: a23600ab     	msettyp	m1, a2
+80000a7c: a38500ab     	mls.rm	m1, a0
+80000a80: 4505         	li	a0, 0x1
+80000a82: 6815002b     	mcolshift.ew.x	m0, a0, m1
+80000a86: a3b5802b     	mss.rm	m0, a1
+80000a8a: 8082         	ret
+

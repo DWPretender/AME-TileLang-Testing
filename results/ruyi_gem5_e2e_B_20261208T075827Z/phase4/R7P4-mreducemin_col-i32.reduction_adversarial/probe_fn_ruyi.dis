@@ -1,0 +1,12 @@
+
+0000000080000a50 <probe_mreducemin_col>:
+80000a50: 40000637     	lui	a2, 0x40000
+80000a54: 02060613     	addi	a2, a2, 0x20
+80000a58: a236002b     	msettyp	m0, a2
+80000a5c: a385802b     	mls.rm	m0, a1
+80000a60: a23600ab     	msettyp	m1, a2
+80000a64: a38500ab     	mls.rm	m1, a0
+80000a68: a470802b     	mreducemin.col	m0, m1
+80000a6c: a3b5802b     	mss.rm	m0, a1
+80000a70: 8082         	ret
+

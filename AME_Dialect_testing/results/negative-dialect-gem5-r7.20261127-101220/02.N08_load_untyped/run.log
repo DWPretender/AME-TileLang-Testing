@@ -1,0 +1,42 @@
+Global frequency set at 1000000000000 ticks per second
+warn: No dot file generated. Please install pydot to generate the dot file and pdf.
+src/mem/dram_interface.cc:691: warn: DRAM device capacity (8192 Mbytes) does not match the address range assigned (128 Mbytes)
+src/arch/generic/semihosting.cc:130: info: Semihosting: Shifting elapsed ticks by 8 bits.
+warn: RISC-V profile RVA23S64 has mandatory extensions not implemented/reportable by this gem5 configuration: H, Za64rs, Zawrs, Zcmop, Ziccamoa, Ziccif, Zicclsm, Ziccrse, Zihintntl, Zimop, Zkt, Zvbb, Zvkt, Sha, Shgatpa, Shtvala, Shvsatpa, Shvstvala, Ss1p13, Ssccptr, Sscofpmf, Ssnpm, Ssstateen, Sstc, Supm, Svade, Svinval, Svpbmt
+src/arch/riscv/isa.cc:347: info: RISC-V vector extension enabled, VLEN = 256 bits, ELEN = 64 bits
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/dev/serial/terminal.cc:174: warn: Sockets disabled, not accepting terminal connections
+src/base/remote_gdb.cc:418: warn: Sockets disabled, not accepting gdb connections
+gem5 Simulator System.  https://www.gem5.org
+gem5 is copyrighted software; use the --copyright option for details.
+
+gem5 version 25.1.1.1-dev
+gem5 compiled Nov 18 2026 03:44:44
+gem5 started Nov 27 2026 10:12:23
+gem5 executing on tilelang, pid 1233688
+command line: /home/dw/AME_gem5-ztt/build/RISCV/gem5.opt -d /home/dw/AME_Dialect_testing/results/negative-dialect-gem5-r7.20261127-101220/02.N08_load_untyped/m5out --debug-flags=Exec --debug-file=exec.log /home/dw/AME_gem5-ztt/example/ame_config.py --cpu minor --mem-size 128MiB --cmd /home/dw/AME_Dialect_testing/results/negative-dialect-gem5-r7.20261127-101220/02.N08_load_untyped/probe.elf
+
+info: Standard input is not a terminal, disabling listeners.
+N=4 UDS=32 owner=0 MS=1
+src/dev/isa_fake.cc:59: warn: Device system.membus.badaddr_responder accessed by read to address 0x18 size=8. Access message: warn
+PASS AME acquire (owner CSR=0x0000000000000001)
+PASS AME release (owner CSR=0x0000000000000000)
+FAIL amestatus: actual=0x0000000000000001 expected=0x0000000000000000
+FAIL m0[0]: actual=0x00000000 expected=0x0000002c
+FAIL m0[1]: actual=0x00000000 expected=0x00000016
+FAIL m0[2]: actual=0x00000000 expected=0x00000016
+FAIL m0[3]: actual=0x00000000 expected=0x0000000b
+FAIL m0[4]: actual=0x00000000 expected=0x0000004d
+FAIL m0[5]: actual=0x00000000 expected=0x00000037
+FAIL m0[6]: actual=0x00000000 expected=0x00000058
+FAIL m0[7]: actual=0x00000000 expected=0x00000042
+FAIL m0[8]: actual=0x00000000 expected=0x00000063
+FAIL m0[9]: actual=0x00000000 expected=0x0000007a
+FAIL m0[10]: actual=0x00000000 expected=0x0000007a
+FAIL m0[11]: actual=0x00000000 expected=0x00000085
+FAIL m0[12]: actual=0x00000000 expected=0x0000009b
+FAIL m0[13]: actual=0x00000000 expected=0x000000b1
+FAIL m0[14]: actual=0x00000000 expected=0x00000090
+FAIL m0[15]: actual=0x00000000 expected=0x000000a6
+gem5 exit: semi:ADP_Stopped_ApplicationExit at tick 488119000

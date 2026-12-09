@@ -1,0 +1,21 @@
+id	category	expect_stage	expect_kind	description
+N01	operand_count	verify	DIAG	mcolgather.ew with 2 operands (ms2 missing)
+N02	operand_count	verify	DIAG	mcolgather.ew with 4 operands (one extra matrix)
+N03	unknown_op	verify	DIAG	op name ame.mcolgather.xy does not exist
+N04	elem_type	-	-	matrix element type i64 instead of i32 (UDS=32 profile)
+N05	shape	-	-	matrix shape 8x8 instead of 4x4 (TileSide=4 profile)
+N06	shape	-	-	matrix shape 2x2 instead of 4x4 (TileSide=4 profile)
+N07	result_type	verify	DIAG	mcolgather.ew result declared as a pair
+N08	untyped_load	-	-	mls.rm loads into an undef matrix without msettyp
+N09	scalar_as_matrix	verify	DIAG	mcolgather.ew ms2 is a scalar i64
+N10	descriptor_type	-	-	msettyp descriptor constant typed i32 instead of i64
+N11	mixed_types	-	-	ms1 is an i64 matrix while md/ms2 are i32
+N12	store_scalar	verify	DIAG	mss.rm value operand is a scalar i64
+N13	load_ptr_matrix	verify	DIAG	mls.rm address operand is a matrix
+N17	load_ptr_scalar	verify	DIAG	mls.rm address operand is a scalar i64
+N18	store_ptr_scalar	verify	DIAG	mss.rm address operand is a scalar i64
+N19	pair_as_matrix	verify	DIAG	mcolunzip.ew pair result stored without extractvalue
+N20	descriptor_value	-	-	msettyp descriptor constant is 0
+N21	operand_alias	-	-	mcolgather.ew md and ms2 are the same SSA value
+N22	scalar_as_matrix	verify	DIAG	mcolshift.ew.x rs1 (shift amount) is a matrix
+N23	operand_count	verify	DIAG	mcolid.ew given an extra source operand

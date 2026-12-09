@@ -1,0 +1,14 @@
+8000090c: a49006ab     	ame.acquire	a3, zero
+80000910: 0016f713     	andi	a4, a3, 0x1
+80000914: c71d         	beqz	a4, 0x80000942 <.LBB0_2>
+80000916: 400006b7     	lui	a3, 0x40000
+8000091a: 02068693     	addi	a3, a3, 0x20
+8000091e: 80001073     	csrw	amestatus, zero
+80000922: a236802b     	msettyp	m0, a3
+80000926: a385002b     	mls.rm	m0, a0
+8000092a: a23680ab     	msettyp	m1, a3
+8000092e: a38580ab     	mls.rm	m1, a1
+80000932: a450802b     	mreducemax.col	m0, m1
+80000936: a3b6002b     	mss.rm	m0, a2
+8000093a: 800026f3     	csrr	a3, amestatus
+8000093e: a4a0002b     	ame.release

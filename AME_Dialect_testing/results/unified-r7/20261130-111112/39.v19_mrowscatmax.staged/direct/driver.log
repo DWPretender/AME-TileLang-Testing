@@ -1,0 +1,37 @@
+Artifacts: /home/dw/AME_Dialect_testing/results/unified-r7/20261130-111112/39.v19_mrowscatmax.staged/direct/llvm.1is9Tk
+/home/dw/AME_gem5-ztt/toolchain/install/bin/clang --target=riscv64-unknown-elf -march=rv64gcv_boscztt -mboscztt-profile=ame-gem5 -mabi=lp64d -O2 -g -Wall -Wextra -Werror -ffreestanding -fno-builtin -mcmodel=medany -fno-unwind-tables -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections -fno-vectorize -fno-slp-vectorize -DCASE_CUSTOM -I/home/dw/AME_gem5-ztt/example/common/include -I/home/dw/AME_Dialect_testing/isa /home/dw/AME_gem5-ztt/example/common/crt0.S /home/dw/AME_gem5-ztt/example/common/runtime.c /home/dw/AME_Dialect_testing/isa/main.c /home/dw/AME_Dialect_testing/isa/trap.S /home/dw/AME_Dialect_testing/results/unified-r7/20261130-111112/39.v19_mrowscatmax.staged/direct/llvm.1is9Tk/case.S /home/dw/AME_Dialect_testing/results/unified-r7/20261130-111112/39.v19_mrowscatmax.staged/direct/llvm.1is9Tk/case.c -fuse-ld=lld -nostdlib -static -Wl\,-T\,/home/dw/AME_gem5-ztt/example/common/link.ld -Wl\,--gc-sections -Wl\,--build-id=none -o /home/dw/AME_Dialect_testing/results/unified-r7/20261130-111112/39.v19_mrowscatmax.staged/direct/llvm.1is9Tk/probe.elf 
+clang version 24.0.0git (https://github.com/OpenXiangShan/AME_llvm.git d51ccae5a8430cf11c91f5c1a562307e8fd3faf1)
+Target: unknown
+Thread model: posix
+InstalledDir: /home/dw/AME_gem5-ztt/toolchain/install/bin
+Build config: +assertions
+[PASS] LLVM compilation and linking
+/home/dw/AME_gem5-ztt/build/RISCV/gem5.opt -d /home/dw/AME_Dialect_testing/results/unified-r7/20261130-111112/39.v19_mrowscatmax.staged/direct/llvm.1is9Tk/m5out --debug-flags=Exec --debug-file=exec.log /home/dw/AME_gem5-ztt/example/ame_config.py --cpu minor --mem-size 128MiB --cmd /home/dw/AME_Dialect_testing/results/unified-r7/20261130-111112/39.v19_mrowscatmax.staged/direct/llvm.1is9Tk/probe.elf 
+Global frequency set at 1000000000000 ticks per second
+warn: No dot file generated. Please install pydot to generate the dot file and pdf.
+src/mem/dram_interface.cc:691: warn: DRAM device capacity (8192 Mbytes) does not match the address range assigned (128 Mbytes)
+src/arch/generic/semihosting.cc:130: info: Semihosting: Shifting elapsed ticks by 8 bits.
+warn: RISC-V profile RVA23S64 has mandatory extensions not implemented/reportable by this gem5 configuration: H, Za64rs, Zawrs, Zcmop, Ziccamoa, Ziccif, Zicclsm, Ziccrse, Zihintntl, Zimop, Zkt, Zvbb, Zvkt, Sha, Shgatpa, Shtvala, Shvsatpa, Shvstvala, Ss1p13, Ssccptr, Sscofpmf, Ssnpm, Ssstateen, Sstc, Supm, Svade, Svinval, Svpbmt
+src/arch/riscv/isa.cc:347: info: RISC-V vector extension enabled, VLEN = 256 bits, ELEN = 64 bits
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/dev/serial/terminal.cc:174: warn: Sockets disabled, not accepting terminal connections
+src/base/remote_gdb.cc:418: warn: Sockets disabled, not accepting gdb connections
+gem5 Simulator System.  https://www.gem5.org
+gem5 is copyrighted software; use the --copyright option for details.
+
+gem5 version 25.1.1.1-dev
+gem5 compiled Nov 18 2026 03:44:44
+gem5 started Nov 30 2026 11:15:01
+gem5 executing on tilelang, pid 2274721
+command line: /home/dw/AME_gem5-ztt/build/RISCV/gem5.opt -d /home/dw/AME_Dialect_testing/results/unified-r7/20261130-111112/39.v19_mrowscatmax.staged/direct/llvm.1is9Tk/m5out --debug-flags=Exec --debug-file=exec.log /home/dw/AME_gem5-ztt/example/ame_config.py --cpu minor --mem-size 128MiB --cmd /home/dw/AME_Dialect_testing/results/unified-r7/20261130-111112/39.v19_mrowscatmax.staged/direct/llvm.1is9Tk/probe.elf
+
+info: Standard input is not a terminal, disabling listeners.
+N=4 UDS=32 owner=0 MS=1
+src/dev/isa_fake.cc:59: warn: Device system.membus.badaddr_responder accessed by read to address 0x18 size=8. Access message: warn
+ACTUAL amestatus 0x0
+ACTUAL m0 0x00000009 0x00000014 0xffffff9a 0xffffff99 0xffffff98 0x00000009 0x0000001e 0xffffff95 0x0000000a 0x00000006 0x00000009 0x00000009 0x00000003 0x00000001 0x00000004 0x00000028
+PASS case
+gem5 exit: semi:ADP_Stopped_ApplicationExit at tick 199796000
+[PASS] LLVM + AME_gem5 case
+Report directory: /home/dw/AME_Dialect_testing/results/unified-r7/20261130-111112/39.v19_mrowscatmax.staged/direct/llvm.1is9Tk

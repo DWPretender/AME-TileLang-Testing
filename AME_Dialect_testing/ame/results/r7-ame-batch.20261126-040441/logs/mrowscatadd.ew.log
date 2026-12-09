@@ -1,0 +1,43 @@
+Artifacts: /home/dw/AME_Dialect_testing/ame/results/ame.VbiQym
+@llvm.riscv.ztt.ame.acquire.i64
+@llvm.riscv.ztt.ame.release
+@llvm.riscv.ztt.mls.rm.triscv.ztt.matrix
+@llvm.riscv.ztt.mrowscatadd.ew.triscv.ztt.matrix
+@llvm.riscv.ztt.msettyp.triscv.ztt.matrix
+@llvm.riscv.ztt.mss.rm.triscv.ztt.matrix
+LLVM (http://llvm.org/):
+  LLVM version 24.0.0git
+clang version 24.0.0git (https://github.com/RuyiAI-Stack/llvm-project.git 4c96d4ccc681202e1c845f5b65b73fc12c3e9d89)
+0x80000968
+/home/dw/AME_gem5-ztt/build/RISCV/gem5.opt -d /home/dw/AME_Dialect_testing/ame/results/ame.VbiQym/m5out --debug-flags=Exec --debug-file=exec.log /home/dw/AME_gem5-ztt/example/ame_config.py --cpu minor --mem-size 128MiB --cmd /home/dw/AME_Dialect_testing/ame/results/ame.VbiQym/program.elf 
+Global frequency set at 1000000000000 ticks per second
+warn: No dot file generated. Please install pydot to generate the dot file and pdf.
+src/mem/dram_interface.cc:691: warn: DRAM device capacity (8192 Mbytes) does not match the address range assigned (128 Mbytes)
+src/arch/generic/semihosting.cc:130: info: Semihosting: Shifting elapsed ticks by 8 bits.
+warn: RISC-V profile RVA23S64 has mandatory extensions not implemented/reportable by this gem5 configuration: H, Za64rs, Zawrs, Zcmop, Ziccamoa, Ziccif, Zicclsm, Ziccrse, Zihintntl, Zimop, Zkt, Zvbb, Zvkt, Sha, Shgatpa, Shtvala, Shvsatpa, Shvstvala, Ss1p13, Ssccptr, Sscofpmf, Ssnpm, Ssstateen, Sstc, Supm, Svade, Svinval, Svpbmt
+src/arch/riscv/isa.cc:347: info: RISC-V vector extension enabled, VLEN = 256 bits, ELEN = 64 bits
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/dev/serial/terminal.cc:174: warn: Sockets disabled, not accepting terminal connections
+src/base/remote_gdb.cc:418: warn: Sockets disabled, not accepting gdb connections
+gem5 Simulator System.  https://www.gem5.org
+gem5 is copyrighted software; use the --copyright option for details.
+
+gem5 version 25.1.1.1-dev
+gem5 compiled Nov 18 2026 03:44:44
+gem5 started Nov 26 2026 04:05:16
+gem5 executing on tilelang, pid 4059506
+command line: /home/dw/AME_gem5-ztt/build/RISCV/gem5.opt -d /home/dw/AME_Dialect_testing/ame/results/ame.VbiQym/m5out --debug-flags=Exec --debug-file=exec.log /home/dw/AME_gem5-ztt/example/ame_config.py --cpu minor --mem-size 128MiB --cmd /home/dw/AME_Dialect_testing/ame/results/ame.VbiQym/program.elf
+
+info: Standard input is not a terminal, disabling listeners.
+N=4 UDS=32 owner=0 MS=1
+src/dev/isa_fake.cc:59: warn: Device system.membus.badaddr_responder accessed by read to address 0x18 size=8. Access message: warn
+ACTUAL amestatus 0x0
+ACTUAL amestatus 0x0
+ACTUAL m0 0x0000006a 0x00000065 0x00000066 0x00000067 0x0000007e 0x00000089 0x0000006a 0x0000006b 0x0000006c 0x0000006d 0x00000078 0x0000006f 0x00000070 0x00000071 0x0000008c 0x0000009b
+PASS case
+gem5 exit: semi:ADP_Stopped_ApplicationExit at tick 185225000
+Target address: 0x80000968
+59677000: system.cpu: T0 : 0x80000968 @ame_case+48    : ztt_mrowscatadd_ew         : Matrix :  D={[6a000000_65000000_66000000_67000000],[7e000000_89000000_6a000000_6b000000],[6c000000_6d000000_78000000_6f000000],[70000000_71000000_8c000000_9b000000],[00000000_00000000_00000000_00000000],[00000000_00000000_00000000_00000000],[00000000_00000000_00000000_00000000],[00000000_00000000_00000000_00000000],[00000000_00000000_00000000_00000000],[00000000_00000000_00000000_00000000],[00000000_00000000_00000000_00000000],[00000000_00000000_00000000_00000000],[00000000_00000000_00000000_00000000],[00000000_00000000_00000000_00000000],[00000000_00000000_00000000_00000000],[00000000_00000000_00000000_00000000],}
+gem5_exit=0
+case_exit=0

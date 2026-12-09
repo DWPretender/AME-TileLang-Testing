@@ -1,0 +1,33 @@
+Artifacts: /home/dw/AME_Dialect_testing/isa/results/gcc-r7-batch.20261125-062253/reports/gcc.3X9xBx
+/home/dw/toolchains/riscv-gcc/bin/riscv-none-elf-gcc -march=rv64gcv -mabi=lp64d -O2 -g -Wall -Wextra -ffreestanding -fno-builtin -mcmodel=medany -fno-unwind-tables -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections -fno-tree-vectorize -fno-tree-slp-vectorize -DCASE_CUSTOM -I/home/dw/AME_gem5-ztt/example/common/include -I/home/dw/AME_Dialect_testing/isa /home/dw/AME_gem5-ztt/example/common/crt0.S /home/dw/AME_gem5-ztt/example/common/runtime.c /home/dw/AME_Dialect_testing/isa/main.c /home/dw/AME_Dialect_testing/isa/trap.S /home/dw/AME_Dialect_testing/isa/results/gcc-r7-batch.20261125-062253/reports/gcc.3X9xBx/case.S /home/dw/AME_Dialect_testing/isa/results/gcc-r7-batch.20261125-062253/reports/gcc.3X9xBx/case.c -nostdlib -static -Wl\,-T\,/home/dw/AME_gem5-ztt/example/common/link.ld -Wl\,--gc-sections -Wl\,--build-id=none -Wl\,-Map\,/home/dw/AME_Dialect_testing/isa/results/gcc-r7-batch.20261125-062253/reports/gcc.3X9xBx/probe.map -o /home/dw/AME_Dialect_testing/isa/results/gcc-r7-batch.20261125-062253/reports/gcc.3X9xBx/probe.elf 
+/home/dw/toolchains/riscv-gcc/bin/../lib/gcc/riscv-none-elf/15.2.0/../../../../riscv-none-elf/bin/ld: warning: /home/dw/AME_Dialect_testing/isa/results/gcc-r7-batch.20261125-062253/reports/gcc.3X9xBx/probe.elf has a LOAD segment with RWX permissions
+[PASS] GCC compilation and linking
+Global frequency set at 1000000000000 ticks per second
+warn: No dot file generated. Please install pydot to generate the dot file and pdf.
+src/mem/dram_interface.cc:691: warn: DRAM device capacity (8192 Mbytes) does not match the address range assigned (128 Mbytes)
+src/arch/generic/semihosting.cc:130: info: Semihosting: Shifting elapsed ticks by 8 bits.
+warn: RISC-V profile RVA23S64 has mandatory extensions not implemented/reportable by this gem5 configuration: H, Za64rs, Zawrs, Zcmop, Ziccamoa, Ziccif, Zicclsm, Ziccrse, Zihintntl, Zimop, Zkt, Zvbb, Zvkt, Sha, Shgatpa, Shtvala, Shvsatpa, Shvstvala, Ss1p13, Ssccptr, Sscofpmf, Ssnpm, Ssstateen, Sstc, Supm, Svade, Svinval, Svpbmt
+src/arch/riscv/isa.cc:347: info: RISC-V vector extension enabled, VLEN = 256 bits, ELEN = 64 bits
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/dev/serial/terminal.cc:174: warn: Sockets disabled, not accepting terminal connections
+src/base/remote_gdb.cc:418: warn: Sockets disabled, not accepting gdb connections
+gem5 Simulator System.  https://www.gem5.org
+gem5 is copyrighted software; use the --copyright option for details.
+
+gem5 version 25.1.1.1-dev
+gem5 compiled Nov 18 2026 03:44:44
+gem5 started Nov 25 2026 06:23:40
+gem5 executing on tilelang, pid 3047708
+command line: /home/dw/AME_gem5-ztt/build/RISCV/gem5.opt -d /home/dw/AME_Dialect_testing/isa/results/gcc-r7-batch.20261125-062253/reports/gcc.3X9xBx/m5out --debug-flags=Exec --debug-file=exec.log /home/dw/AME_gem5-ztt/example/ame_config.py --cpu minor --mem-size 128MiB --cmd /home/dw/AME_Dialect_testing/isa/results/gcc-r7-batch.20261125-062253/reports/gcc.3X9xBx/probe.elf
+
+info: Standard input is not a terminal, disabling listeners.
+N=4 UDS=32 owner=0 MS=1
+src/dev/isa_fake.cc:59: warn: Device system.membus.badaddr_responder accessed by read to address 0 size=8. Access message: warn
+ACTUAL amestatus 0x0
+ACTUAL m0 0x00000065 0x00000066 0x00000067 0x00000068 0x000000c9 0x000000ca 0x000000cb 0x000000cc 0x0000012d 0x0000012e 0x0000012f 0x00000130 0x00000191 0x00000192 0x00000193 0x00000194
+ACTUAL m1 0x000001f5 0x000001f6 0x000001f7 0x000001f8 0x00000259 0x0000025a 0x0000025b 0x0000025c 0x000002bd 0x000002be 0x000002bf 0x000002c0 0x00000321 0x00000322 0x00000323 0x00000324
+PASS case
+gem5 exit: semi:ADP_Stopped_ApplicationExit at tick 316765000
+[PASS] GCC + AME_gem5 case
+Report directory: /home/dw/AME_Dialect_testing/isa/results/gcc-r7-batch.20261125-062253/reports/gcc.3X9xBx

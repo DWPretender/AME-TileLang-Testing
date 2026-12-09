@@ -1,0 +1,544 @@
+{
+ "schema": "ame-phase9/inventory/v1",
+ "captured_utc": "2026-12-08T07:59:47.611020+00:00",
+ "mode": "read-only (version / sha256 / source grep / binary strings / write-free parse probe)",
+ "scratch_dir": "/tmp/opencode/phase91_20261208T075947Z",
+ "tools": {
+  "buddy-opt": {
+   "path": "/home/dw/AME_Dialect_env/buddy-v0.1.9/bin/buddy-opt",
+   "exists": true,
+   "sha256": "b13e9b148f80558dfe2665464d4362f671210920a4cc7e656f880ab6ae0b8798",
+   "version_rc": 0,
+   "version": [
+    "LLVM (http://llvm.org/):",
+    "LLVM version 24.0.0git",
+    "Optimized build."
+   ]
+  },
+  "buddy-translate": {
+   "path": "/home/dw/AME_Dialect_env/buddy-v0.1.9/bin/buddy-translate",
+   "exists": true,
+   "sha256": "7eca2d405552c7ef8723f7b0c4a32de525b7091caec7b46d4ae759dad2745463",
+   "version_rc": 0,
+   "version": [
+    "LLVM (http://llvm.org/):",
+    "LLVM version 24.0.0git",
+    "Optimized build."
+   ]
+  },
+  "buddy-llc": {
+   "path": "/home/dw/AME_Dialect_env/buddy-v0.1.9/bin/buddy-llc",
+   "exists": true,
+   "sha256": "37814e242994f651f30a007c5155538b15c86e5e3b6b0ca1a02d5c9e3d49ce20",
+   "version_rc": 0,
+   "version": [
+    "LLVM (http://llvm.org/):",
+    "LLVM version 24.0.0git",
+    "Optimized build."
+   ]
+  },
+  "ruyi-clang": {
+   "path": "/home/dw/AME_Dialect_env/ruyi-xame/build/bin/clang",
+   "exists": true,
+   "sha256": "56a6ef881bd84536518c8e00229ddf7d64c6a05cb2d73e4e19149e20017b3143",
+   "version_rc": 0,
+   "version": [
+    "clang version 24.0.0git",
+    "Target: unknown",
+    "Thread model: posix"
+   ]
+  },
+  "ruyi-llvm-mc": {
+   "path": "/home/dw/AME_Dialect_env/ruyi-xame/build/bin/llvm-mc",
+   "exists": true,
+   "sha256": "a18be853fa2f96ec9163b7b058b762857cab71b8dccfee4ef47a79ab1449158b",
+   "version_rc": 0,
+   "version": [
+    "LLVM (http://llvm.org/):",
+    "LLVM version 24.0.0git",
+    "Optimized build."
+   ]
+  },
+  "ruyi-llvm-objdump": {
+   "path": "/home/dw/AME_Dialect_env/ruyi-xame/build/bin/llvm-objdump",
+   "exists": true,
+   "sha256": "2529b82bcc199edd50e42810ae8a5b5a2c02e8dcd6249e97d6f3664fe41c1552",
+   "version_rc": 0,
+   "version": [
+    "LLVM (http://llvm.org/):",
+    "LLVM version 24.0.0git",
+    "Optimized build."
+   ]
+  },
+  "old-ruyi-clang": {
+   "path": "/home/dw/AME_gem5-ztt/toolchain/install/bin/clang",
+   "exists": true,
+   "sha256": "147c686e7f16df4fa9e1723fe1768b66118079c8f9863a7c2639da32ac61813e",
+   "version_rc": 0,
+   "version": [
+    "clang version 24.0.0git (https://github.com/OpenXiangShan/AME_llvm.git d51ccae5a8430cf11c91f5c1a562307e8fd3faf1)",
+    "Target: unknown",
+    "Thread model: posix"
+   ]
+  },
+  "old-ruyi-ld.lld": {
+   "path": "/home/dw/AME_gem5-ztt/toolchain/install/bin/ld.lld",
+   "exists": true,
+   "sha256": "a9500185dea478ac453d19eda829efc478179cca376c32e87da2543311bc0809",
+   "version_rc": 0,
+   "version": [
+    "LLD 24.0.0 (https://github.com/OpenXiangShan/AME_llvm.git d51ccae5a8430cf11c91f5c1a562307e8fd3faf1) (compatible with GNU linkers)"
+   ]
+  },
+  "old-ruyi-llvm-objdump": {
+   "path": "/home/dw/AME_gem5-ztt/toolchain/install/bin/llvm-objdump",
+   "exists": true,
+   "sha256": "9317cb20af954baf6181d6a2b63d110b770f6cd8492b28111b94c5b173cdc025",
+   "version_rc": 0,
+   "version": [
+    "LLVM (http://llvm.org/):",
+    "LLVM version 24.0.0git",
+    "Optimized build with assertions."
+   ]
+  },
+  "gem5.opt": {
+   "path": "/home/dw/AME_gem5-ztt/build/RISCV/gem5.opt",
+   "exists": true,
+   "sha256": "230da6a00e70d15ccf9e6ffbe8cbc303d69eba24aeeaf93e5d0f65af3a2f14eb",
+   "version_rc": 2,
+   "version": [
+    "Usage",
+    "=====",
+    "gem5.opt [gem5 options] script.py [script options]"
+   ],
+   "build_info_rc": 0,
+   "build_info": [
+    "Build information:",
+    "gem5 version 25.1.1.1-dev",
+    "compiled Nov 18 2026 03:44:44"
+   ]
+  },
+  "ame_config.py": {
+   "path": "/home/dw/AME_gem5-ztt/example/ame_config.py",
+   "exists": true,
+   "sha256": "8f7b55f8c97f2eb1163e8c97219826b86423badf08f68b5428bf89bc04c347a6"
+  }
+ },
+ "toolchains": {
+  "buddy_mlir": {
+   "bin_dir": "/home/dw/AME_Dialect_env/buddy-v0.1.9/bin",
+   "version": "v0.1.9 release tarball (binaries report only 'LLVM version 24.0.0git')",
+   "source_available": false,
+   "commit": "NOT verifiable locally (release tarball, no .git); release tag per records/environment_snapshot.json = 100cd561b3fd817044f33aa7d235dd7413d49f03",
+   "note": "/home/dw/AME_Dialect_env/buddy/source is a DIFFERENT tree (no Ztt dialect); not used as evidence"
+  },
+  "new_ruyi": {
+   "bin_dir": "/home/dw/AME_Dialect_env/ruyi-xame/build/bin",
+   "source_tree": "/home/dw/AME_Dialect_env/ruyi-xame/llvm-project",
+   "commit": "542365c9 (tarball ruyi-xame-542365c9.tar.gz; not git-verifiable locally)",
+   "has_source": true
+  },
+  "old_ruyi": {
+   "bin_dir": "/home/dw/AME_gem5-ztt/toolchain/install/bin",
+   "source_available": false,
+   "commit": "d51ccae5a8430cf11c91f5c1a562307e8fd3faf1 (embedded in clang --version)"
+  },
+  "ame_gem5": {
+   "binary": "/home/dw/AME_gem5-ztt/build/RISCV/gem5.opt",
+   "config": "/home/dw/AME_gem5-ztt/example/ame_config.py",
+   "source_tree": "/home/dw/AME_gem5-ztt",
+   "has_source": true,
+   "commit": "NOT verifiable locally (not a git repo); claimed 6677b2c8 per environment_snapshot.json"
+  }
+ },
+ "sources": {
+  "ruyi_RISCVXAME.h": {
+   "path": "/home/dw/AME_Dialect_env/ruyi-xame/llvm-project/llvm/include/llvm/Support/RISCVXAME.h",
+   "lines": [
+    "19:   unsigned TileSide;",
+    "24:   static constexpr unsigned UnitBits = 32;",
+    "27:     return TileSide * TileSide * UnitBits / 8;",
+    "30:   constexpr unsigned getAccMImages() const { return MaxElementBits / UnitBits; }",
+    "33: inline constexpr XAMEProfile XAMEDefaultProfile{8, 16, 8, 64};",
+    "34: inline constexpr XAMEProfile XAMEGem5Profile{4, 32, 4, 128};",
+    "36: constexpr XAMEProfile getXAMEProfile(bool Gem5) {",
+    "37:   return Gem5 ? XAMEGem5Profile : XAMEDefaultProfile;"
+   ]
+  },
+  "ruyi_Type.cpp_checkParams": {
+   "path": "/home/dw/AME_Dialect_env/ruyi-xame/llvm-project/llvm/lib/IR/Type.cpp",
+   "lines": [
+    "973:   if (TTy->Name == \"riscv.ztt.matrix\" || TTy->Name == \"riscv.ztt.acc\") {",
+    "988:           \"ZTT element width must be a power of two up to the profile limit\");",
+    "990:     if ((Side != 4 && Side != 8) || TTy->getIntParameter(1) != Side)",
+    "992:           \"ZTT requires a 4 by 4 or 8 by 8 element square\");",
+    "1058:   if (Name == \"riscv.ztt.matrix\" || Name == \"riscv.ztt.acc\") {"
+   ]
+  },
+  "ruyi_RISCVISelDAGToDAG.cpp": {
+   "path": "/home/dw/AME_Dialect_env/ruyi-xame/llvm-project/llvm/lib/Target/RISCV/RISCVISelDAGToDAG.cpp",
+   "lines": [
+    "41:   const auto Profile = RISCV::getXAMEProfile(Subtarget->hasXAMEGem5());",
+    "53:           report_fatal_error(\"ZTT matrix values require xame\");",
+    "55:             MT->getIntParameter(0) != Profile.TileSide ||",
+    "56:             MT->getIntParameter(1) != Profile.TileSide)",
+    "57:           report_fatal_error(\"ZTT matrix shape does not match the selected \"",
+    "61:           report_fatal_error(\"ZTT element width exceeds the selected xame \""
+   ]
+  },
+  "ruyi_RISCVFeatures.td": {
+   "path": "/home/dw/AME_Dialect_env/ruyi-xame/llvm-project/llvm/lib/Target/RISCV/RISCVFeatures.td",
+   "lines": [
+    "1438: def FeatureVendorXAME",
+    "1439:     : RISCVExtension<0, 6, \"Attached Matrix Extension (Ztt v0.6)\">;",
+    "1440: def HasVendorXAME : Predicate<\"Subtarget->hasVendorXAME()\">,",
+    "1441:     AssemblerPredicate<(all_of FeatureVendorXAME),",
+    "1442:                        \"'XAME' (Attached Matrix Extension v0.6)\">;",
+    "1447: def FeatureXAMEGem5",
+    "1448:     : SubtargetFeature<\"xame-gem5\", \"HasXAMEGem5\", \"true\","
+   ]
+  },
+  "gem5_isa.cc": {
+   "path": "/home/dw/AME_gem5-ztt/src/arch/riscv/isa.cc",
+   "lines": [
+    "214:     [MISCREG_AMENLEN]       = \"AMENLEN\",",
+    "215:     [MISCREG_AMEUDSZ]       = \"AMEUDSZ\",",
+    "511:     miscRegFile[MISCREG_AMENLEN] = 4;",
+    "512:     miscRegFile[MISCREG_AMEUDSZ] = 32;",
+    "775:       case MISCREG_AMENLEN:",
+    "776:       case MISCREG_AMEUDSZ:",
+    "1125:           case MISCREG_AMENLEN:",
+    "1126:           case MISCREG_AMEUDSZ:"
+   ]
+  },
+  "gem5_misc.hh": {
+   "path": "/home/dw/AME_gem5-ztt/src/arch/riscv/regs/misc.hh",
+   "lines": [
+    "547:     CSR_AMENLEN   = 0xCC0,",
+    "548:     CSR_AMEUDSZ   = 0xCC1,",
+    "1247:     {CSR_AMENLEN,",
+    "1248:      {\"amenlen\", MISCREG_AMENLEN, rvTypeFlags(RV64, RV32),",
+    "1250:     {CSR_AMEUDSZ,",
+    "1251:      {\"ameudsz\", MISCREG_AMEUDSZ, rvTypeFlags(RV64, RV32),"
+   ]
+  },
+  "gem5_ztt_conf.isa_zttTileLen": {
+   "path": "/home/dw/AME_gem5-ztt/src/arch/riscv/isa/formats/ztt_conf.isa",
+   "lines": [
+    "848: zttTileLen(ExecContext *xc, const ZttTypeInfo &type, uint32_t &len)",
+    "850:     const RegVal configuredLen = xc->readMiscReg(MISCREG_AMENLEN);",
+    "857:     const uint64_t tileBits = uint64_t(len) * len * type.bits;",
+    "858:     if (tileBits > RiscvISA::MatRegContainer::size() * 8) {",
+    "868:     const RegVal configuredUnitBits = xc->readMiscReg(MISCREG_AMEUDSZ);",
+    "889:     const RegVal configuredUnitBits = xc->readMiscReg(MISCREG_AMEUDSZ);",
+    "925:     return uint64_t(len) * len * xc->readMiscReg(MISCREG_AMEUDSZ);",
+    "1005:     const uint64_t tileBits = uint64_t(len) * len * type.bits * factor;",
+    "1006:     if (tileBits > RiscvISA::MatRegContainer::size() * 8) {"
+   ]
+  },
+  "gem5_types.hh": {
+   "path": "/home/dw/AME_gem5-ztt/src/arch/riscv/types.hh",
+   "lines": [
+    "194: constexpr unsigned MaxMatLenInBits = 2048;",
+    "195: constexpr unsigned MaxMatLenInBytes = MaxMatLenInBits >> 3;",
+    "196: constexpr unsigned MaxMatRowLenInBits = 128;",
+    "197: constexpr unsigned MaxMatRowLenInBytes = MaxMatRowLenInBits >> 3;"
+   ]
+  },
+  "gem5_RiscvISA.py_params": {
+   "path": "/home/dw/AME_gem5-ztt/src/arch/riscv/RiscvISA.py",
+   "lines": [
+    "590:     ame_backend_state = Param.String(",
+    "597:     ame_max_int_dtype = Param.UInt32("
+   ]
+  },
+  "gem5_ame_config.py_args": {
+   "path": "/home/dw/AME_gem5-ztt/example/ame_config.py",
+   "lines": [
+    "63: parser.add_argument(",
+    "68: parser.add_argument(\"--cpu\", choices=(\"minor\",), default=\"minor\")",
+    "69: parser.add_argument(\"--mem-size\", default=\"128MiB\")",
+    "70: parser.add_argument(",
+    "71:     \"--matrix-op-lat\",",
+    "76: parser.add_argument(",
+    "83: if args.matrix_op_lat < 1 or args.vector_op_lat < 1:",
+    "146:         matrix_op_lat=args.matrix_op_lat,"
+   ]
+  },
+  "gem5_ztt_mv.isa": {
+   "path": "/home/dw/AME_gem5-ztt/src/arch/riscv/isa/formats/ztt_mv.isa",
+   "lines": [
+    "260:         const RegVal configuredLen = xc->readMiscReg(MISCREG_AMENLEN);",
+    "321:         const RegVal configuredLen = xc->readMiscReg(MISCREG_AMENLEN);"
+   ]
+  },
+  "gem5_ztt_arith.isa_len_refs": {
+   "path": "/home/dw/AME_gem5-ztt/src/arch/riscv/isa/formats/ztt_arith.isa",
+   "lines": [
+    "79:                 !zttTileLen(xc, lhsType, len) ||",
+    "80:                 !zttTileLen(xc, rhsType, len) ||",
+    "81:                 !zttTileLen(xc, accType, len)) {",
+    "2219:                 !zttTileLen(xc, destType, len) ||",
+    "2220:                 !zttTileLen(xc, rhsType, len))",
+    "2277:                 !zttTileLen(xc, destType, len) ||",
+    "2278:                 !zttTileLen(xc, lhsType, len))",
+    "2352:                 !zttTileLen(xc, destType, len) ||",
+    "2353:                 !zttTileLen(xc, lhsType, len) ||",
+    "2354:                 !zttTileLen(xc, rhsType, len))",
+    "2622:             !zttTileLen(xc, destType, len) ||",
+    "2623:             !zttTileLen(xc, srcType, len))",
+    "2719:             !zttTileLen(xc, destType, len) ||",
+    "2720:             !zttTileLen(xc, srcType, len))",
+    "2854:             !zttTileLen(xc, destType, len))",
+    "2884:             !zttTileLen(xc, destType, len) ||",
+    "2963:             !zttTileLen(xc, destType, len) ||",
+    "2964:             !zttTileLen(xc, srcType, len))",
+    "2996:             !zttTileLen(xc, destType, len) ||",
+    "2997:             !zttTileLen(xc, lhsType, len) ||",
+    "2998:             !zttTileLen(xc, rhsType, len))",
+    "3036:             !zttTileLen(xc, destType, len) ||",
+    "3037:             !zttTileLen(xc, srcType, len))",
+    "3076:             !zttTileLen(xc, firstType, len) ||",
+    "3077:             !zttTileLen(xc, secondType, len))"
+   ]
+  },
+  "gem5_ztt_mem.isa_len_refs": {
+   "path": "/home/dw/AME_gem5-ztt/src/arch/riscv/isa/formats/ztt_mem.isa",
+   "lines": [
+    "148:             !zttTileLen(xc, type, len))",
+    "205:             !zttTileLen(xc, type, len)) {",
+    "237:             !zttTileLen(xc, type, len)) {",
+    "301:             !zttTileLen(xc, type, len) ||",
+    "547:         const uint64_t len = xc->readMiscReg(MISCREG_AMENLEN);",
+    "569:         const uint64_t len = xc->readMiscReg(MISCREG_AMENLEN);",
+    "586:         const uint64_t len = xc->readMiscReg(MISCREG_AMENLEN);"
+   ]
+  },
+  "gem5_python_ame_length_params": {
+   "search_root": "/home/dw/AME_gem5-ztt/src/python",
+   "hits": [],
+   "conclusion": "NO python parameter sets AMENLEN"
+  },
+  "historical_isa_main.c": {
+   "path": "/home/dw/AME_Dialect_testing/isa/main.c",
+   "lines": [
+    "54:     __asm__ volatile(\"csrr %0, 0xcc0\" : \"=r\"(len));",
+    "55:     __asm__ volatile(\"csrr %0, 0xcc1\" : \"=r\"(uds));",
+    "58:     fprintf(stderr, \"N=%lu UDS=%lu owner=%lu MS=%lu\\n\", len, uds, owner & 1, (mstatus >> 23) & 3);",
+    "59:     if (len != 4 || uds != 32 || (owner & 1) || !((mstatus >> 23) & 3)) {",
+    "60:         fprintf(stderr, \"UNRESOLVED profile or initial state\\n\");"
+   ]
+  }
+ },
+ "probes": {
+  "llvm_ir_parse_ruyi": [
+   {
+    "N": 2,
+    "rc": 1,
+    "accepted": false,
+    "first_diag": "/tmp/opencode/phase91_20261208T075947Z/parse_ruyi_n2/t.ll:1:57: error: ZTT requires a 4 by 4 or 8 by 8 element square"
+   },
+   {
+    "N": 4,
+    "rc": 0,
+    "accepted": true,
+    "first_diag": "warning: overriding the module target triple with riscv64-unknown-unknown-elf [-Woverride-module]"
+   },
+   {
+    "N": 8,
+    "rc": 0,
+    "accepted": true,
+    "first_diag": "warning: overriding the module target triple with riscv64-unknown-unknown-elf [-Woverride-module]"
+   },
+   {
+    "N": 16,
+    "rc": 1,
+    "accepted": false,
+    "first_diag": "/tmp/opencode/phase91_20261208T075947Z/parse_ruyi_n16/t.ll:1:59: error: ZTT requires a 4 by 4 or 8 by 8 element square"
+   }
+  ],
+  "buddy_opt_has_lower_ame_pass": {
+   "rc": 0,
+   "has_lower_ame": true,
+   "has_verify_ame": false
+  }
+ },
+ "shapes": {
+  "2": {
+   "N": 2,
+   "AME_NELEM": 4,
+   "nelem_is_power_of_4": true,
+   "nelem_pow4_exp": 1,
+   "INDEX_BITS": 1,
+   "register_bits_i32": 128,
+   "row_bits_i32": 64,
+   "tile_bits_fit_gem5_zttTileLen": true,
+   "row_bits_leq_gem5_MaxMatRowLenInBits": true,
+   "MLIR_TYPE": "!llvm.target<\"riscv.ztt.matrix\", i32, 2, 2>",
+   "llvm_layer_accepted": false,
+   "matching_ruyi_profile": null,
+   "matching_buddy_profile": null,
+   "gem5_amenlen": 4,
+   "gem5_profile_match": false,
+   "gem5_tile_bits_fit_zttTileLen_i32": true
+  },
+  "4": {
+   "N": 4,
+   "AME_NELEM": 16,
+   "nelem_is_power_of_4": true,
+   "nelem_pow4_exp": 2,
+   "INDEX_BITS": 2,
+   "register_bits_i32": 512,
+   "row_bits_i32": 128,
+   "tile_bits_fit_gem5_zttTileLen": true,
+   "row_bits_leq_gem5_MaxMatRowLenInBits": true,
+   "MLIR_TYPE": "!llvm.target<\"riscv.ztt.matrix\", i32, 4, 4>",
+   "llvm_layer_accepted": true,
+   "matching_ruyi_profile": "xame-gem5",
+   "matching_buddy_profile": "xame-gem5",
+   "gem5_amenlen": 4,
+   "gem5_profile_match": true,
+   "gem5_tile_bits_fit_zttTileLen_i32": true
+  },
+  "8": {
+   "N": 8,
+   "AME_NELEM": 64,
+   "nelem_is_power_of_4": true,
+   "nelem_pow4_exp": 3,
+   "INDEX_BITS": 3,
+   "register_bits_i32": 2048,
+   "row_bits_i32": 256,
+   "tile_bits_fit_gem5_zttTileLen": true,
+   "row_bits_leq_gem5_MaxMatRowLenInBits": false,
+   "MLIR_TYPE": "!llvm.target<\"riscv.ztt.matrix\", i32, 8, 8>",
+   "llvm_layer_accepted": true,
+   "matching_ruyi_profile": "default",
+   "matching_buddy_profile": "default",
+   "gem5_amenlen": 4,
+   "gem5_profile_match": false,
+   "gem5_tile_bits_fit_zttTileLen_i32": true
+  },
+  "16": {
+   "N": 16,
+   "AME_NELEM": 256,
+   "nelem_is_power_of_4": true,
+   "nelem_pow4_exp": 4,
+   "INDEX_BITS": 4,
+   "register_bits_i32": 8192,
+   "row_bits_i32": 512,
+   "tile_bits_fit_gem5_zttTileLen": false,
+   "row_bits_leq_gem5_MaxMatRowLenInBits": false,
+   "MLIR_TYPE": "!llvm.target<\"riscv.ztt.matrix\", i32, 16, 16>",
+   "llvm_layer_accepted": false,
+   "matching_ruyi_profile": null,
+   "matching_buddy_profile": null,
+   "gem5_amenlen": 4,
+   "gem5_profile_match": false,
+   "gem5_tile_bits_fit_zttTileLen_i32": false
+  }
+ },
+ "git": {
+  "new_ruyi_src": {
+   "dir": "/home/dw/AME_Dialect_env/ruyi-xame/llvm-project",
+   "is_git": false,
+   "head": null
+  },
+  "ame_gem5": {
+   "dir": "/home/dw/AME_gem5-ztt",
+   "is_git": false,
+   "head": null
+  },
+  "buddy_src_unrelated": {
+   "dir": "/home/dw/AME_Dialect_env/buddy/source",
+   "is_git": true,
+   "head": "3eb2730da284fe38a5c8498a42b69c619c70d0ad",
+   "describe": "3eb2730"
+  }
+ },
+ "binary_strings": {
+  "buddy-opt": {
+   "square_rule_frag1": [
+    "to the profile limitZTT requires a 4 by 4 or 8 by 8 8 eleme"
+   ],
+   "square_rule_frag2": [],
+   "shape_profile_mismatch": [
+    "ZTT matrix shape does not match the selected xame profile"
+   ],
+   "profile_limit": [
+    "ionanal square countZTT element width must be a power of two up to the profile limitZTT requires a 4 by "
+   ],
+   "requires_xame": [
+    "ZTT matrix values require xame",
+    "ZTT matrix arguments require xame"
+   ],
+   "feature_xame_gem5": [
+    "xame-gem5"
+   ],
+   "square_count_frag1": [
+    "y 8 8 element squareZTT square count must form a complete packed r"
+   ],
+   "square_count_frag2": [
+    "are count must form a complete packed regd register grouptarget extension typ"
+   ]
+  },
+  "buddy-translate": {
+   "square_rule_frag1": [
+    "to the profile limitZTT requires a 4 by 4 or 8 by 8 8 eleme"
+   ],
+   "square_rule_frag2": [],
+   "shape_profile_mismatch": [],
+   "profile_limit": [
+    "ionanal square countZTT element width must be a power of two up to the profile limitZTT requires a 4 by "
+   ],
+   "requires_xame": [],
+   "feature_xame_gem5": [],
+   "square_count_frag1": [
+    "y 8 8 element squareZTT square count must form a complete packed r"
+   ],
+   "square_count_frag2": [
+    "are count must form a complete packed regd register grouptarget extension typ"
+   ]
+  },
+  "buddy-llc": {
+   "square_rule_frag1": [
+    "to the profile limitZTT requires a 4 by 4 or 8 by 8 8 eleme"
+   ],
+   "square_rule_frag2": [],
+   "shape_profile_mismatch": [
+    "ZTT matrix shape does not match the selected xame profile"
+   ],
+   "profile_limit": [
+    "ionanal square countZTT element width must be a power of two up to the profile limitZTT requires a 4 by "
+   ],
+   "requires_xame": [
+    "ZTT matrix arguments require xame",
+    "ZTT matrix values require xame"
+   ],
+   "feature_xame_gem5": [
+    "xame-gem5"
+   ],
+   "square_count_frag1": [
+    "y 8 8 element squareZTT square count must form a complete packed r"
+   ],
+   "square_count_frag2": [
+    "are count must form a complete packed regd register grouptarget extension typ"
+   ]
+  },
+  "old-ruyi-clang": {
+   "profile_change": [
+    "a function using boscztt types cannot change the translation unit's matrix profile"
+   ],
+   "profile_type": [
+    "boscztt type %0 is not available in the %1 profile"
+   ],
+   "profile_flag_choices_diag": [
+    "clang: error: unsupported argument 'not-a-profile' to option '-mboscztt-profile='"
+   ],
+   "ame_gem5_token_context": [
+    "ame-gem5I9",
+    "ame-gem5H3N",
+    "profile (default or ame-gem5)"
+   ]
+  }
+ }
+}

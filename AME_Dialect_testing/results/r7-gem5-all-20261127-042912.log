@@ -1,0 +1,930 @@
+------------------------------------------------------------
+[01/20] mcolgather.ew
+------------------------------------------------------------
+[SOURCE] /home/dw/AME_Dialect_testing/R7_Manual_AME_Dialect_Probes/mlir/6.025_mcolgather_ew.mlir
+[DATA] /home/dw/AME_Dialect_testing/isa/examples/mcolgather.ew.json
+probe=probe_mcolgather_ew
+target=ame.mcolgather.ew
+matrix_operands=md:%dst,ms1:%src,ms2:%indices
+input_pointer_map=%dst_ptr:m0,%src_ptr:m1,%idx_ptr:m2
+output_pointer_map=%out_ptr:m0
+scalar_pointer_map=
+json_before_helpers_ignored=0
+[PASS] Buddy MLIR verify (including ownership helpers)
+[PASS] AME Dialect -> LLVM IR
+[PASS] LLVM IR contains llvm.riscv.ztt.mcolgather.ew
+[PASS] Buddy assembly contains ame.acquire and ame.release
+[INFO] Removed Buddy XAME .attribute 5 from temporary Clang assembly copy
+[PASS] Buddy assembly -> RISC-V object
+[PASS] ELF linked
+Global frequency set at 1000000000000 ticks per second
+warn: No dot file generated. Please install pydot to generate the dot file and pdf.
+src/mem/dram_interface.cc:691: warn: DRAM device capacity (8192 Mbytes) does not match the address range assigned (128 Mbytes)
+src/arch/generic/semihosting.cc:130: info: Semihosting: Shifting elapsed ticks by 8 bits.
+warn: RISC-V profile RVA23S64 has mandatory extensions not implemented/reportable by this gem5 configuration: H, Za64rs, Zawrs, Zcmop, Ziccamoa, Ziccif, Zicclsm, Ziccrse, Zihintntl, Zimop, Zkt, Zvbb, Zvkt, Sha, Shgatpa, Shtvala, Shvsatpa, Shvstvala, Ss1p13, Ssccptr, Sscofpmf, Ssnpm, Ssstateen, Sstc, Supm, Svade, Svinval, Svpbmt
+src/arch/riscv/isa.cc:347: info: RISC-V vector extension enabled, VLEN = 256 bits, ELEN = 64 bits
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+system.platform.terminal: Listening for connections on port 3456
+system.remote_gdb: Listening for connections on port 7000
+gem5 Simulator System.  https://www.gem5.org
+gem5 is copyrighted software; use the --copyright option for details.
+
+gem5 version 25.1.1.1-dev
+gem5 compiled Nov 18 2026 03:44:44
+gem5 started Nov 27 2026 04:29:13
+gem5 executing on tilelang, pid 950454
+command line: /home/dw/AME_gem5-ztt/build/RISCV/gem5.opt -d /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/01.mcolgather_ew/m5out --debug-flags=Exec --debug-file=exec.log /home/dw/AME_gem5-ztt/example/ame_config.py --cpu minor --mem-size 128MiB --cmd /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/01.mcolgather_ew/probe.elf
+
+N=4 UDS=32 owner=0 MS=1
+src/dev/isa_fake.cc:59: warn: Device system.membus.badaddr_responder accessed by read to address 0x18 size=8. Access message: warn
+PASS AME acquire (owner CSR=0x0000000000000001)
+PASS AME release (owner CSR=0x0000000000000000)
+PASS amestatus=0x0000000000000000
+PASS case
+gem5 exit: semi:ADP_Stopped_ApplicationExit at tick 127969000
+[PASS] Handwritten AME Dialect -> Buddy Backend -> ELF -> AME-gem5: mcolgather.ew
+------------------------------------------------------------
+[02/20] mcolid.ew
+------------------------------------------------------------
+[SOURCE] /home/dw/AME_Dialect_testing/R7_Manual_AME_Dialect_Probes/mlir/6.026_mcolid_ew.mlir
+[DATA] /home/dw/AME_Dialect_testing/isa/examples/mcolid.ew.json
+probe=probe_mcolid_ew
+target=ame.mcolid.ew
+matrix_operands=md:%initial
+input_pointer_map=%init_ptr:m0
+output_pointer_map=%out_ptr:m0
+scalar_pointer_map=
+json_before_helpers_ignored=0
+[PASS] Buddy MLIR verify (including ownership helpers)
+[PASS] AME Dialect -> LLVM IR
+[PASS] LLVM IR contains llvm.riscv.ztt.mcolid.ew
+[PASS] Buddy assembly contains ame.acquire and ame.release
+[INFO] Removed Buddy XAME .attribute 5 from temporary Clang assembly copy
+[PASS] Buddy assembly -> RISC-V object
+[PASS] ELF linked
+Global frequency set at 1000000000000 ticks per second
+warn: No dot file generated. Please install pydot to generate the dot file and pdf.
+src/mem/dram_interface.cc:691: warn: DRAM device capacity (8192 Mbytes) does not match the address range assigned (128 Mbytes)
+src/arch/generic/semihosting.cc:130: info: Semihosting: Shifting elapsed ticks by 8 bits.
+warn: RISC-V profile RVA23S64 has mandatory extensions not implemented/reportable by this gem5 configuration: H, Za64rs, Zawrs, Zcmop, Ziccamoa, Ziccif, Zicclsm, Ziccrse, Zihintntl, Zimop, Zkt, Zvbb, Zvkt, Sha, Shgatpa, Shtvala, Shvsatpa, Shvstvala, Ss1p13, Ssccptr, Sscofpmf, Ssnpm, Ssstateen, Sstc, Supm, Svade, Svinval, Svpbmt
+src/arch/riscv/isa.cc:347: info: RISC-V vector extension enabled, VLEN = 256 bits, ELEN = 64 bits
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+system.platform.terminal: Listening for connections on port 3456
+system.remote_gdb: Listening for connections on port 7000
+gem5 Simulator System.  https://www.gem5.org
+gem5 is copyrighted software; use the --copyright option for details.
+
+gem5 version 25.1.1.1-dev
+gem5 compiled Nov 18 2026 03:44:44
+gem5 started Nov 27 2026 04:29:14
+gem5 executing on tilelang, pid 950564
+command line: /home/dw/AME_gem5-ztt/build/RISCV/gem5.opt -d /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/02.mcolid_ew/m5out --debug-flags=Exec --debug-file=exec.log /home/dw/AME_gem5-ztt/example/ame_config.py --cpu minor --mem-size 128MiB --cmd /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/02.mcolid_ew/probe.elf
+
+N=4 UDS=32 owner=0 MS=1
+src/dev/isa_fake.cc:59: warn: Device system.membus.badaddr_responder accessed by read to address 0x18 size=8. Access message: warn
+PASS AME acquire (owner CSR=0x0000000000000001)
+PASS AME release (owner CSR=0x0000000000000000)
+PASS amestatus=0x0000000000000000
+PASS case
+gem5 exit: semi:ADP_Stopped_ApplicationExit at tick 126665000
+[PASS] Handwritten AME Dialect -> Buddy Backend -> ELF -> AME-gem5: mcolid.ew
+------------------------------------------------------------
+[03/20] mcolshift.ew.x
+------------------------------------------------------------
+[SOURCE] /home/dw/AME_Dialect_testing/R7_Manual_AME_Dialect_Probes/mlir/6.027_mcolshift_ew_x.mlir
+[DATA] /home/dw/AME_Dialect_testing/isa/examples/mcolshift.ew.x.json
+probe=probe_mcolshift_ew_x
+target=ame.mcolshift.ew.x
+matrix_operands=md:%dst,ms2:%src
+input_pointer_map=%dst_ptr:m0,%src_ptr:m1
+output_pointer_map=%out_ptr:m0
+scalar_pointer_map=
+json_before_helpers_ignored=1
+[PASS] Buddy MLIR verify (including ownership helpers)
+[PASS] AME Dialect -> LLVM IR
+[PASS] LLVM IR contains llvm.riscv.ztt.mcolshift.ew.x
+[PASS] Buddy assembly contains ame.acquire and ame.release
+[INFO] Removed Buddy XAME .attribute 5 from temporary Clang assembly copy
+[PASS] Buddy assembly -> RISC-V object
+[PASS] ELF linked
+Global frequency set at 1000000000000 ticks per second
+warn: No dot file generated. Please install pydot to generate the dot file and pdf.
+src/mem/dram_interface.cc:691: warn: DRAM device capacity (8192 Mbytes) does not match the address range assigned (128 Mbytes)
+src/arch/generic/semihosting.cc:130: info: Semihosting: Shifting elapsed ticks by 8 bits.
+warn: RISC-V profile RVA23S64 has mandatory extensions not implemented/reportable by this gem5 configuration: H, Za64rs, Zawrs, Zcmop, Ziccamoa, Ziccif, Zicclsm, Ziccrse, Zihintntl, Zimop, Zkt, Zvbb, Zvkt, Sha, Shgatpa, Shtvala, Shvsatpa, Shvstvala, Ss1p13, Ssccptr, Sscofpmf, Ssnpm, Ssstateen, Sstc, Supm, Svade, Svinval, Svpbmt
+src/arch/riscv/isa.cc:347: info: RISC-V vector extension enabled, VLEN = 256 bits, ELEN = 64 bits
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+system.platform.terminal: Listening for connections on port 3456
+system.remote_gdb: Listening for connections on port 7000
+gem5 Simulator System.  https://www.gem5.org
+gem5 is copyrighted software; use the --copyright option for details.
+
+gem5 version 25.1.1.1-dev
+gem5 compiled Nov 18 2026 03:44:44
+gem5 started Nov 27 2026 04:29:16
+gem5 executing on tilelang, pid 950683
+command line: /home/dw/AME_gem5-ztt/build/RISCV/gem5.opt -d /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/03.mcolshift_ew_x/m5out --debug-flags=Exec --debug-file=exec.log /home/dw/AME_gem5-ztt/example/ame_config.py --cpu minor --mem-size 128MiB --cmd /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/03.mcolshift_ew_x/probe.elf
+
+N=4 UDS=32 owner=0 MS=1
+src/dev/isa_fake.cc:59: warn: Device system.membus.badaddr_responder accessed by read to address 0x18 size=8. Access message: warn
+PASS AME acquire (owner CSR=0x0000000000000001)
+PASS AME release (owner CSR=0x0000000000000000)
+PASS amestatus=0x0000000000000000
+PASS case
+gem5 exit: semi:ADP_Stopped_ApplicationExit at tick 128153000
+[PASS] Handwritten AME Dialect -> Buddy Backend -> ELF -> AME-gem5: mcolshift.ew.x
+------------------------------------------------------------
+[04/20] mcolunzip.ew
+------------------------------------------------------------
+[SOURCE] /home/dw/AME_Dialect_testing/R7_Manual_AME_Dialect_Probes/mlir/6.028_mcolunzip_ew.mlir
+[DATA] /home/dw/AME_Dialect_testing/isa/r7-variations/v10_mcolunzip.roundtrip.json
+probe=probe_mcolunzip_ew
+target=ame.mcolunzip.ew
+matrix_operands=ms1:%dst0,ms2:%dst1
+input_pointer_map=%in0_ptr:m0,%in1_ptr:m1
+output_pointer_map=%out0_ptr:m0,%out1_ptr:m1
+scalar_pointer_map=
+json_before_helpers_ignored=0
+[PASS] Buddy MLIR verify (including ownership helpers)
+[PASS] AME Dialect -> LLVM IR
+[PASS] LLVM IR contains llvm.riscv.ztt.mcolunzip.ew
+[PASS] Buddy assembly contains ame.acquire and ame.release
+[INFO] Removed Buddy XAME .attribute 5 from temporary Clang assembly copy
+[PASS] Buddy assembly -> RISC-V object
+[PASS] ELF linked
+Global frequency set at 1000000000000 ticks per second
+warn: No dot file generated. Please install pydot to generate the dot file and pdf.
+src/mem/dram_interface.cc:691: warn: DRAM device capacity (8192 Mbytes) does not match the address range assigned (128 Mbytes)
+src/arch/generic/semihosting.cc:130: info: Semihosting: Shifting elapsed ticks by 8 bits.
+warn: RISC-V profile RVA23S64 has mandatory extensions not implemented/reportable by this gem5 configuration: H, Za64rs, Zawrs, Zcmop, Ziccamoa, Ziccif, Zicclsm, Ziccrse, Zihintntl, Zimop, Zkt, Zvbb, Zvkt, Sha, Shgatpa, Shtvala, Shvsatpa, Shvstvala, Ss1p13, Ssccptr, Sscofpmf, Ssnpm, Ssstateen, Sstc, Supm, Svade, Svinval, Svpbmt
+src/arch/riscv/isa.cc:347: info: RISC-V vector extension enabled, VLEN = 256 bits, ELEN = 64 bits
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+system.platform.terminal: Listening for connections on port 3456
+system.remote_gdb: Listening for connections on port 7000
+gem5 Simulator System.  https://www.gem5.org
+gem5 is copyrighted software; use the --copyright option for details.
+
+gem5 version 25.1.1.1-dev
+gem5 compiled Nov 18 2026 03:44:44
+gem5 started Nov 27 2026 04:29:18
+gem5 executing on tilelang, pid 950802
+command line: /home/dw/AME_gem5-ztt/build/RISCV/gem5.opt -d /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/04.mcolunzip_ew/m5out --debug-flags=Exec --debug-file=exec.log /home/dw/AME_gem5-ztt/example/ame_config.py --cpu minor --mem-size 128MiB --cmd /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/04.mcolunzip_ew/probe.elf
+
+N=4 UDS=32 owner=0 MS=1
+src/dev/isa_fake.cc:59: warn: Device system.membus.badaddr_responder accessed by read to address 0x18 size=8. Access message: warn
+PASS AME acquire (owner CSR=0x0000000000000001)
+PASS AME release (owner CSR=0x0000000000000000)
+PASS amestatus=0x0000000000000000
+PASS case
+gem5 exit: semi:ADP_Stopped_ApplicationExit at tick 131259000
+[PASS] Handwritten AME Dialect -> Buddy Backend -> ELF -> AME-gem5: mcolunzip.ew
+------------------------------------------------------------
+[05/20] mcolzip.ew
+------------------------------------------------------------
+[SOURCE] /home/dw/AME_Dialect_testing/R7_Manual_AME_Dialect_Probes/mlir/6.029_mcolzip_ew.mlir
+[DATA] /home/dw/AME_Dialect_testing/isa/examples/mcolzip.ew.json
+probe=probe_mcolzip_ew
+target=ame.mcolzip.ew
+matrix_operands=ms1:%dst0,ms2:%dst1
+input_pointer_map=%in0_ptr:m0,%in1_ptr:m1
+output_pointer_map=%out0_ptr:m0,%out1_ptr:m1
+scalar_pointer_map=
+json_before_helpers_ignored=0
+[PASS] Buddy MLIR verify (including ownership helpers)
+[PASS] AME Dialect -> LLVM IR
+[PASS] LLVM IR contains llvm.riscv.ztt.mcolzip.ew
+[PASS] Buddy assembly contains ame.acquire and ame.release
+[INFO] Removed Buddy XAME .attribute 5 from temporary Clang assembly copy
+[PASS] Buddy assembly -> RISC-V object
+[PASS] ELF linked
+Global frequency set at 1000000000000 ticks per second
+warn: No dot file generated. Please install pydot to generate the dot file and pdf.
+src/mem/dram_interface.cc:691: warn: DRAM device capacity (8192 Mbytes) does not match the address range assigned (128 Mbytes)
+src/arch/generic/semihosting.cc:130: info: Semihosting: Shifting elapsed ticks by 8 bits.
+warn: RISC-V profile RVA23S64 has mandatory extensions not implemented/reportable by this gem5 configuration: H, Za64rs, Zawrs, Zcmop, Ziccamoa, Ziccif, Zicclsm, Ziccrse, Zihintntl, Zimop, Zkt, Zvbb, Zvkt, Sha, Shgatpa, Shtvala, Shvsatpa, Shvstvala, Ss1p13, Ssccptr, Sscofpmf, Ssnpm, Ssstateen, Sstc, Supm, Svade, Svinval, Svpbmt
+src/arch/riscv/isa.cc:347: info: RISC-V vector extension enabled, VLEN = 256 bits, ELEN = 64 bits
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+system.platform.terminal: Listening for connections on port 3456
+system.remote_gdb: Listening for connections on port 7000
+gem5 Simulator System.  https://www.gem5.org
+gem5 is copyrighted software; use the --copyright option for details.
+
+gem5 version 25.1.1.1-dev
+gem5 compiled Nov 18 2026 03:44:44
+gem5 started Nov 27 2026 04:29:20
+gem5 executing on tilelang, pid 950921
+command line: /home/dw/AME_gem5-ztt/build/RISCV/gem5.opt -d /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/05.mcolzip_ew/m5out --debug-flags=Exec --debug-file=exec.log /home/dw/AME_gem5-ztt/example/ame_config.py --cpu minor --mem-size 128MiB --cmd /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/05.mcolzip_ew/probe.elf
+
+N=4 UDS=32 owner=0 MS=1
+src/dev/isa_fake.cc:59: warn: Device system.membus.badaddr_responder accessed by read to address 0x18 size=8. Access message: warn
+PASS AME acquire (owner CSR=0x0000000000000001)
+PASS AME release (owner CSR=0x0000000000000000)
+PASS amestatus=0x0000000000000000
+PASS case
+gem5 exit: semi:ADP_Stopped_ApplicationExit at tick 130993000
+[PASS] Handwritten AME Dialect -> Buddy Backend -> ELF -> AME-gem5: mcolzip.ew
+------------------------------------------------------------
+[06/20] mreduceadd.col
+------------------------------------------------------------
+[SOURCE] /home/dw/AME_Dialect_testing/R7_Manual_AME_Dialect_Probes/mlir/6.100_mreduceadd_col.mlir
+[DATA] /home/dw/AME_Dialect_testing/isa/examples/mreduceadd.col.json
+probe=probe_mreduceadd_col
+target=ame.mreduceadd.col
+matrix_operands=md:%dst,ms1:%src
+input_pointer_map=%dst_ptr:m0,%src_ptr:m1
+output_pointer_map=%out_ptr:m0
+scalar_pointer_map=
+json_before_helpers_ignored=0
+[PASS] Buddy MLIR verify (including ownership helpers)
+[PASS] AME Dialect -> LLVM IR
+[PASS] LLVM IR contains llvm.riscv.ztt.mreduceadd.col
+[PASS] Buddy assembly contains ame.acquire and ame.release
+[INFO] Removed Buddy XAME .attribute 5 from temporary Clang assembly copy
+[PASS] Buddy assembly -> RISC-V object
+[PASS] ELF linked
+Global frequency set at 1000000000000 ticks per second
+warn: No dot file generated. Please install pydot to generate the dot file and pdf.
+src/mem/dram_interface.cc:691: warn: DRAM device capacity (8192 Mbytes) does not match the address range assigned (128 Mbytes)
+src/arch/generic/semihosting.cc:130: info: Semihosting: Shifting elapsed ticks by 8 bits.
+warn: RISC-V profile RVA23S64 has mandatory extensions not implemented/reportable by this gem5 configuration: H, Za64rs, Zawrs, Zcmop, Ziccamoa, Ziccif, Zicclsm, Ziccrse, Zihintntl, Zimop, Zkt, Zvbb, Zvkt, Sha, Shgatpa, Shtvala, Shvsatpa, Shvstvala, Ss1p13, Ssccptr, Sscofpmf, Ssnpm, Ssstateen, Sstc, Supm, Svade, Svinval, Svpbmt
+src/arch/riscv/isa.cc:347: info: RISC-V vector extension enabled, VLEN = 256 bits, ELEN = 64 bits
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+system.platform.terminal: Listening for connections on port 3456
+system.remote_gdb: Listening for connections on port 7000
+gem5 Simulator System.  https://www.gem5.org
+gem5 is copyrighted software; use the --copyright option for details.
+
+gem5 version 25.1.1.1-dev
+gem5 compiled Nov 18 2026 03:44:44
+gem5 started Nov 27 2026 04:29:22
+gem5 executing on tilelang, pid 951040
+command line: /home/dw/AME_gem5-ztt/build/RISCV/gem5.opt -d /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/06.mreduceadd_col/m5out --debug-flags=Exec --debug-file=exec.log /home/dw/AME_gem5-ztt/example/ame_config.py --cpu minor --mem-size 128MiB --cmd /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/06.mreduceadd_col/probe.elf
+
+N=4 UDS=32 owner=0 MS=1
+src/dev/isa_fake.cc:59: warn: Device system.membus.badaddr_responder accessed by read to address 0x18 size=8. Access message: warn
+PASS AME acquire (owner CSR=0x0000000000000001)
+PASS AME release (owner CSR=0x0000000000000000)
+PASS amestatus=0x0000000000000000
+PASS case
+gem5 exit: semi:ADP_Stopped_ApplicationExit at tick 128153000
+[PASS] Handwritten AME Dialect -> Buddy Backend -> ELF -> AME-gem5: mreduceadd.col
+------------------------------------------------------------
+[07/20] mreduceadd.row
+------------------------------------------------------------
+[SOURCE] /home/dw/AME_Dialect_testing/R7_Manual_AME_Dialect_Probes/mlir/6.101_mreduceadd_row.mlir
+[DATA] /home/dw/AME_Dialect_testing/isa/examples/mreduceadd.row.json
+probe=probe_mreduceadd_row
+target=ame.mreduceadd.row
+matrix_operands=md:%dst,ms1:%src
+input_pointer_map=%dst_ptr:m0,%src_ptr:m1
+output_pointer_map=%out_ptr:m0
+scalar_pointer_map=
+json_before_helpers_ignored=0
+[PASS] Buddy MLIR verify (including ownership helpers)
+[PASS] AME Dialect -> LLVM IR
+[PASS] LLVM IR contains llvm.riscv.ztt.mreduceadd.row
+[PASS] Buddy assembly contains ame.acquire and ame.release
+[INFO] Removed Buddy XAME .attribute 5 from temporary Clang assembly copy
+[PASS] Buddy assembly -> RISC-V object
+[PASS] ELF linked
+Global frequency set at 1000000000000 ticks per second
+warn: No dot file generated. Please install pydot to generate the dot file and pdf.
+src/mem/dram_interface.cc:691: warn: DRAM device capacity (8192 Mbytes) does not match the address range assigned (128 Mbytes)
+src/arch/generic/semihosting.cc:130: info: Semihosting: Shifting elapsed ticks by 8 bits.
+warn: RISC-V profile RVA23S64 has mandatory extensions not implemented/reportable by this gem5 configuration: H, Za64rs, Zawrs, Zcmop, Ziccamoa, Ziccif, Zicclsm, Ziccrse, Zihintntl, Zimop, Zkt, Zvbb, Zvkt, Sha, Shgatpa, Shtvala, Shvsatpa, Shvstvala, Ss1p13, Ssccptr, Sscofpmf, Ssnpm, Ssstateen, Sstc, Supm, Svade, Svinval, Svpbmt
+src/arch/riscv/isa.cc:347: info: RISC-V vector extension enabled, VLEN = 256 bits, ELEN = 64 bits
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+system.platform.terminal: Listening for connections on port 3456
+system.remote_gdb: Listening for connections on port 7000
+gem5 Simulator System.  https://www.gem5.org
+gem5 is copyrighted software; use the --copyright option for details.
+
+gem5 version 25.1.1.1-dev
+gem5 compiled Nov 18 2026 03:44:44
+gem5 started Nov 27 2026 04:29:23
+gem5 executing on tilelang, pid 951160
+command line: /home/dw/AME_gem5-ztt/build/RISCV/gem5.opt -d /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/07.mreduceadd_row/m5out --debug-flags=Exec --debug-file=exec.log /home/dw/AME_gem5-ztt/example/ame_config.py --cpu minor --mem-size 128MiB --cmd /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/07.mreduceadd_row/probe.elf
+
+N=4 UDS=32 owner=0 MS=1
+src/dev/isa_fake.cc:59: warn: Device system.membus.badaddr_responder accessed by read to address 0x18 size=8. Access message: warn
+PASS AME acquire (owner CSR=0x0000000000000001)
+PASS AME release (owner CSR=0x0000000000000000)
+PASS amestatus=0x0000000000000000
+PASS case
+gem5 exit: semi:ADP_Stopped_ApplicationExit at tick 128153000
+[PASS] Handwritten AME Dialect -> Buddy Backend -> ELF -> AME-gem5: mreduceadd.row
+------------------------------------------------------------
+[08/20] mreducemax.col
+------------------------------------------------------------
+[SOURCE] /home/dw/AME_Dialect_testing/R7_Manual_AME_Dialect_Probes/mlir/6.102_mreducemax_col.mlir
+[DATA] /home/dw/AME_Dialect_testing/isa/examples/mreducemax.col.json
+probe=probe_mreducemax_col
+target=ame.mreducemax.col
+matrix_operands=md:%dst,ms1:%src
+input_pointer_map=%dst_ptr:m0,%src_ptr:m1
+output_pointer_map=%out_ptr:m0
+scalar_pointer_map=
+json_before_helpers_ignored=0
+[PASS] Buddy MLIR verify (including ownership helpers)
+[PASS] AME Dialect -> LLVM IR
+[PASS] LLVM IR contains llvm.riscv.ztt.mreducemax.col
+[PASS] Buddy assembly contains ame.acquire and ame.release
+[INFO] Removed Buddy XAME .attribute 5 from temporary Clang assembly copy
+[PASS] Buddy assembly -> RISC-V object
+[PASS] ELF linked
+Global frequency set at 1000000000000 ticks per second
+warn: No dot file generated. Please install pydot to generate the dot file and pdf.
+src/mem/dram_interface.cc:691: warn: DRAM device capacity (8192 Mbytes) does not match the address range assigned (128 Mbytes)
+src/arch/generic/semihosting.cc:130: info: Semihosting: Shifting elapsed ticks by 8 bits.
+warn: RISC-V profile RVA23S64 has mandatory extensions not implemented/reportable by this gem5 configuration: H, Za64rs, Zawrs, Zcmop, Ziccamoa, Ziccif, Zicclsm, Ziccrse, Zihintntl, Zimop, Zkt, Zvbb, Zvkt, Sha, Shgatpa, Shtvala, Shvsatpa, Shvstvala, Ss1p13, Ssccptr, Sscofpmf, Ssnpm, Ssstateen, Sstc, Supm, Svade, Svinval, Svpbmt
+src/arch/riscv/isa.cc:347: info: RISC-V vector extension enabled, VLEN = 256 bits, ELEN = 64 bits
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+system.platform.terminal: Listening for connections on port 3456
+system.remote_gdb: Listening for connections on port 7000
+gem5 Simulator System.  https://www.gem5.org
+gem5 is copyrighted software; use the --copyright option for details.
+
+gem5 version 25.1.1.1-dev
+gem5 compiled Nov 18 2026 03:44:44
+gem5 started Nov 27 2026 04:29:25
+gem5 executing on tilelang, pid 951279
+command line: /home/dw/AME_gem5-ztt/build/RISCV/gem5.opt -d /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/08.mreducemax_col/m5out --debug-flags=Exec --debug-file=exec.log /home/dw/AME_gem5-ztt/example/ame_config.py --cpu minor --mem-size 128MiB --cmd /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/08.mreducemax_col/probe.elf
+
+N=4 UDS=32 owner=0 MS=1
+src/dev/isa_fake.cc:59: warn: Device system.membus.badaddr_responder accessed by read to address 0x18 size=8. Access message: warn
+PASS AME acquire (owner CSR=0x0000000000000001)
+PASS AME release (owner CSR=0x0000000000000000)
+PASS amestatus=0x0000000000000000
+PASS case
+gem5 exit: semi:ADP_Stopped_ApplicationExit at tick 128153000
+[PASS] Handwritten AME Dialect -> Buddy Backend -> ELF -> AME-gem5: mreducemax.col
+------------------------------------------------------------
+[09/20] mreducemax.row
+------------------------------------------------------------
+[SOURCE] /home/dw/AME_Dialect_testing/R7_Manual_AME_Dialect_Probes/mlir/6.103_mreducemax_row.mlir
+[DATA] /home/dw/AME_Dialect_testing/isa/examples/mreducemax.row.json
+probe=probe_mreducemax_row
+target=ame.mreducemax.row
+matrix_operands=md:%dst,ms1:%src
+input_pointer_map=%dst_ptr:m0,%src_ptr:m1
+output_pointer_map=%out_ptr:m0
+scalar_pointer_map=
+json_before_helpers_ignored=0
+[PASS] Buddy MLIR verify (including ownership helpers)
+[PASS] AME Dialect -> LLVM IR
+[PASS] LLVM IR contains llvm.riscv.ztt.mreducemax.row
+[PASS] Buddy assembly contains ame.acquire and ame.release
+[INFO] Removed Buddy XAME .attribute 5 from temporary Clang assembly copy
+[PASS] Buddy assembly -> RISC-V object
+[PASS] ELF linked
+Global frequency set at 1000000000000 ticks per second
+warn: No dot file generated. Please install pydot to generate the dot file and pdf.
+src/mem/dram_interface.cc:691: warn: DRAM device capacity (8192 Mbytes) does not match the address range assigned (128 Mbytes)
+src/arch/generic/semihosting.cc:130: info: Semihosting: Shifting elapsed ticks by 8 bits.
+warn: RISC-V profile RVA23S64 has mandatory extensions not implemented/reportable by this gem5 configuration: H, Za64rs, Zawrs, Zcmop, Ziccamoa, Ziccif, Zicclsm, Ziccrse, Zihintntl, Zimop, Zkt, Zvbb, Zvkt, Sha, Shgatpa, Shtvala, Shvsatpa, Shvstvala, Ss1p13, Ssccptr, Sscofpmf, Ssnpm, Ssstateen, Sstc, Supm, Svade, Svinval, Svpbmt
+src/arch/riscv/isa.cc:347: info: RISC-V vector extension enabled, VLEN = 256 bits, ELEN = 64 bits
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+system.platform.terminal: Listening for connections on port 3456
+system.remote_gdb: Listening for connections on port 7000
+gem5 Simulator System.  https://www.gem5.org
+gem5 is copyrighted software; use the --copyright option for details.
+
+gem5 version 25.1.1.1-dev
+gem5 compiled Nov 18 2026 03:44:44
+gem5 started Nov 27 2026 04:29:27
+gem5 executing on tilelang, pid 951395
+command line: /home/dw/AME_gem5-ztt/build/RISCV/gem5.opt -d /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/09.mreducemax_row/m5out --debug-flags=Exec --debug-file=exec.log /home/dw/AME_gem5-ztt/example/ame_config.py --cpu minor --mem-size 128MiB --cmd /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/09.mreducemax_row/probe.elf
+
+N=4 UDS=32 owner=0 MS=1
+src/dev/isa_fake.cc:59: warn: Device system.membus.badaddr_responder accessed by read to address 0x18 size=8. Access message: warn
+PASS AME acquire (owner CSR=0x0000000000000001)
+PASS AME release (owner CSR=0x0000000000000000)
+PASS amestatus=0x0000000000000000
+PASS case
+gem5 exit: semi:ADP_Stopped_ApplicationExit at tick 128153000
+[PASS] Handwritten AME Dialect -> Buddy Backend -> ELF -> AME-gem5: mreducemax.row
+------------------------------------------------------------
+[10/20] mreducemin.col
+------------------------------------------------------------
+[SOURCE] /home/dw/AME_Dialect_testing/R7_Manual_AME_Dialect_Probes/mlir/6.104_mreducemin_col.mlir
+[DATA] /home/dw/AME_Dialect_testing/isa/examples/mreducemin.col.json
+probe=probe_mreducemin_col
+target=ame.mreducemin.col
+matrix_operands=md:%dst,ms1:%src
+input_pointer_map=%dst_ptr:m0,%src_ptr:m1
+output_pointer_map=%out_ptr:m0
+scalar_pointer_map=
+json_before_helpers_ignored=0
+[PASS] Buddy MLIR verify (including ownership helpers)
+[PASS] AME Dialect -> LLVM IR
+[PASS] LLVM IR contains llvm.riscv.ztt.mreducemin.col
+[PASS] Buddy assembly contains ame.acquire and ame.release
+[INFO] Removed Buddy XAME .attribute 5 from temporary Clang assembly copy
+[PASS] Buddy assembly -> RISC-V object
+[PASS] ELF linked
+Global frequency set at 1000000000000 ticks per second
+warn: No dot file generated. Please install pydot to generate the dot file and pdf.
+src/mem/dram_interface.cc:691: warn: DRAM device capacity (8192 Mbytes) does not match the address range assigned (128 Mbytes)
+src/arch/generic/semihosting.cc:130: info: Semihosting: Shifting elapsed ticks by 8 bits.
+warn: RISC-V profile RVA23S64 has mandatory extensions not implemented/reportable by this gem5 configuration: H, Za64rs, Zawrs, Zcmop, Ziccamoa, Ziccif, Zicclsm, Ziccrse, Zihintntl, Zimop, Zkt, Zvbb, Zvkt, Sha, Shgatpa, Shtvala, Shvsatpa, Shvstvala, Ss1p13, Ssccptr, Sscofpmf, Ssnpm, Ssstateen, Sstc, Supm, Svade, Svinval, Svpbmt
+src/arch/riscv/isa.cc:347: info: RISC-V vector extension enabled, VLEN = 256 bits, ELEN = 64 bits
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+system.platform.terminal: Listening for connections on port 3456
+system.remote_gdb: Listening for connections on port 7000
+gem5 Simulator System.  https://www.gem5.org
+gem5 is copyrighted software; use the --copyright option for details.
+
+gem5 version 25.1.1.1-dev
+gem5 compiled Nov 18 2026 03:44:44
+gem5 started Nov 27 2026 04:29:29
+gem5 executing on tilelang, pid 951514
+command line: /home/dw/AME_gem5-ztt/build/RISCV/gem5.opt -d /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/10.mreducemin_col/m5out --debug-flags=Exec --debug-file=exec.log /home/dw/AME_gem5-ztt/example/ame_config.py --cpu minor --mem-size 128MiB --cmd /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/10.mreducemin_col/probe.elf
+
+N=4 UDS=32 owner=0 MS=1
+src/dev/isa_fake.cc:59: warn: Device system.membus.badaddr_responder accessed by read to address 0x18 size=8. Access message: warn
+PASS AME acquire (owner CSR=0x0000000000000001)
+PASS AME release (owner CSR=0x0000000000000000)
+PASS amestatus=0x0000000000000000
+PASS case
+gem5 exit: semi:ADP_Stopped_ApplicationExit at tick 128153000
+[PASS] Handwritten AME Dialect -> Buddy Backend -> ELF -> AME-gem5: mreducemin.col
+------------------------------------------------------------
+[11/20] mreducemin.row
+------------------------------------------------------------
+[SOURCE] /home/dw/AME_Dialect_testing/R7_Manual_AME_Dialect_Probes/mlir/6.105_mreducemin_row.mlir
+[DATA] /home/dw/AME_Dialect_testing/isa/examples/mreducemin.row.json
+probe=probe_mreducemin_row
+target=ame.mreducemin.row
+matrix_operands=md:%dst,ms1:%src
+input_pointer_map=%dst_ptr:m0,%src_ptr:m1
+output_pointer_map=%out_ptr:m0
+scalar_pointer_map=
+json_before_helpers_ignored=0
+[PASS] Buddy MLIR verify (including ownership helpers)
+[PASS] AME Dialect -> LLVM IR
+[PASS] LLVM IR contains llvm.riscv.ztt.mreducemin.row
+[PASS] Buddy assembly contains ame.acquire and ame.release
+[INFO] Removed Buddy XAME .attribute 5 from temporary Clang assembly copy
+[PASS] Buddy assembly -> RISC-V object
+[PASS] ELF linked
+Global frequency set at 1000000000000 ticks per second
+warn: No dot file generated. Please install pydot to generate the dot file and pdf.
+src/mem/dram_interface.cc:691: warn: DRAM device capacity (8192 Mbytes) does not match the address range assigned (128 Mbytes)
+src/arch/generic/semihosting.cc:130: info: Semihosting: Shifting elapsed ticks by 8 bits.
+warn: RISC-V profile RVA23S64 has mandatory extensions not implemented/reportable by this gem5 configuration: H, Za64rs, Zawrs, Zcmop, Ziccamoa, Ziccif, Zicclsm, Ziccrse, Zihintntl, Zimop, Zkt, Zvbb, Zvkt, Sha, Shgatpa, Shtvala, Shvsatpa, Shvstvala, Ss1p13, Ssccptr, Sscofpmf, Ssnpm, Ssstateen, Sstc, Supm, Svade, Svinval, Svpbmt
+src/arch/riscv/isa.cc:347: info: RISC-V vector extension enabled, VLEN = 256 bits, ELEN = 64 bits
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+system.platform.terminal: Listening for connections on port 3456
+system.remote_gdb: Listening for connections on port 7000
+gem5 Simulator System.  https://www.gem5.org
+gem5 is copyrighted software; use the --copyright option for details.
+
+gem5 version 25.1.1.1-dev
+gem5 compiled Nov 18 2026 03:44:44
+gem5 started Nov 27 2026 04:29:31
+gem5 executing on tilelang, pid 951626
+command line: /home/dw/AME_gem5-ztt/build/RISCV/gem5.opt -d /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/11.mreducemin_row/m5out --debug-flags=Exec --debug-file=exec.log /home/dw/AME_gem5-ztt/example/ame_config.py --cpu minor --mem-size 128MiB --cmd /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/11.mreducemin_row/probe.elf
+
+N=4 UDS=32 owner=0 MS=1
+src/dev/isa_fake.cc:59: warn: Device system.membus.badaddr_responder accessed by read to address 0x18 size=8. Access message: warn
+PASS AME acquire (owner CSR=0x0000000000000001)
+PASS AME release (owner CSR=0x0000000000000000)
+PASS amestatus=0x0000000000000000
+PASS case
+gem5 exit: semi:ADP_Stopped_ApplicationExit at tick 128153000
+[PASS] Handwritten AME Dialect -> Buddy Backend -> ELF -> AME-gem5: mreducemin.row
+------------------------------------------------------------
+[12/20] mrowgather.ew
+------------------------------------------------------------
+[SOURCE] /home/dw/AME_Dialect_testing/R7_Manual_AME_Dialect_Probes/mlir/6.107_mrowgather_ew.mlir
+[DATA] /home/dw/AME_Dialect_testing/isa/examples/mrowgather.ew.json
+probe=probe_mrowgather_ew
+target=ame.mrowgather.ew
+matrix_operands=md:%dst,ms1:%src,ms2:%indices
+input_pointer_map=%dst_ptr:m0,%src_ptr:m1,%indices_ptr:m2
+output_pointer_map=%out_ptr:m0
+scalar_pointer_map=
+json_before_helpers_ignored=0
+[PASS] Buddy MLIR verify (including ownership helpers)
+[PASS] AME Dialect -> LLVM IR
+[PASS] LLVM IR contains llvm.riscv.ztt.mrowgather.ew
+[PASS] Buddy assembly contains ame.acquire and ame.release
+[INFO] Removed Buddy XAME .attribute 5 from temporary Clang assembly copy
+[PASS] Buddy assembly -> RISC-V object
+[PASS] ELF linked
+Global frequency set at 1000000000000 ticks per second
+warn: No dot file generated. Please install pydot to generate the dot file and pdf.
+src/mem/dram_interface.cc:691: warn: DRAM device capacity (8192 Mbytes) does not match the address range assigned (128 Mbytes)
+src/arch/generic/semihosting.cc:130: info: Semihosting: Shifting elapsed ticks by 8 bits.
+warn: RISC-V profile RVA23S64 has mandatory extensions not implemented/reportable by this gem5 configuration: H, Za64rs, Zawrs, Zcmop, Ziccamoa, Ziccif, Zicclsm, Ziccrse, Zihintntl, Zimop, Zkt, Zvbb, Zvkt, Sha, Shgatpa, Shtvala, Shvsatpa, Shvstvala, Ss1p13, Ssccptr, Sscofpmf, Ssnpm, Ssstateen, Sstc, Supm, Svade, Svinval, Svpbmt
+src/arch/riscv/isa.cc:347: info: RISC-V vector extension enabled, VLEN = 256 bits, ELEN = 64 bits
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+system.platform.terminal: Listening for connections on port 3456
+system.remote_gdb: Listening for connections on port 7000
+gem5 Simulator System.  https://www.gem5.org
+gem5 is copyrighted software; use the --copyright option for details.
+
+gem5 version 25.1.1.1-dev
+gem5 compiled Nov 18 2026 03:44:44
+gem5 started Nov 27 2026 04:29:33
+gem5 executing on tilelang, pid 951746
+command line: /home/dw/AME_gem5-ztt/build/RISCV/gem5.opt -d /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/12.mrowgather_ew/m5out --debug-flags=Exec --debug-file=exec.log /home/dw/AME_gem5-ztt/example/ame_config.py --cpu minor --mem-size 128MiB --cmd /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/12.mrowgather_ew/probe.elf
+
+N=4 UDS=32 owner=0 MS=1
+src/dev/isa_fake.cc:59: warn: Device system.membus.badaddr_responder accessed by read to address 0x18 size=8. Access message: warn
+PASS AME acquire (owner CSR=0x0000000000000001)
+PASS AME release (owner CSR=0x0000000000000000)
+PASS amestatus=0x0000000000000000
+PASS case
+gem5 exit: semi:ADP_Stopped_ApplicationExit at tick 127969000
+[PASS] Handwritten AME Dialect -> Buddy Backend -> ELF -> AME-gem5: mrowgather.ew
+------------------------------------------------------------
+[13/20] mrowid.ew
+------------------------------------------------------------
+[SOURCE] /home/dw/AME_Dialect_testing/R7_Manual_AME_Dialect_Probes/mlir/6.108_mrowid_ew.mlir
+[DATA] /home/dw/AME_Dialect_testing/isa/examples/mrowid.ew.json
+probe=probe_mrowid_ew
+target=ame.mrowid.ew
+matrix_operands=md:%dst
+input_pointer_map=%dst_ptr:m0
+output_pointer_map=%out_ptr:m0
+scalar_pointer_map=
+json_before_helpers_ignored=0
+[PASS] Buddy MLIR verify (including ownership helpers)
+[PASS] AME Dialect -> LLVM IR
+[PASS] LLVM IR contains llvm.riscv.ztt.mrowid.ew
+[PASS] Buddy assembly contains ame.acquire and ame.release
+[INFO] Removed Buddy XAME .attribute 5 from temporary Clang assembly copy
+[PASS] Buddy assembly -> RISC-V object
+[PASS] ELF linked
+Global frequency set at 1000000000000 ticks per second
+warn: No dot file generated. Please install pydot to generate the dot file and pdf.
+src/mem/dram_interface.cc:691: warn: DRAM device capacity (8192 Mbytes) does not match the address range assigned (128 Mbytes)
+src/arch/generic/semihosting.cc:130: info: Semihosting: Shifting elapsed ticks by 8 bits.
+warn: RISC-V profile RVA23S64 has mandatory extensions not implemented/reportable by this gem5 configuration: H, Za64rs, Zawrs, Zcmop, Ziccamoa, Ziccif, Zicclsm, Ziccrse, Zihintntl, Zimop, Zkt, Zvbb, Zvkt, Sha, Shgatpa, Shtvala, Shvsatpa, Shvstvala, Ss1p13, Ssccptr, Sscofpmf, Ssnpm, Ssstateen, Sstc, Supm, Svade, Svinval, Svpbmt
+src/arch/riscv/isa.cc:347: info: RISC-V vector extension enabled, VLEN = 256 bits, ELEN = 64 bits
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+system.platform.terminal: Listening for connections on port 3456
+system.remote_gdb: Listening for connections on port 7000
+gem5 Simulator System.  https://www.gem5.org
+gem5 is copyrighted software; use the --copyright option for details.
+
+gem5 version 25.1.1.1-dev
+gem5 compiled Nov 18 2026 03:44:44
+gem5 started Nov 27 2026 04:29:34
+gem5 executing on tilelang, pid 951865
+command line: /home/dw/AME_gem5-ztt/build/RISCV/gem5.opt -d /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/13.mrowid_ew/m5out --debug-flags=Exec --debug-file=exec.log /home/dw/AME_gem5-ztt/example/ame_config.py --cpu minor --mem-size 128MiB --cmd /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/13.mrowid_ew/probe.elf
+
+N=4 UDS=32 owner=0 MS=1
+src/dev/isa_fake.cc:59: warn: Device system.membus.badaddr_responder accessed by read to address 0x18 size=8. Access message: warn
+PASS AME acquire (owner CSR=0x0000000000000001)
+PASS AME release (owner CSR=0x0000000000000000)
+PASS amestatus=0x0000000000000000
+PASS case
+gem5 exit: semi:ADP_Stopped_ApplicationExit at tick 126665000
+[PASS] Handwritten AME Dialect -> Buddy Backend -> ELF -> AME-gem5: mrowid.ew
+------------------------------------------------------------
+[14/20] mrowshift.ew.x
+------------------------------------------------------------
+[SOURCE] /home/dw/AME_Dialect_testing/R7_Manual_AME_Dialect_Probes/mlir/6.109_mrowshift_ew_x.mlir
+[DATA] /home/dw/AME_Dialect_testing/isa/examples/mrowshift.ew.x.json
+probe=probe_mrowshift_ew_x
+target=ame.mrowshift.ew.x
+matrix_operands=md:%dst,ms2:%src
+input_pointer_map=%dst_ptr:m0,%src_ptr:m1
+output_pointer_map=%out_ptr:m0
+scalar_pointer_map=
+json_before_helpers_ignored=1
+[PASS] Buddy MLIR verify (including ownership helpers)
+[PASS] AME Dialect -> LLVM IR
+[PASS] LLVM IR contains llvm.riscv.ztt.mrowshift.ew.x
+[PASS] Buddy assembly contains ame.acquire and ame.release
+[INFO] Removed Buddy XAME .attribute 5 from temporary Clang assembly copy
+[PASS] Buddy assembly -> RISC-V object
+[PASS] ELF linked
+Global frequency set at 1000000000000 ticks per second
+warn: No dot file generated. Please install pydot to generate the dot file and pdf.
+src/mem/dram_interface.cc:691: warn: DRAM device capacity (8192 Mbytes) does not match the address range assigned (128 Mbytes)
+src/arch/generic/semihosting.cc:130: info: Semihosting: Shifting elapsed ticks by 8 bits.
+warn: RISC-V profile RVA23S64 has mandatory extensions not implemented/reportable by this gem5 configuration: H, Za64rs, Zawrs, Zcmop, Ziccamoa, Ziccif, Zicclsm, Ziccrse, Zihintntl, Zimop, Zkt, Zvbb, Zvkt, Sha, Shgatpa, Shtvala, Shvsatpa, Shvstvala, Ss1p13, Ssccptr, Sscofpmf, Ssnpm, Ssstateen, Sstc, Supm, Svade, Svinval, Svpbmt
+src/arch/riscv/isa.cc:347: info: RISC-V vector extension enabled, VLEN = 256 bits, ELEN = 64 bits
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+system.platform.terminal: Listening for connections on port 3456
+system.remote_gdb: Listening for connections on port 7000
+gem5 Simulator System.  https://www.gem5.org
+gem5 is copyrighted software; use the --copyright option for details.
+
+gem5 version 25.1.1.1-dev
+gem5 compiled Nov 18 2026 03:44:44
+gem5 started Nov 27 2026 04:29:36
+gem5 executing on tilelang, pid 952011
+command line: /home/dw/AME_gem5-ztt/build/RISCV/gem5.opt -d /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/14.mrowshift_ew_x/m5out --debug-flags=Exec --debug-file=exec.log /home/dw/AME_gem5-ztt/example/ame_config.py --cpu minor --mem-size 128MiB --cmd /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/14.mrowshift_ew_x/probe.elf
+
+N=4 UDS=32 owner=0 MS=1
+src/dev/isa_fake.cc:59: warn: Device system.membus.badaddr_responder accessed by read to address 0x18 size=8. Access message: warn
+PASS AME acquire (owner CSR=0x0000000000000001)
+PASS AME release (owner CSR=0x0000000000000000)
+PASS amestatus=0x0000000000000000
+PASS case
+gem5 exit: semi:ADP_Stopped_ApplicationExit at tick 128153000
+[PASS] Handwritten AME Dialect -> Buddy Backend -> ELF -> AME-gem5: mrowshift.ew.x
+------------------------------------------------------------
+[15/20] mrowunzip.ew
+------------------------------------------------------------
+[SOURCE] /home/dw/AME_Dialect_testing/R7_Manual_AME_Dialect_Probes/mlir/6.110_mrowunzip_ew.mlir
+[DATA] /home/dw/AME_Dialect_testing/isa/examples/mrowunzip.ew.json
+probe=probe_mrowunzip_ew
+target=ame.mrowunzip.ew
+matrix_operands=ms1:%dst0,ms2:%dst1
+input_pointer_map=%in0_ptr:m0,%in1_ptr:m1
+output_pointer_map=%out0_ptr:m0,%out1_ptr:m1
+scalar_pointer_map=
+json_before_helpers_ignored=0
+[PASS] Buddy MLIR verify (including ownership helpers)
+[PASS] AME Dialect -> LLVM IR
+[PASS] LLVM IR contains llvm.riscv.ztt.mrowunzip.ew
+[PASS] Buddy assembly contains ame.acquire and ame.release
+[INFO] Removed Buddy XAME .attribute 5 from temporary Clang assembly copy
+[PASS] Buddy assembly -> RISC-V object
+[PASS] ELF linked
+Global frequency set at 1000000000000 ticks per second
+warn: No dot file generated. Please install pydot to generate the dot file and pdf.
+src/mem/dram_interface.cc:691: warn: DRAM device capacity (8192 Mbytes) does not match the address range assigned (128 Mbytes)
+src/arch/generic/semihosting.cc:130: info: Semihosting: Shifting elapsed ticks by 8 bits.
+warn: RISC-V profile RVA23S64 has mandatory extensions not implemented/reportable by this gem5 configuration: H, Za64rs, Zawrs, Zcmop, Ziccamoa, Ziccif, Zicclsm, Ziccrse, Zihintntl, Zimop, Zkt, Zvbb, Zvkt, Sha, Shgatpa, Shtvala, Shvsatpa, Shvstvala, Ss1p13, Ssccptr, Sscofpmf, Ssnpm, Ssstateen, Sstc, Supm, Svade, Svinval, Svpbmt
+src/arch/riscv/isa.cc:347: info: RISC-V vector extension enabled, VLEN = 256 bits, ELEN = 64 bits
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+system.platform.terminal: Listening for connections on port 3456
+system.remote_gdb: Listening for connections on port 7000
+gem5 Simulator System.  https://www.gem5.org
+gem5 is copyrighted software; use the --copyright option for details.
+
+gem5 version 25.1.1.1-dev
+gem5 compiled Nov 18 2026 03:44:44
+gem5 started Nov 27 2026 04:29:38
+gem5 executing on tilelang, pid 952130
+command line: /home/dw/AME_gem5-ztt/build/RISCV/gem5.opt -d /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/15.mrowunzip_ew/m5out --debug-flags=Exec --debug-file=exec.log /home/dw/AME_gem5-ztt/example/ame_config.py --cpu minor --mem-size 128MiB --cmd /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/15.mrowunzip_ew/probe.elf
+
+N=4 UDS=32 owner=0 MS=1
+src/dev/isa_fake.cc:59: warn: Device system.membus.badaddr_responder accessed by read to address 0x18 size=8. Access message: warn
+PASS AME acquire (owner CSR=0x0000000000000001)
+PASS AME release (owner CSR=0x0000000000000000)
+PASS amestatus=0x0000000000000000
+PASS case
+gem5 exit: semi:ADP_Stopped_ApplicationExit at tick 131259000
+[PASS] Handwritten AME Dialect -> Buddy Backend -> ELF -> AME-gem5: mrowunzip.ew
+------------------------------------------------------------
+[16/20] mrowzip.ew
+------------------------------------------------------------
+[SOURCE] /home/dw/AME_Dialect_testing/R7_Manual_AME_Dialect_Probes/mlir/6.111_mrowzip_ew.mlir
+[DATA] /home/dw/AME_Dialect_testing/isa/examples/mrowzip.ew.json
+probe=probe_mrowzip_ew
+target=ame.mrowzip.ew
+matrix_operands=ms1:%dst0,ms2:%dst1
+input_pointer_map=%in0_ptr:m0,%in1_ptr:m1
+output_pointer_map=%out0_ptr:m0,%out1_ptr:m1
+scalar_pointer_map=
+json_before_helpers_ignored=0
+[PASS] Buddy MLIR verify (including ownership helpers)
+[PASS] AME Dialect -> LLVM IR
+[PASS] LLVM IR contains llvm.riscv.ztt.mrowzip.ew
+[PASS] Buddy assembly contains ame.acquire and ame.release
+[INFO] Removed Buddy XAME .attribute 5 from temporary Clang assembly copy
+[PASS] Buddy assembly -> RISC-V object
+[PASS] ELF linked
+Global frequency set at 1000000000000 ticks per second
+warn: No dot file generated. Please install pydot to generate the dot file and pdf.
+src/mem/dram_interface.cc:691: warn: DRAM device capacity (8192 Mbytes) does not match the address range assigned (128 Mbytes)
+src/arch/generic/semihosting.cc:130: info: Semihosting: Shifting elapsed ticks by 8 bits.
+warn: RISC-V profile RVA23S64 has mandatory extensions not implemented/reportable by this gem5 configuration: H, Za64rs, Zawrs, Zcmop, Ziccamoa, Ziccif, Zicclsm, Ziccrse, Zihintntl, Zimop, Zkt, Zvbb, Zvkt, Sha, Shgatpa, Shtvala, Shvsatpa, Shvstvala, Ss1p13, Ssccptr, Sscofpmf, Ssnpm, Ssstateen, Sstc, Supm, Svade, Svinval, Svpbmt
+src/arch/riscv/isa.cc:347: info: RISC-V vector extension enabled, VLEN = 256 bits, ELEN = 64 bits
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+system.platform.terminal: Listening for connections on port 3456
+system.remote_gdb: Listening for connections on port 7000
+gem5 Simulator System.  https://www.gem5.org
+gem5 is copyrighted software; use the --copyright option for details.
+
+gem5 version 25.1.1.1-dev
+gem5 compiled Nov 18 2026 03:44:44
+gem5 started Nov 27 2026 04:29:40
+gem5 executing on tilelang, pid 952249
+command line: /home/dw/AME_gem5-ztt/build/RISCV/gem5.opt -d /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/16.mrowzip_ew/m5out --debug-flags=Exec --debug-file=exec.log /home/dw/AME_gem5-ztt/example/ame_config.py --cpu minor --mem-size 128MiB --cmd /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/16.mrowzip_ew/probe.elf
+
+N=4 UDS=32 owner=0 MS=1
+src/dev/isa_fake.cc:59: warn: Device system.membus.badaddr_responder accessed by read to address 0x18 size=8. Access message: warn
+PASS AME acquire (owner CSR=0x0000000000000001)
+PASS AME release (owner CSR=0x0000000000000000)
+PASS amestatus=0x0000000000000000
+PASS case
+gem5 exit: semi:ADP_Stopped_ApplicationExit at tick 130993000
+[PASS] Handwritten AME Dialect -> Buddy Backend -> ELF -> AME-gem5: mrowzip.ew
+------------------------------------------------------------
+[17/20] mrowscatadd.ew
+------------------------------------------------------------
+[SOURCE] /home/dw/AME_Dialect_testing/R7_Manual_AME_Dialect_Probes/mlir/6.113_mrowscatadd_ew.mlir
+[DATA] /home/dw/AME_Dialect_testing/isa/examples/mrowscatadd.ew.json
+probe=probe_mrowscatadd_ew
+target=ame.mrowscatadd.ew
+matrix_operands=md:%dst,ms1:%indices,ms2:%values
+input_pointer_map=%dst_ptr:m0,%indices_ptr:m1,%values_ptr:m2
+output_pointer_map=%out_ptr:m0
+scalar_pointer_map=
+json_before_helpers_ignored=0
+[PASS] Buddy MLIR verify (including ownership helpers)
+[PASS] AME Dialect -> LLVM IR
+[PASS] LLVM IR contains llvm.riscv.ztt.mrowscatadd.ew
+[PASS] Buddy assembly contains ame.acquire and ame.release
+[INFO] Removed Buddy XAME .attribute 5 from temporary Clang assembly copy
+[PASS] Buddy assembly -> RISC-V object
+[PASS] ELF linked
+Global frequency set at 1000000000000 ticks per second
+warn: No dot file generated. Please install pydot to generate the dot file and pdf.
+src/mem/dram_interface.cc:691: warn: DRAM device capacity (8192 Mbytes) does not match the address range assigned (128 Mbytes)
+src/arch/generic/semihosting.cc:130: info: Semihosting: Shifting elapsed ticks by 8 bits.
+warn: RISC-V profile RVA23S64 has mandatory extensions not implemented/reportable by this gem5 configuration: H, Za64rs, Zawrs, Zcmop, Ziccamoa, Ziccif, Zicclsm, Ziccrse, Zihintntl, Zimop, Zkt, Zvbb, Zvkt, Sha, Shgatpa, Shtvala, Shvsatpa, Shvstvala, Ss1p13, Ssccptr, Sscofpmf, Ssnpm, Ssstateen, Sstc, Supm, Svade, Svinval, Svpbmt
+src/arch/riscv/isa.cc:347: info: RISC-V vector extension enabled, VLEN = 256 bits, ELEN = 64 bits
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+system.platform.terminal: Listening for connections on port 3456
+system.remote_gdb: Listening for connections on port 7000
+gem5 Simulator System.  https://www.gem5.org
+gem5 is copyrighted software; use the --copyright option for details.
+
+gem5 version 25.1.1.1-dev
+gem5 compiled Nov 18 2026 03:44:44
+gem5 started Nov 27 2026 04:29:42
+gem5 executing on tilelang, pid 952361
+command line: /home/dw/AME_gem5-ztt/build/RISCV/gem5.opt -d /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/17.mrowscatadd_ew/m5out --debug-flags=Exec --debug-file=exec.log /home/dw/AME_gem5-ztt/example/ame_config.py --cpu minor --mem-size 128MiB --cmd /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/17.mrowscatadd_ew/probe.elf
+
+N=4 UDS=32 owner=0 MS=1
+src/dev/isa_fake.cc:59: warn: Device system.membus.badaddr_responder accessed by read to address 0x18 size=8. Access message: warn
+PASS AME acquire (owner CSR=0x0000000000000001)
+PASS AME release (owner CSR=0x0000000000000000)
+PASS amestatus=0x0000000000000000
+PASS case
+gem5 exit: semi:ADP_Stopped_ApplicationExit at tick 128059000
+[PASS] Handwritten AME Dialect -> Buddy Backend -> ELF -> AME-gem5: mrowscatadd.ew
+------------------------------------------------------------
+[18/20] mcolscatadd.ew
+------------------------------------------------------------
+[SOURCE] /home/dw/AME_Dialect_testing/R7_Manual_AME_Dialect_Probes/mlir/6.114_mcolscatadd_ew.mlir
+[DATA] /home/dw/AME_Dialect_testing/isa/examples/mcolscatadd.ew.json
+probe=probe_mcolscatadd_ew
+target=ame.mcolscatadd.ew
+matrix_operands=md:%dst,ms1:%indices,ms2:%values
+input_pointer_map=%dst_ptr:m0,%indices_ptr:m1,%values_ptr:m2
+output_pointer_map=%out_ptr:m0
+scalar_pointer_map=
+json_before_helpers_ignored=0
+[PASS] Buddy MLIR verify (including ownership helpers)
+[PASS] AME Dialect -> LLVM IR
+[PASS] LLVM IR contains llvm.riscv.ztt.mcolscatadd.ew
+[PASS] Buddy assembly contains ame.acquire and ame.release
+[INFO] Removed Buddy XAME .attribute 5 from temporary Clang assembly copy
+[PASS] Buddy assembly -> RISC-V object
+[PASS] ELF linked
+Global frequency set at 1000000000000 ticks per second
+warn: No dot file generated. Please install pydot to generate the dot file and pdf.
+src/mem/dram_interface.cc:691: warn: DRAM device capacity (8192 Mbytes) does not match the address range assigned (128 Mbytes)
+src/arch/generic/semihosting.cc:130: info: Semihosting: Shifting elapsed ticks by 8 bits.
+warn: RISC-V profile RVA23S64 has mandatory extensions not implemented/reportable by this gem5 configuration: H, Za64rs, Zawrs, Zcmop, Ziccamoa, Ziccif, Zicclsm, Ziccrse, Zihintntl, Zimop, Zkt, Zvbb, Zvkt, Sha, Shgatpa, Shtvala, Shvsatpa, Shvstvala, Ss1p13, Ssccptr, Sscofpmf, Ssnpm, Ssstateen, Sstc, Supm, Svade, Svinval, Svpbmt
+src/arch/riscv/isa.cc:347: info: RISC-V vector extension enabled, VLEN = 256 bits, ELEN = 64 bits
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+system.platform.terminal: Listening for connections on port 3456
+system.remote_gdb: Listening for connections on port 7000
+gem5 Simulator System.  https://www.gem5.org
+gem5 is copyrighted software; use the --copyright option for details.
+
+gem5 version 25.1.1.1-dev
+gem5 compiled Nov 18 2026 03:44:44
+gem5 started Nov 27 2026 04:29:44
+gem5 executing on tilelang, pid 952479
+command line: /home/dw/AME_gem5-ztt/build/RISCV/gem5.opt -d /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/18.mcolscatadd_ew/m5out --debug-flags=Exec --debug-file=exec.log /home/dw/AME_gem5-ztt/example/ame_config.py --cpu minor --mem-size 128MiB --cmd /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/18.mcolscatadd_ew/probe.elf
+
+N=4 UDS=32 owner=0 MS=1
+src/dev/isa_fake.cc:59: warn: Device system.membus.badaddr_responder accessed by read to address 0x18 size=8. Access message: warn
+PASS AME acquire (owner CSR=0x0000000000000001)
+PASS AME release (owner CSR=0x0000000000000000)
+PASS amestatus=0x0000000000000000
+PASS case
+gem5 exit: semi:ADP_Stopped_ApplicationExit at tick 128059000
+[PASS] Handwritten AME Dialect -> Buddy Backend -> ELF -> AME-gem5: mcolscatadd.ew
+------------------------------------------------------------
+[19/20] mrowscatmax.ew
+------------------------------------------------------------
+[SOURCE] /home/dw/AME_Dialect_testing/R7_Manual_AME_Dialect_Probes/mlir/6.115_mrowscatmax_ew.mlir
+[DATA] /home/dw/AME_Dialect_testing/isa/examples/mrowscatmax.ew.json
+probe=probe_mrowscatmax_ew
+target=ame.mrowscatmax.ew
+matrix_operands=md:%dst,ms1:%indices,ms2:%values
+input_pointer_map=%dst_ptr:m0,%indices_ptr:m1,%values_ptr:m2
+output_pointer_map=%out_ptr:m0
+scalar_pointer_map=
+json_before_helpers_ignored=0
+[PASS] Buddy MLIR verify (including ownership helpers)
+[PASS] AME Dialect -> LLVM IR
+[PASS] LLVM IR contains llvm.riscv.ztt.mrowscatmax.ew
+[PASS] Buddy assembly contains ame.acquire and ame.release
+[INFO] Removed Buddy XAME .attribute 5 from temporary Clang assembly copy
+[PASS] Buddy assembly -> RISC-V object
+[PASS] ELF linked
+Global frequency set at 1000000000000 ticks per second
+warn: No dot file generated. Please install pydot to generate the dot file and pdf.
+src/mem/dram_interface.cc:691: warn: DRAM device capacity (8192 Mbytes) does not match the address range assigned (128 Mbytes)
+src/arch/generic/semihosting.cc:130: info: Semihosting: Shifting elapsed ticks by 8 bits.
+warn: RISC-V profile RVA23S64 has mandatory extensions not implemented/reportable by this gem5 configuration: H, Za64rs, Zawrs, Zcmop, Ziccamoa, Ziccif, Zicclsm, Ziccrse, Zihintntl, Zimop, Zkt, Zvbb, Zvkt, Sha, Shgatpa, Shtvala, Shvsatpa, Shvstvala, Ss1p13, Ssccptr, Sscofpmf, Ssnpm, Ssstateen, Sstc, Supm, Svade, Svinval, Svpbmt
+src/arch/riscv/isa.cc:347: info: RISC-V vector extension enabled, VLEN = 256 bits, ELEN = 64 bits
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+system.platform.terminal: Listening for connections on port 3456
+system.remote_gdb: Listening for connections on port 7000
+gem5 Simulator System.  https://www.gem5.org
+gem5 is copyrighted software; use the --copyright option for details.
+
+gem5 version 25.1.1.1-dev
+gem5 compiled Nov 18 2026 03:44:44
+gem5 started Nov 27 2026 04:29:45
+gem5 executing on tilelang, pid 952598
+command line: /home/dw/AME_gem5-ztt/build/RISCV/gem5.opt -d /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/19.mrowscatmax_ew/m5out --debug-flags=Exec --debug-file=exec.log /home/dw/AME_gem5-ztt/example/ame_config.py --cpu minor --mem-size 128MiB --cmd /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/19.mrowscatmax_ew/probe.elf
+
+N=4 UDS=32 owner=0 MS=1
+src/dev/isa_fake.cc:59: warn: Device system.membus.badaddr_responder accessed by read to address 0x18 size=8. Access message: warn
+PASS AME acquire (owner CSR=0x0000000000000001)
+PASS AME release (owner CSR=0x0000000000000000)
+PASS amestatus=0x0000000000000000
+PASS case
+gem5 exit: semi:ADP_Stopped_ApplicationExit at tick 128059000
+[PASS] Handwritten AME Dialect -> Buddy Backend -> ELF -> AME-gem5: mrowscatmax.ew
+------------------------------------------------------------
+[20/20] mcolscatmax.ew
+------------------------------------------------------------
+[SOURCE] /home/dw/AME_Dialect_testing/R7_Manual_AME_Dialect_Probes/mlir/6.116_mcolscatmax_ew.mlir
+[DATA] /home/dw/AME_Dialect_testing/isa/examples/mcolscatmax.ew.json
+probe=probe_mcolscatmax_ew
+target=ame.mcolscatmax.ew
+matrix_operands=md:%dst,ms1:%indices,ms2:%values
+input_pointer_map=%dst_ptr:m0,%indices_ptr:m1,%values_ptr:m2
+output_pointer_map=%out_ptr:m0
+scalar_pointer_map=
+json_before_helpers_ignored=0
+[PASS] Buddy MLIR verify (including ownership helpers)
+[PASS] AME Dialect -> LLVM IR
+[PASS] LLVM IR contains llvm.riscv.ztt.mcolscatmax.ew
+[PASS] Buddy assembly contains ame.acquire and ame.release
+[INFO] Removed Buddy XAME .attribute 5 from temporary Clang assembly copy
+[PASS] Buddy assembly -> RISC-V object
+[PASS] ELF linked
+Global frequency set at 1000000000000 ticks per second
+warn: No dot file generated. Please install pydot to generate the dot file and pdf.
+src/mem/dram_interface.cc:691: warn: DRAM device capacity (8192 Mbytes) does not match the address range assigned (128 Mbytes)
+src/arch/generic/semihosting.cc:130: info: Semihosting: Shifting elapsed ticks by 8 bits.
+warn: RISC-V profile RVA23S64 has mandatory extensions not implemented/reportable by this gem5 configuration: H, Za64rs, Zawrs, Zcmop, Ziccamoa, Ziccif, Zicclsm, Ziccrse, Zihintntl, Zimop, Zkt, Zvbb, Zvkt, Sha, Shgatpa, Shtvala, Shvsatpa, Shvstvala, Ss1p13, Ssccptr, Sscofpmf, Ssnpm, Ssstateen, Sstc, Supm, Svade, Svinval, Svpbmt
+src/arch/riscv/isa.cc:347: info: RISC-V vector extension enabled, VLEN = 256 bits, ELEN = 64 bits
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+system.platform.terminal: Listening for connections on port 3456
+system.remote_gdb: Listening for connections on port 7000
+gem5 Simulator System.  https://www.gem5.org
+gem5 is copyrighted software; use the --copyright option for details.
+
+gem5 version 25.1.1.1-dev
+gem5 compiled Nov 18 2026 03:44:44
+gem5 started Nov 27 2026 04:29:47
+gem5 executing on tilelang, pid 952717
+command line: /home/dw/AME_gem5-ztt/build/RISCV/gem5.opt -d /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/20.mcolscatmax_ew/m5out --debug-flags=Exec --debug-file=exec.log /home/dw/AME_gem5-ztt/example/ame_config.py --cpu minor --mem-size 128MiB --cmd /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/20.mcolscatmax_ew/probe.elf
+
+N=4 UDS=32 owner=0 MS=1
+src/dev/isa_fake.cc:59: warn: Device system.membus.badaddr_responder accessed by read to address 0x18 size=8. Access message: warn
+PASS AME acquire (owner CSR=0x0000000000000001)
+PASS AME release (owner CSR=0x0000000000000000)
+PASS amestatus=0x0000000000000000
+PASS case
+gem5 exit: semi:ADP_Stopped_ApplicationExit at tick 128059000
+[PASS] Handwritten AME Dialect -> Buddy Backend -> ELF -> AME-gem5: mcolscatmax.ew
+============================================================
+ MANUAL AME DIALECT -> AME-gem5 R7 SUMMARY
+============================================================
+Total:   20
+PASS:    20
+FAIL:    0
+MISSING: 0
+Summary: /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912/summary.tsv
+Results: /home/dw/AME_Dialect_testing/results/manual-dialect-gem5-r7.20261127-042912
+============================================================

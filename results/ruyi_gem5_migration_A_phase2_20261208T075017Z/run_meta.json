@@ -1,0 +1,157 @@
+{
+ "runner": "scripts/run_ruyi_gem5_acceptance.py",
+ "config": "A",
+ "config_name": "LEGACY_VERIFIED_HYBRID",
+ "group": "phase2",
+ "n_cases": 2,
+ "selection": {
+  "only": [
+   "R7-mcolgather_ew-i32.neg_idxdt_i16",
+   "R7-mcolshift_ew_x-i32.random0"
+  ],
+  "limit": 0
+ },
+ "argv": [
+  "scripts/run_ruyi_gem5_acceptance.py",
+  "--run",
+  "results/ruyi_gem5_migration_A_phase2_20261208T075017Z",
+  "--config",
+  "A",
+  "--group",
+  "phase2",
+  "--only",
+  "R7-mcolshift_ew_x-i32.random0,R7-mcolgather_ew-i32.neg_idxdt_i16"
+ ],
+ "cwd": "/home/dw/AME_Dialect_verification_v2",
+ "python": "3.12.14 | packaged by Anaconda, Inc. | (main, Aug 27 2026, 14:46:43) [GCC 14.3.0]",
+ "start_utc": "2026-12-08T07:50:19Z",
+ "tools": {
+  "probe_clang": {
+   "path": "/home/dw/AME_Dialect_env/ruyi-xame/build/bin/clang",
+   "sha256": "56a6ef881bd84536518c8e00229ddf7d64c6a05cb2d73e4e19149e20017b3143",
+   "version": "Target: unknown"
+  },
+  "driver": {
+   "path": "/home/dw/AME_gem5-ztt/toolchain/install/bin/clang",
+   "sha256": "147c686e7f16df4fa9e1723fe1768b66118079c8f9863a7c2639da32ac61813e",
+   "version": "Target: unknown"
+  },
+  "ld.lld": {
+   "path": "/home/dw/AME_gem5-ztt/toolchain/install/bin/ld.lld",
+   "sha256": "a9500185dea478ac453d19eda829efc478179cca376c32e87da2543311bc0809",
+   "version": "LLD 24.0.0 (https://github.com/OpenXiangShan/AME_llvm.git d51ccae5a8430cf11c91f5c1a562307e8fd3faf1) (compatible with GNU linkers)"
+  },
+  "llvm-objdump": {
+   "path": "/home/dw/AME_gem5-ztt/toolchain/install/bin/llvm-objdump",
+   "sha256": "9317cb20af954baf6181d6a2b63d110b770f6cd8492b28111b94c5b173cdc025",
+   "version": "LLVM version 24.0.0git"
+  },
+  "gem5.opt": {
+   "path": "/home/dw/AME_gem5-ztt/build/RISCV/gem5.opt",
+   "sha256": "230da6a00e70d15ccf9e6ffbe8cbc303d69eba24aeeaf93e5d0f65af3a2f14eb",
+   "version": "Usage"
+  }
+ },
+ "frozen_suite": "results/r7-e2e-20261208T041023Z",
+ "commands": {
+  "ruyi_ir": [
+   "/home/dw/AME_Dialect_env/ruyi-xame/build/bin/clang",
+   "--target=riscv64-unknown-elf",
+   "-march=rv64gc_xame",
+   "-Xclang",
+   "-target-feature",
+   "-Xclang",
+   "+xame-gem5",
+   "-mabi=lp64d",
+   "-mcmodel=medany",
+   "-O2",
+   "-Wno-override-module",
+   "-x",
+   "ir",
+   "-S",
+   "LL",
+   "-o",
+   "OUT/ruyi.s"
+  ],
+  "ruyi_asm": [
+   "/home/dw/AME_Dialect_env/ruyi-xame/build/bin/clang",
+   "--target=riscv64-unknown-elf",
+   "-march=rv64gc_xame",
+   "-Xclang",
+   "-target-feature",
+   "-Xclang",
+   "+xame-gem5",
+   "-mabi=lp64d",
+   "-c",
+   "OUT/ruyi.s",
+   "-o",
+   "OUT/ruyi.o"
+  ],
+  "link": [
+   "/home/dw/AME_gem5-ztt/toolchain/install/bin/clang",
+   "--target=riscv64-unknown-elf",
+   "-march=rv64gcv_boscztt",
+   "-mboscztt-profile=ame-gem5",
+   "-mabi=lp64d",
+   "-O2",
+   "-g",
+   "-Wall",
+   "-Wextra",
+   "-Werror",
+   "-ffreestanding",
+   "-fno-builtin",
+   "-mcmodel=medany",
+   "-fno-unwind-tables",
+   "-fno-asynchronous-unwind-tables",
+   "-ffunction-sections",
+   "-fdata-sections",
+   "-fno-vectorize",
+   "-fno-slp-vectorize",
+   "-DCASE_CUSTOM",
+   "-I",
+   "/home/dw/AME_gem5-ztt/example/common/include",
+   "-I",
+   "/home/dw/AME_Dialect_testing/isa",
+   "-I",
+   "CASE",
+   "/home/dw/AME_gem5-ztt/example/common/crt0.S",
+   "/home/dw/AME_gem5-ztt/example/common/runtime.c",
+   "/home/dw/AME_Dialect_testing/isa/main.c",
+   "/home/dw/AME_Dialect_testing/isa/trap.S",
+   "CASE/check.c",
+   "OUT/ruyi.o",
+   "--ld-path=/home/dw/AME_gem5-ztt/toolchain/install/bin/ld.lld",
+   "-save-temps",
+   "-v",
+   "-nostdlib",
+   "-static",
+   "-Wl,-T,/home/dw/AME_gem5-ztt/example/common/link.ld",
+   "-Wl,--gc-sections",
+   "-Wl,--build-id=none",
+   "-o",
+   "OUT/probe_ruyi.elf"
+  ]
+ },
+ "gem5_cmd": [
+  "/home/dw/AME_gem5-ztt/build/RISCV/gem5.opt",
+  "-d",
+  "M5OUT",
+  "--debug-flags=Exec",
+  "--debug-file=exec.log",
+  "/home/dw/AME_gem5-ztt/example/ame_config.py",
+  "--cpu",
+  "minor",
+  "--mem-size",
+  "128MiB",
+  "--cmd",
+  "ELF"
+ ],
+ "opt_level": "-O2 (probe) / -O2 (glue+link)",
+ "march_ruyi": "rv64gc_xame",
+ "profile": "ame-gem5 (+xame-gem5)",
+ "abi": "lp64d",
+ "code_model": "medany",
+ "linker_fallback": "NONE (Ruyi link failure = FAIL; Buddy ELF never used)",
+ "oracle": "src/reference/compare_oracle.py compare_case (unchanged)",
+ "expected": "case.json / inputs.json as frozen (never regenerated)"
+}

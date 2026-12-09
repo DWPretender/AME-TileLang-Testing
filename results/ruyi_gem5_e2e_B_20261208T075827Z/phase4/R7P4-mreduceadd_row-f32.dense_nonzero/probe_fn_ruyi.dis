@@ -1,0 +1,12 @@
+
+0000000080000aa2 <probe_mreduceadd_row>:
+80000aa2: 20300637     	lui	a2, 0x20300
+80000aa6: 12060613     	addi	a2, a2, 0x120
+80000aaa: a236002b     	msettyp	m0, a2
+80000aae: a385802b     	mls.rm	m0, a1
+80000ab2: a23600ab     	msettyp	m1, a2
+80000ab6: a38500ab     	mls.rm	m1, a0
+80000aba: a440802b     	mreduceadd.row	m0, m1
+80000abe: a3b5802b     	mss.rm	m0, a1
+80000ac2: 8082         	ret
+

@@ -1,0 +1,24 @@
+	.attribute	4, 16
+	.attribute	5, "rv64i2p1_m2p0_zmmul1p0_xame0p6"
+	.file	"LLVMDialectModule"
+	.text
+	.globl	probe_mcolgather_ew             # -- Begin function probe_mcolgather_ew
+	.p2align	2
+	.type	probe_mcolgather_ew,@function
+probe_mcolgather_ew:                    # @probe_mcolgather_ew
+	.cfi_startproc
+# %bb.0:
+	msettyp	m0, zero
+	mls.rm	m0, a0
+	msettyp	m1, zero
+	mls.rm	m1, a1
+	msettyp	m2, zero
+	mls.rm	m2, a2
+	mcolgather.ew	m0, m1, m2
+	mss.rm	m0, a3
+	ret
+.Lfunc_end0:
+	.size	probe_mcolgather_ew, .Lfunc_end0-probe_mcolgather_ew
+	.cfi_endproc
+                                        # -- End function
+	.section	".note.GNU-stack","",@progbits

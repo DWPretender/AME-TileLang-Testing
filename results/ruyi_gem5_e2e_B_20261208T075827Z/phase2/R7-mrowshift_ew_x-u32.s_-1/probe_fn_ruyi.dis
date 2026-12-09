@@ -1,0 +1,12 @@
+
+0000000080000a62 <probe_mrowshift_ew_x>:
+80000a62: 02000613     	li	a2, 0x20
+80000a66: a236002b     	msettyp	m0, a2
+80000a6a: a385802b     	mls.rm	m0, a1
+80000a6e: a23600ab     	msettyp	m1, a2
+80000a72: a38500ab     	mls.rm	m1, a0
+80000a76: 557d         	li	a0, -0x1
+80000a78: 6e15002b     	mrowshift.ew.x	m0, a0, m1
+80000a7c: a3b5802b     	mss.rm	m0, a1
+80000a80: 8082         	ret
+

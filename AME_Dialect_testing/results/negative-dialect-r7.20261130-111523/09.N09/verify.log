@@ -1,0 +1,4 @@
+/home/dw/AME_Dialect_testing/Negative_AME_Dialect_Probes/mlir/N09_scalar_as_matrix.mlir:24:15: error: 'ame.mcolgather.ew' op operand #2 must be AME matrix target-extension type, but got 'i64'
+    %result = ame.mcolgather.ew %dst, %src, %signed_i32 :
+              ^
+/home/dw/AME_Dialect_testing/Negative_AME_Dialect_Probes/mlir/N09_scalar_as_matrix.mlir:24:15: note: see current operation: %7 = "ame.mcolgather.ew"(%3, %6, %0) : (!llvm.target<"riscv.ztt.matrix", i32, 4, 4>, !llvm.target<"riscv.ztt.matrix", i32, 4, 4>, i64) -> !llvm.target<"riscv.ztt.matrix", i32, 4, 4>

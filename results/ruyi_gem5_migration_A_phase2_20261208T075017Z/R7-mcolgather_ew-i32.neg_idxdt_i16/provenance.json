@@ -1,0 +1,125 @@
+{
+ "admission_B_satisfied": null,
+ "all_pass": false,
+ "case_id": "R7-mcolgather_ew-i32.neg_idxdt_i16",
+ "checks": {
+  "T1_driver_identity": true,
+  "T2_source_identity": true,
+  "T3_object_custody": true,
+  "T4_linker_inputs_exact": true,
+  "T5_code_reproducible": true,
+  "T6_probe_from_shared_ir": true,
+  "T7_elf_arch_pure_xame": false,
+  "T8a_dut_in_static_disasm": true,
+  "T8b_dut_executed_once": true,
+  "T8c_dut_pc_matches_static": true,
+  "T9_not_buddy_elf": true
+ },
+ "config": "A",
+ "config_name": "LEGACY_VERIFIED_HYBRID",
+ "detail": {
+  "T7_note": "LEGACY_VERIFIED_HYBRID: boscztt/vector attribute text from old bare-metal glue (expected)",
+  "buddy_elf_sha256_same_case": "aa345cf6c04f99dacc46bcfc754d45066a6ee474455899ffc45bd6748f6ed0e7",
+  "dut_static_pcs": [
+   "0x80000ad6"
+  ],
+  "dut_trace_pcs": [
+   "0x80000ad6"
+  ],
+  "elf_arch_attr": "rv64i2p1_m2p0_a2p1_f2p2_d2p2_c2p0_v1p0_zicsr2p0_zifencei2p0_zmmul1p0_zaamo1p0_zalrsc1p0_zca1p0_zcd1p0_zve32f1p0_zve32x1p0_zve64d1p0_zve64f1p0_zve64x1p0_zvl128b1p0_zvl32b1p0_zvl64b1p0_xame0p6_boscztt0p6",
+  "elf_sha256": "ee39aef1592609259efb8e7a85ccdf588d46778447184f34121be16974ba004c",
+  "glue_rebuild": {
+   "check.o": {
+    "differing_sections": [],
+    "driver_returncode": 0,
+    "identical_sections": 7,
+    "sections_kept": 7,
+    "sections_rebuilt": 7,
+    "source": "/home/dw/AME_Dialect_verification_v2/tests/phase2/cases/gather_id_shift/R7-mcolgather_ew-i32.neg_idxdt_i16/check.c"
+   },
+   "crt0.o": {
+    "differing_sections": [],
+    "driver_returncode": 0,
+    "identical_sections": 1,
+    "sections_kept": 1,
+    "sections_rebuilt": 1,
+    "source": "/home/dw/AME_gem5-ztt/example/common/crt0.S"
+   },
+   "main.o": {
+    "differing_sections": [],
+    "driver_returncode": 0,
+    "identical_sections": 4,
+    "sections_kept": 4,
+    "sections_rebuilt": 4,
+    "source": "/home/dw/AME_Dialect_testing/isa/main.c"
+   },
+   "runtime.o": {
+    "differing_sections": [],
+    "driver_returncode": 0,
+    "identical_sections": 17,
+    "sections_kept": 17,
+    "sections_rebuilt": 17,
+    "source": "/home/dw/AME_gem5-ztt/example/common/runtime.c"
+   },
+   "trap.o": {
+    "differing_sections": [],
+    "driver_returncode": 0,
+    "identical_sections": 1,
+    "sections_kept": 1,
+    "sections_rebuilt": 1,
+    "source": "/home/dw/AME_Dialect_testing/isa/trap.S"
+   }
+  },
+  "glue_sources_recorded": 8,
+  "ld_lld": "/home/dw/AME_gem5-ztt/toolchain/install/bin/ld.lld",
+  "ld_lld_inputs": [
+   "crt0.o",
+   "runtime.o",
+   "main.o",
+   "trap.o",
+   "check.o",
+   "ruyi.o"
+  ],
+  "objects": {
+   "check.o": {
+    "ok": true,
+    "recorded": "e1fdb32d6b0d5b5e35937df322c07b55feb531f46cdd400c9a82460283fc4912",
+    "sha256": "e1fdb32d6b0d5b5e35937df322c07b55feb531f46cdd400c9a82460283fc4912"
+   },
+   "crt0.o": {
+    "ok": true,
+    "recorded": "8663f326a4801395c6fd3e2616e7c2edb998b5e45203da987db94239c57a8521",
+    "sha256": "8663f326a4801395c6fd3e2616e7c2edb998b5e45203da987db94239c57a8521"
+   },
+   "main.o": {
+    "ok": true,
+    "recorded": "8343a9d6c4b2cc3eda6220950ddbc9dc1b001691d7f3a7ff34385efa801db2f8",
+    "sha256": "8343a9d6c4b2cc3eda6220950ddbc9dc1b001691d7f3a7ff34385efa801db2f8"
+   },
+   "runtime.o": {
+    "ok": true,
+    "recorded": "76da6978d3aa44ded3ea9e8285ac5ebfdd62a449ac4e308fb60cd1cdc1b555f1",
+    "sha256": "76da6978d3aa44ded3ea9e8285ac5ebfdd62a449ac4e308fb60cd1cdc1b555f1"
+   },
+   "ruyi.o": {
+    "ok": true,
+    "recorded": "e234964f6f1c8ef612ff99d1b938a59ed741422afa01f2d5f9c445fb2a873958",
+    "sha256": "e234964f6f1c8ef612ff99d1b938a59ed741422afa01f2d5f9c445fb2a873958"
+   },
+   "trap.o": {
+    "ok": true,
+    "recorded": "c1b59ea474fd5d661698cd9200c00ff88f5d65a1614891e40a09e86fae49c865",
+    "sha256": "c1b59ea474fd5d661698cd9200c00ff88f5d65a1614891e40a09e86fae49c865"
+   }
+  },
+  "probe": {
+   "llvm_ir_sha256": "6ed2bfe9f639616bb187ba314ac599f65c8a52cc4c3c1fbd81363bab75ca3095",
+   "object_sha256": "e234964f6f1c8ef612ff99d1b938a59ed741422afa01f2d5f9c445fb2a873958",
+   "rebuilt_sha256": "e234964f6f1c8ef612ff99d1b938a59ed741422afa01f2d5f9c445fb2a873958"
+  },
+  "probe_object_arch_attr": "rv64i2p1_m2p0_a2p1_f2p2_d2p2_c2p0_zicsr2p0_zifencei2p0_zmmul1p0_zaamo1p0_zalrsc1p0_zca1p0_zcd1p0_xame0p6"
+ },
+ "failed_checks": [
+  "T7_elf_arch_pure_xame"
+ ]
+}

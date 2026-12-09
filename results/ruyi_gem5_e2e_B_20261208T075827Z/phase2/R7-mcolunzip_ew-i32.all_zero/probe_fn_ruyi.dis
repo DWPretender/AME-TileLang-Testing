@@ -1,0 +1,13 @@
+
+0000000080000c44 <probe_mcolunzip_ew>:
+80000c44: 40000737     	lui	a4, 0x40000
+80000c48: 02070713     	addi	a4, a4, 0x20
+80000c4c: a237002b     	msettyp	m0, a4
+80000c50: a385002b     	mls.rm	m0, a0
+80000c54: a23700ab     	msettyp	m1, a4
+80000c58: a38580ab     	mls.rm	m1, a1
+80000c5c: c210002b     	mcolunzip.ew	m0, m1
+80000c60: a3b6002b     	mss.rm	m0, a2
+80000c64: a3b680ab     	mss.rm	m1, a3
+80000c68: 8082         	ret
+

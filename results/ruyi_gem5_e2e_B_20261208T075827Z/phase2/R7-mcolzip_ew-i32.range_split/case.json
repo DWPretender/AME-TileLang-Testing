@@ -1,0 +1,75 @@
+{
+ "case_id": "R7-mcolzip_ew-i32.range_split",
+ "instruction": "mcolzip.ew",
+ "spec_section": "\u00a76.29 (p.67)",
+ "operand_contract": "ms1(src+dst), ms2(src+dst)",
+ "dtype": "i32",
+ "index_dtype": "n/a",
+ "shape": "4x4 (N=4, AME_NELEM=16, unit=32)",
+ "layout": "row-major logical square",
+ "input_generation_policy": "directed pattern",
+ "seed": null,
+ "boundary_category": "range_split",
+ "expected_behavior": "ms1[i,2j] = A[i,j]; ms1[i,2j+1] = B[i,j]; ms2[i,2j] = A[i,N/2+j]; ms2[i,2j+1] = B[i,N/2+j] (column zip); row zip: ms1[2i,j] = A[i,j]; ms1[2i+1,j] = B[i,j]; ms2[2i,j] = A[i+N/2,j]; ms2[2i+1,j] = B[i+N/2,j]; every element is copied bit-for-bit in the common datatype representation (NaN payloads and signed zeros preserved)",
+ "oracle_method": "EXACT_BITWISE",
+ "coverpoints": [
+  "CP-ZIP-SRC_SPLIT",
+  "CP-ZIP-DTYPE",
+  "CP-ZIP-DIR_PAIR"
+ ],
+ "legality": "LEGAL",
+ "priority": "P1",
+ "status": "DESIGNED",
+ "family": "zip",
+ "inputs": {
+  "dst0": [
+   257,
+   258,
+   259,
+   260,
+   513,
+   514,
+   515,
+   516,
+   769,
+   770,
+   771,
+   772,
+   1025,
+   1026,
+   1027,
+   1028
+  ],
+  "dst1": [
+   65792,
+   66048,
+   66304,
+   66560,
+   131328,
+   131584,
+   131840,
+   132096,
+   196864,
+   197120,
+   197376,
+   197632,
+   262400,
+   262656,
+   262912,
+   263168
+  ]
+ },
+ "shift": null,
+ "chain": [],
+ "note": "zip (interleave)",
+ "category": "directed",
+ "negative": false,
+ "out_shape": {
+  "n_out": 2,
+  "n_words_out": 16,
+  "order": [
+   "dst0",
+   "dst1"
+  ]
+ }
+}

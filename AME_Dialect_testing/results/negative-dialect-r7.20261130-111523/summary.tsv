@@ -1,0 +1,22 @@
+ID	CATEGORY	OUTCOME	FIRST_REJECT_STAGE	KIND	EXIT	DIAGNOSTIC	PROBE
+CTRL	baseline	ACCEPT	-	-	0	-	/home/dw/AME_Dialect_testing/R7_Manual_AME_Dialect_Probes/mlir/6.025_mcolgather_ew.mlir
+N01	operand_count	DIAG	verify	DIAG	1	N01_two_operands.mlir:28:43: error: expected ','	/home/dw/AME_Dialect_testing/Negative_AME_Dialect_Probes/mlir/N01_two_operands.mlir
+N02	operand_count	DIAG	verify	DIAG	1	N02_four_operands.mlir:28:53: error: expected ':'	/home/dw/AME_Dialect_testing/Negative_AME_Dialect_Probes/mlir/N02_four_operands.mlir
+N03	unknown_op	DIAG	verify	DIAG	1	N03_unknown_op.mlir:28:15: error: custom op 'ame.mcolgather.xy' is unknown	/home/dw/AME_Dialect_testing/Negative_AME_Dialect_Probes/mlir/N03_unknown_op.mlir
+N04	elem_type	ACCEPT	-	OK	0	-	/home/dw/AME_Dialect_testing/Negative_AME_Dialect_Probes/mlir/N04_elem_i64.mlir
+N05	shape	SIGNAL	llc	SIGNAL:SIGABRT	134	LLVM ERROR: ZTT matrix shape does not match the selected xame profile	/home/dw/AME_Dialect_testing/Negative_AME_Dialect_Probes/mlir/N05_shape_8x8.mlir
+N06	shape	SIGNAL	translate	SIGNAL:SIGSEGV	139		/home/dw/AME_Dialect_testing/Negative_AME_Dialect_Probes/mlir/N06_shape_2x2.mlir
+N07	result_type	DIAG	verify	DIAG	1	N07_result_pair.mlir:30:15: error: 'ame.mcolgather.ew' op result #0 must be AME matrix target-extension type, but got '!llvm.struct<(target<"riscv.ztt.matrix", i32, 4, 4>, target<"riscv.ztt.matrix", i32, 4, 4>)>'	/home/dw/AME_Dialect_testing/Negative_AME_Dialect_Probes/mlir/N07_result_pair.mlir
+N08	untyped_load	ACCEPT	-	OK	0	-	/home/dw/AME_Dialect_testing/Negative_AME_Dialect_Probes/mlir/N08_load_untyped.mlir
+N09	scalar_as_matrix	DIAG	verify	DIAG	1	N09_scalar_as_matrix.mlir:24:15: error: 'ame.mcolgather.ew' op operand #2 must be AME matrix target-extension type, but got 'i64'	/home/dw/AME_Dialect_testing/Negative_AME_Dialect_Probes/mlir/N09_scalar_as_matrix.mlir
+N10	descriptor_type	ACCEPT	-	OK	0	-	/home/dw/AME_Dialect_testing/Negative_AME_Dialect_Probes/mlir/N10_msettyp_i32.mlir
+N11	mixed_types	ACCEPT	-	OK	0	-	/home/dw/AME_Dialect_testing/Negative_AME_Dialect_Probes/mlir/N11_mixed_elem_type.mlir
+N12	store_scalar	DIAG	verify	DIAG	1	N12_store_scalar.mlir:31:5: error: 'ame.mss.rm' op operand #0 must be AME matrix target-extension type, but got 'i64'	/home/dw/AME_Dialect_testing/Negative_AME_Dialect_Probes/mlir/N12_store_scalar.mlir
+N13	load_ptr_matrix	DIAG	verify	DIAG	1	N13_load_ptr_is_matrix.mlir:18:12: error: 'ame.mls.rm' op operand #1 must be LLVM pointer in address space 0, but got '!llvm.target<"riscv.ztt.matrix", i32, 4, 4>'	/home/dw/AME_Dialect_testing/Negative_AME_Dialect_Probes/mlir/N13_load_ptr_is_matrix.mlir
+N17	load_ptr_scalar	DIAG	verify	DIAG	1	N17_load_from_scalar.mlir:18:12: error: 'ame.mls.rm' op operand #1 must be LLVM pointer in address space 0, but got 'i64'	/home/dw/AME_Dialect_testing/Negative_AME_Dialect_Probes/mlir/N17_load_from_scalar.mlir
+N18	store_ptr_scalar	DIAG	verify	DIAG	1	N18_store_to_scalar.mlir:31:5: error: 'ame.mss.rm' op operand #1 must be LLVM pointer in address space 0, but got 'i64'	/home/dw/AME_Dialect_testing/Negative_AME_Dialect_Probes/mlir/N18_store_to_scalar.mlir
+N19	pair_as_matrix	DIAG	verify	DIAG	1	N19_pair_used_as_matrix.mlir:24:5: error: 'ame.mss.rm' op operand #0 must be AME matrix target-extension type, but got '!llvm.struct<(target<"riscv.ztt.matrix", i32, 4, 4>, target<"riscv.ztt.matrix", i32, 4, 4>)>'	/home/dw/AME_Dialect_testing/Negative_AME_Dialect_Probes/mlir/N19_pair_used_as_matrix.mlir
+N20	descriptor_value	ACCEPT	-	OK	0	-	/home/dw/AME_Dialect_testing/Negative_AME_Dialect_Probes/mlir/N20_descriptor_zero.mlir
+N21	operand_alias	ACCEPT	-	OK	0	-	/home/dw/AME_Dialect_testing/Negative_AME_Dialect_Probes/mlir/N21_same_value_two_slots.mlir
+N22	scalar_as_matrix	DIAG	verify	DIAG	1	N22_shift_matrix_as_scalar.mlir:29:15: error: 'ame.mcolshift.ew.x' op operand #1 must be 8-bit signless integer or 16-bit signless integer or 32-bit signless integer or 64-bit signless integer, but got '!llvm.target<"riscv.ztt.matrix", i32, 4, 4>'	/home/dw/AME_Dialect_testing/Negative_AME_Dialect_Probes/mlir/N22_shift_matrix_as_scalar.mlir
+N23	operand_count	DIAG	verify	DIAG	1	N23_mcolid_extra_operand.mlir:23:33: error: expected ':'	/home/dw/AME_Dialect_testing/Negative_AME_Dialect_Probes/mlir/N23_mcolid_extra_operand.mlir

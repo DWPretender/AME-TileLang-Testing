@@ -1,0 +1,4 @@
+/home/dw/AME_Dialect_testing/Negative_AME_Dialect_Probes/mlir/N13_load_ptr_is_matrix.mlir:18:12: error: 'ame.mls.rm' op operand #1 must be LLVM pointer in address space 0, but got '!llvm.target<"riscv.ztt.matrix", i32, 4, 4>'
+    %dst = ame.mls.rm %d1, %d0 : (!m, !m) -> !m
+           ^
+/home/dw/AME_Dialect_testing/Negative_AME_Dialect_Probes/mlir/N13_load_ptr_is_matrix.mlir:18:12: note: see current operation: %3 = "ame.mls.rm"(%2, %1) : (!llvm.target<"riscv.ztt.matrix", i32, 4, 4>, !llvm.target<"riscv.ztt.matrix", i32, 4, 4>) -> !llvm.target<"riscv.ztt.matrix", i32, 4, 4>

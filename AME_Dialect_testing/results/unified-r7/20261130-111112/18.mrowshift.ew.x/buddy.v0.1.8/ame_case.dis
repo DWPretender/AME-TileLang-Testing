@@ -1,0 +1,56 @@
+800009c8: dd010113     	addi	sp, sp, -0x230
+800009cc: 22113423     	sd	ra, 0x228(sp)
+800009d0: 22813023     	sd	s0, 0x220(sp)
+800009d4: 20913c23     	sd	s1, 0x218(sp)
+800009d8: 21213823     	sd	s2, 0x210(sp)
+800009dc: 843a         	mv	s0, a4
+800009de: 84b6         	mv	s1, a3
+800009e0: a49006ab     	ame.acquire	a3, zero
+800009e4: 0016f713     	andi	a4, a3, 0x1
+800009e8: cb45         	beqz	a4, 0x80000a98 <.LBB0_2>
+800009ea: 400006b7     	lui	a3, 0x40000
+800009ee: 02068693     	addi	a3, a3, 0x20
+800009f2: 80001073     	csrw	amestatus, zero
+800009f6: a236802b     	msettyp	m0, a3
+800009fa: a385002b     	mls.rm	m0, a0
+800009fe: 800023f3     	csrr	t2, amestatus
+80000a02: a220032b     	mgettyp	t1, m0
+80000a06: 10810293     	addi	t0, sp, 0x108
+80000a0a: 0062a023     	sw	t1, 0x0(t0)
+80000a0e: 11010293     	addi	t0, sp, 0x110
+80000a12: a392802b     	mss.1r	m0, t0
+80000a16: 80039073     	csrw	amestatus, t2
+80000a1a: a236802b     	msettyp	m0, a3
+80000a1e: a385802b     	mls.rm	m0, a1
+80000a22: 800023f3     	csrr	t2, amestatus
+80000a26: a220032b     	mgettyp	t1, m0
+80000a2a: 828a         	mv	t0, sp
+80000a2c: 0062a023     	sw	t1, 0x0(t0)
+80000a30: 00810293     	addi	t0, sp, 0x8
+80000a34: a392802b     	mss.1r	m0, t0
+80000a38: 80039073     	csrw	amestatus, t2
+80000a3c: a23680ab     	msettyp	m1, a3
+80000a40: a38600ab     	mls.rm	m1, a2
+80000a44: 853e         	mv	a0, a5
+80000a46: 85c2         	mv	a1, a6
+80000a48: 8942         	mv	s2, a6
+80000a4a: 066000ef     	jal	0x80000ab0 <ame_before>
+80000a4e: 800023f3     	csrr	t2, amestatus
+80000a52: 10810293     	addi	t0, sp, 0x108
+80000a56: 0002a303     	lw	t1, 0x0(t0)
+80000a5a: a23300ab     	msettyp	m1, t1
+80000a5e: 11010293     	addi	t0, sp, 0x110
+80000a62: a36280ab     	mls.1r	m1, t0
+80000a66: 80039073     	csrw	amestatus, t2
+80000a6a: 800023f3     	csrr	t2, amestatus
+80000a6e: 828a         	mv	t0, sp
+80000a70: 0002a303     	lw	t1, 0x0(t0)
+80000a74: a233012b     	msettyp	m2, t1
+80000a78: 00810293     	addi	t0, sp, 0x8
+80000a7c: a362812b     	mls.1r	m2, t0
+80000a80: 80039073     	csrw	amestatus, t2
+80000a84: 6e2900ab     	mrowshift.ew.x	m1, s2, m2
+80000a88: a3b480ab     	mss.rm	m1, s1
+80000a8c: a3b4002b     	mss.rm	m0, s0
+80000a90: 800026f3     	csrr	a3, amestatus
+80000a94: a4a0002b     	ame.release

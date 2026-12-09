@@ -1,0 +1,19 @@
+80000920: a490072b     	ame.acquire	a4, zero
+80000924: 00177793     	andi	a5, a4, 0x1
+80000928: 02078e63     	beqz	a5, 0x80000964 <ame_case+0x44>
+8000092c: 40000737     	lui	a4, 0x40000
+80000930: 02070713     	addi	a4, a4, 0x20
+80000934: 80001073     	csrw	amestatus, zero
+80000938: a237002b     	msettyp	m0, a4
+8000093c: a385002b     	mls.rm	m0, a0
+80000940: a23700ab     	msettyp	m1, a4
+80000944: a38580ab     	mls.rm	m1, a1
+80000948: 02000513     	li	a0, 0x20
+8000094c: a235012b     	msettyp	m2, a0
+80000950: a386012b     	mls.rm	m2, a2
+80000954: 7620802b     	mrowscatmax.ew	m0, m1, m2
+80000958: a3b6802b     	mss.rm	m0, a3
+8000095c: 80002773     	csrr	a4, amestatus
+80000960: a4a0002b     	ame.release
+80000964: 00070513     	mv	a0, a4
+80000968: 00008067     	ret

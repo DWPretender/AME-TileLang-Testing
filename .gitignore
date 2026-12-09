@@ -37,3 +37,52 @@ docs/_spec_extract/*.fulltext.txt
 results/phase2_runs/**/*.dis
 !results/phase2_runs/**/probe_fn*.dis
 results/phase2_runs/**/_selftest_tmp/
+
+# ============================================================
+# Ruyi 3,580-case gem5 E2E run:
+# exclude reproducible per-case compiler intermediates only.
+# Preserve cases.jsonl, result.json, run_summary.json,
+# provenance.json, stage JSON, MLIR inputs, ruyi.s,
+# probe_ruyi.dis, trace_extract.txt and run.log.
+# ============================================================
+
+/results/ruyi_gem5_e2e_B_20261208T075827Z/**/runtime.s
+/results/ruyi_gem5_e2e_B_20261208T075827Z/**/check.s
+/results/ruyi_gem5_e2e_B_20261208T075827Z/**/main.s
+
+/results/ruyi_gem5_e2e_B_20261208T075827Z/**/runtime.bc
+/results/ruyi_gem5_e2e_B_20261208T075827Z/**/check.bc
+/results/ruyi_gem5_e2e_B_20261208T075827Z/**/main.bc
+
+/results/ruyi_gem5_e2e_B_20261208T075827Z/**/runtime.i
+/results/ruyi_gem5_e2e_B_20261208T075827Z/**/check.i
+/results/ruyi_gem5_e2e_B_20261208T075827Z/**/main.i
+
+/results/ruyi_gem5_e2e_B_20261208T075827Z/**/stage.link.stderr
+/results/ruyi_gem5_e2e_B_20261208T075827Z/**/stage.objdump.stdout
+
+# ============================================================
+# All Ruyi gem5 experiment runs:
+# exclude reproducible compiler intermediates.
+# Preserve cases.jsonl, result.json, run_summary.json,
+# provenance.json, stage JSON, MLIR inputs,
+# ruyi.s, probe_ruyi.dis and experiment summaries.
+# ============================================================
+
+/results/ruyi_gem5_*/**/runtime.s
+/results/ruyi_gem5_*/**/check.s
+/results/ruyi_gem5_*/**/main.s
+
+/results/ruyi_gem5_*/**/runtime.bc
+/results/ruyi_gem5_*/**/check.bc
+/results/ruyi_gem5_*/**/main.bc
+
+/results/ruyi_gem5_*/**/runtime.i
+/results/ruyi_gem5_*/**/check.i
+/results/ruyi_gem5_*/**/main.i
+
+/results/ruyi_gem5_*/**/stage.link.stderr
+/results/ruyi_gem5_*/**/stage.objdump.stdout
+
+# Temporary AME single-run artifacts
+/AME_Dialect_testing/ame/results/ame.*/

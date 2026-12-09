@@ -1,0 +1,13 @@
+
+0000000080000c64 <probe_mrowunzip_ew>:
+80000c64: 40000737     	lui	a4, 0x40000
+80000c68: 02070713     	addi	a4, a4, 0x20
+80000c6c: a237002b     	msettyp	m0, a4
+80000c70: a385002b     	mls.rm	m0, a0
+80000c74: a23700ab     	msettyp	m1, a4
+80000c78: a38580ab     	mls.rm	m1, a1
+80000c7c: c610002b     	mrowunzip.ew	m0, m1
+80000c80: a3b6002b     	mss.rm	m0, a2
+80000c84: a3b680ab     	mss.rm	m1, a3
+80000c88: 8082         	ret
+

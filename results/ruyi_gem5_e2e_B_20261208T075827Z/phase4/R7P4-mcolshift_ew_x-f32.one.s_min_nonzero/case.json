@@ -1,0 +1,73 @@
+{
+ "case_id": "R7P4-mcolshift_ew_x-f32.one.s_min_nonzero",
+ "instruction": "mcolshift.ew.x",
+ "phase": 4,
+ "spec_section": "\u00a76.27 (p.65)",
+ "dtype": "f32",
+ "index_dtype": "n/a",
+ "shape": "4x4 (N=4)",
+ "layout": "row-major logical square",
+ "input_generation_policy": "stress-policy: one",
+ "stress_policy": "one",
+ "stress_policy2": "",
+ "index_policy": "",
+ "seed": 516155074,
+ "boundary_category": "one",
+ "expected_behavior": "Ztt \u00a76.27/6.109: c = low 32 bits of rs1 as signed two's complement; D[i,j] = A[i, j+c] (col) / A[i+c, j] (row) when the source coordinate is in range, else zero(Md[md]) (all-zero bits); no wrap; md fully overwritten",
+ "oracle_method": "EXACT_BITWISE",
+ "legality": "LEGAL",
+ "priority": "P2",
+ "status": "DESIGNED",
+ "family": "shift",
+ "inputs": {
+  "dst": [
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559
+  ],
+  "src": [
+   1065353216,
+   1065353216,
+   1065353216,
+   1065353216,
+   1065353216,
+   1065353216,
+   1065353216,
+   1065353216,
+   1065353216,
+   1065353216,
+   1065353216,
+   1065353216,
+   1065353216,
+   1065353216,
+   1065353216,
+   1065353216
+  ]
+ },
+ "shift": 1,
+ "chain": [],
+ "note": "rs1 = 1 (0x1); c = low32 signed = 1",
+ "category": "stress",
+ "negative": false,
+ "coverpoints": [],
+ "out_shape": {
+  "n_out": 1,
+  "n_words_out": 16,
+  "order": [
+   "src"
+  ]
+ }
+}

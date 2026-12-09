@@ -1,0 +1,44 @@
+Artifacts: /home/dw/AME_Dialect_testing/ame/results/r7-ame-variations.20261126-044736/cases/ame.Cl9WND
+@llvm.riscv.ztt.ame.acquire.i64
+@llvm.riscv.ztt.ame.release
+@llvm.riscv.ztt.mls.rm.triscv.ztt.matrix
+@llvm.riscv.ztt.mrowzip.ew.triscv.ztt.matrix
+@llvm.riscv.ztt.msettyp.triscv.ztt.matrix
+@llvm.riscv.ztt.mss.rm.triscv.ztt.matrix
+LLVM (http://llvm.org/):
+  LLVM version 24.0.0git
+clang version 24.0.0git (https://github.com/RuyiAI-Stack/llvm-project.git 4c96d4ccc681202e1c845f5b65b73fc12c3e9d89)
+0x800009e4
+/home/dw/AME_gem5-ztt/build/RISCV/gem5.opt -d /home/dw/AME_Dialect_testing/ame/results/r7-ame-variations.20261126-044736/cases/ame.Cl9WND/m5out --debug-flags=Exec --debug-file=exec.log /home/dw/AME_gem5-ztt/example/ame_config.py --cpu minor --mem-size 128MiB --cmd /home/dw/AME_Dialect_testing/ame/results/r7-ame-variations.20261126-044736/cases/ame.Cl9WND/program.elf 
+Global frequency set at 1000000000000 ticks per second
+warn: No dot file generated. Please install pydot to generate the dot file and pdf.
+src/mem/dram_interface.cc:691: warn: DRAM device capacity (8192 Mbytes) does not match the address range assigned (128 Mbytes)
+src/arch/generic/semihosting.cc:130: info: Semihosting: Shifting elapsed ticks by 8 bits.
+warn: RISC-V profile RVA23S64 has mandatory extensions not implemented/reportable by this gem5 configuration: H, Za64rs, Zawrs, Zcmop, Ziccamoa, Ziccif, Zicclsm, Ziccrse, Zihintntl, Zimop, Zkt, Zvbb, Zvkt, Sha, Shgatpa, Shtvala, Shvsatpa, Shvstvala, Ss1p13, Ssccptr, Sscofpmf, Ssnpm, Ssstateen, Sstc, Supm, Svade, Svinval, Svpbmt
+src/arch/riscv/isa.cc:347: info: RISC-V vector extension enabled, VLEN = 256 bits, ELEN = 64 bits
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/dev/serial/terminal.cc:174: warn: Sockets disabled, not accepting terminal connections
+src/base/remote_gdb.cc:418: warn: Sockets disabled, not accepting gdb connections
+gem5 Simulator System.  https://www.gem5.org
+gem5 is copyrighted software; use the --copyright option for details.
+
+gem5 version 25.1.1.1-dev
+gem5 compiled Nov 18 2026 03:44:44
+gem5 started Nov 26 2026 04:47:56
+gem5 executing on tilelang, pid 4084323
+command line: /home/dw/AME_gem5-ztt/build/RISCV/gem5.opt -d /home/dw/AME_Dialect_testing/ame/results/r7-ame-variations.20261126-044736/cases/ame.Cl9WND/m5out --debug-flags=Exec --debug-file=exec.log /home/dw/AME_gem5-ztt/example/ame_config.py --cpu minor --mem-size 128MiB --cmd /home/dw/AME_Dialect_testing/ame/results/r7-ame-variations.20261126-044736/cases/ame.Cl9WND/program.elf
+
+info: Standard input is not a terminal, disabling listeners.
+N=4 UDS=32 owner=0 MS=1
+src/dev/isa_fake.cc:59: warn: Device system.membus.badaddr_responder accessed by read to address 0x18 size=8. Access message: warn
+ACTUAL amestatus 0x0
+ACTUAL amestatus 0x0
+ACTUAL m0 0x00000065 0x00000066 0x00000067 0x00000068 0x000001f5 0x000001f6 0x000001f7 0x000001f8 0x000000c9 0x000000ca 0x000000cb 0x000000cc 0x00000259 0x0000025a 0x0000025b 0x0000025c
+ACTUAL m1 0x0000012d 0x0000012e 0x0000012f 0x00000130 0x000002bd 0x000002be 0x000002bf 0x000002c0 0x00000191 0x00000192 0x00000193 0x00000194 0x00000321 0x00000322 0x00000323 0x00000324
+PASS case
+gem5 exit: semi:ADP_Stopped_ApplicationExit at tick 297155000
+Target address: 0x800009e4
+69164000: system.cpu: T0 : 0x800009e4 @ame_case+40    : ztt_mrowzip_ew             : Matrix :  D={[2d010000_2e010000_2f010000_30010000],[bd020000_be020000_bf020000_c0020000],[91010000_92010000_93010000_94010000],[21030000_22030000_23030000_24030000],[00000000_00000000_00000000_00000000],[00000000_00000000_00000000_00000000],[00000000_00000000_00000000_00000000],[00000000_00000000_00000000_00000000],[00000000_00000000_00000000_00000000],[00000000_00000000_00000000_00000000],[00000000_00000000_00000000_00000000],[00000000_00000000_00000000_00000000],[00000000_00000000_00000000_00000000],[00000000_00000000_00000000_00000000],[00000000_00000000_00000000_00000000],[00000000_00000000_00000000_00000000],}
+gem5_exit=0
+case_exit=0

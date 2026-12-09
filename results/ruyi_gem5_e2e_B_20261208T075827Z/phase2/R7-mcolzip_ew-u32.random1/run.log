@@ -1,0 +1,33 @@
+$ /home/dw/AME_gem5-ztt/build/RISCV/gem5.opt -d /home/dw/AME_Dialect_verification_v2/results/ruyi_gem5_e2e_B_20261208T075827Z/phase2/R7-mcolzip_ew-u32.random1/m5out --debug-flags=Exec --debug-file=exec.log /home/dw/AME_gem5-ztt/example/ame_config.py --cpu minor --mem-size 128MiB --cmd /home/dw/AME_Dialect_verification_v2/results/ruyi_gem5_e2e_B_20261208T075827Z/phase2/R7-mcolzip_ew-u32.random1/probe_ruyi.elf
+
+Global frequency set at 1000000000000 ticks per second
+gem5 Simulator System.  https://www.gem5.org
+gem5 is copyrighted software; use the --copyright option for details.
+
+gem5 version 25.1.1.1-dev
+gem5 compiled Nov 18 2026 03:44:44
+gem5 started Dec  8 2026 07:59:01
+gem5 executing on tilelang, pid 205626
+command line: /home/dw/AME_gem5-ztt/build/RISCV/gem5.opt -d /home/dw/AME_Dialect_verification_v2/results/ruyi_gem5_e2e_B_20261208T075827Z/phase2/R7-mcolzip_ew-u32.random1/m5out --debug-flags=Exec --debug-file=exec.log /home/dw/AME_gem5-ztt/example/ame_config.py --cpu minor --mem-size 128MiB --cmd /home/dw/AME_Dialect_verification_v2/results/ruyi_gem5_e2e_B_20261208T075827Z/phase2/R7-mcolzip_ew-u32.random1/probe_ruyi.elf
+
+info: Standard input is not a terminal, disabling listeners.
+N=4 UDS=32 owner=0 MS=1
+ACQUIRE owner=0x0000000000000001
+AMESTATUS=0x0000000000000000
+AMEOWN_AFTER=0x0000000000000000
+RELEASE_DONE
+OUT0=f152d48a,9935a218,835683b7,8913f5a0,54a8fd01,d9980bba,a2c2cbea,be2c2f9d,19b6c90f,89a24429,3c95ec88,c2e9c2a6,3914bbca,11f6e40f,b4700ad2,00813b42,
+OUT1=4378ec4e,af40591d,62d28cd9,7a6eef6f,3fd161ad,cb4da85c,c33d9a21,b5ee2502,8f683f43,790eca03,a0c740f4,a49b2a65,cbc72f91,ae20ff7e,a07ce2d4,d916d05c,
+IN_DST0=f152d48a,835683b7,4378ec4e,62d28cd9,54a8fd01,a2c2cbea,3fd161ad,c33d9a21,19b6c90f,3c95ec88,8f683f43,a0c740f4,3914bbca,b4700ad2,cbc72f91,a07ce2d4,
+IN_DST1=9935a218,8913f5a0,af40591d,7a6eef6f,d9980bba,be2c2f9d,cb4da85c,b5ee2502,89a24429,c2e9c2a6,790eca03,a49b2a65,11f6e40f,00813b42,ae20ff7e,d916d05c,
+gem5 exit: semi:ADP_Stopped_ApplicationExit at tick 493118000
+warn: No dot file generated. Please install pydot to generate the dot file and pdf.
+src/mem/dram_interface.cc:691: warn: DRAM device capacity (8192 Mbytes) does not match the address range assigned (128 Mbytes)
+src/arch/generic/semihosting.cc:130: info: Semihosting: Shifting elapsed ticks by 8 bits.
+warn: RISC-V profile RVA23S64 has mandatory extensions not implemented/reportable by this gem5 configuration: H, Za64rs, Zawrs, Zcmop, Ziccamoa, Ziccif, Zicclsm, Ziccrse, Zihintntl, Zimop, Zkt, Zvbb, Zvkt, Sha, Shgatpa, Shtvala, Shvsatpa, Shvstvala, Ss1p13, Ssccptr, Sscofpmf, Ssnpm, Ssstateen, Sstc, Supm, Svade, Svinval, Svpbmt
+src/arch/riscv/isa.cc:347: info: RISC-V vector extension enabled, VLEN = 256 bits, ELEN = 64 bits
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/dev/serial/terminal.cc:174: warn: Sockets disabled, not accepting terminal connections
+src/base/remote_gdb.cc:418: warn: Sockets disabled, not accepting gdb connections
+src/dev/isa_fake.cc:59: warn: Device system.membus.badaddr_responder accessed by read to address 0x18 size=8. Access message: warn

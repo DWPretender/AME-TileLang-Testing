@@ -1,0 +1,4 @@
+/home/dw/AME_Dialect_testing/Negative_AME_Dialect_Probes/mlir/N19_pair_used_as_matrix.mlir:24:5: error: 'ame.mss.rm' op operand #0 must be AME matrix target-extension type, but got '!llvm.struct<(target<"riscv.ztt.matrix", i32, 4, 4>, target<"riscv.ztt.matrix", i32, 4, 4>)>'
+    ame.mss.rm %result, %out0_ptr : (!pair, !llvm.ptr) -> ()
+    ^
+/home/dw/AME_Dialect_testing/Negative_AME_Dialect_Probes/mlir/N19_pair_used_as_matrix.mlir:24:5: note: see current operation: "ame.mss.rm"(%7, %arg2) : (!llvm.struct<(target<"riscv.ztt.matrix", i32, 4, 4>, target<"riscv.ztt.matrix", i32, 4, 4>)>, !llvm.ptr) -> ()

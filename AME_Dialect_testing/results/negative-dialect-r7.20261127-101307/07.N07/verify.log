@@ -1,0 +1,4 @@
+/home/dw/AME_Dialect_testing/Negative_AME_Dialect_Probes/mlir/N07_result_pair.mlir:30:15: error: 'ame.mcolgather.ew' op result #0 must be AME matrix target-extension type, but got '!llvm.struct<(target<"riscv.ztt.matrix", i32, 4, 4>, target<"riscv.ztt.matrix", i32, 4, 4>)>'
+    %result = ame.mcolgather.ew %dst, %src, %indices :
+              ^
+/home/dw/AME_Dialect_testing/Negative_AME_Dialect_Probes/mlir/N07_result_pair.mlir:30:15: note: see current operation: %10 = "ame.mcolgather.ew"(%3, %6, %9) : (!llvm.target<"riscv.ztt.matrix", i32, 4, 4>, !llvm.target<"riscv.ztt.matrix", i32, 4, 4>, !llvm.target<"riscv.ztt.matrix", i32, 4, 4>) -> !llvm.struct<(target<"riscv.ztt.matrix", i32, 4, 4>, target<"riscv.ztt.matrix", i32, 4, 4>)>

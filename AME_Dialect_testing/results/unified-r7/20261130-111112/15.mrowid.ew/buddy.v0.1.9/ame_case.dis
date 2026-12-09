@@ -1,0 +1,12 @@
+80000900: a490062b     	ame.acquire	a2, zero
+80000904: 00167693     	andi	a3, a2, 0x1
+80000908: c29d         	beqz	a3, 0x8000092e <.LBB0_2>
+8000090a: 40000637     	lui	a2, 0x40000
+8000090e: 02060613     	addi	a2, a2, 0x20
+80000912: 80001073     	csrw	amestatus, zero
+80000916: a236002b     	msettyp	m0, a2
+8000091a: a385002b     	mls.rm	m0, a0
+8000091e: a601802b     	mrowid.ew	m0
+80000922: a3b5802b     	mss.rm	m0, a1
+80000926: 80002673     	csrr	a2, amestatus
+8000092a: a4a0002b     	ame.release

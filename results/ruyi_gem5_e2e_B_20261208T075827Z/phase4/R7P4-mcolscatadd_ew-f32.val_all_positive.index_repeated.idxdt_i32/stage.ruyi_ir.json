@@ -1,0 +1,27 @@
+{
+ "stage": "ruyi_ir",
+ "argv": [
+  "/home/dw/AME_Dialect_env/ruyi-xame/build/bin/clang",
+  "--target=riscv64-unknown-elf",
+  "-march=rv64gc_xame",
+  "-Xclang",
+  "-target-feature",
+  "-Xclang",
+  "+xame-gem5",
+  "-mabi=lp64d",
+  "-mcmodel=medany",
+  "-O2",
+  "-Wno-override-module",
+  "-x",
+  "ir",
+  "-S",
+  "/home/dw/AME_Dialect_verification_v2/results/r7-e2e-20261208T041023Z/phase4/R7P4-mcolscatadd_ew-f32.val_all_positive.index_repeated.idxdt_i32/buddy.ll",
+  "-o",
+  "/home/dw/AME_Dialect_verification_v2/results/ruyi_gem5_e2e_B_20261208T075827Z/phase4/R7P4-mcolscatadd_ew-f32.val_all_positive.index_repeated.idxdt_i32/ruyi.s"
+ ],
+ "cwd": "/home/dw/AME_Dialect_verification_v2/results/ruyi_gem5_e2e_B_20261208T075827Z/phase4/R7P4-mcolscatadd_ew-f32.val_all_positive.index_repeated.idxdt_i32",
+ "timeout_s": 120,
+ "returncode": 0,
+ "stdout_bytes": 0,
+ "stderr_bytes": 0
+}

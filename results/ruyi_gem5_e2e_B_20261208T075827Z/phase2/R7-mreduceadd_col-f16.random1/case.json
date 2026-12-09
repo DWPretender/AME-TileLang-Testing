@@ -1,0 +1,76 @@
+{
+ "case_id": "R7-mreduceadd_col-f16.random1",
+ "instruction": "mreduceadd.col",
+ "spec_section": "\u00a76.100 (p.138)",
+ "operand_contract": "md, ms1",
+ "dtype": "f16",
+ "index_dtype": "n/a",
+ "shape": "4x4 (N=4, AME_NELEM=16, unit=32)",
+ "layout": "row-major logical square; packed x2 (16-bit elements)",
+ "input_generation_policy": "constraint-based random (seeded; final bytes saved)",
+ "seed": 2026123001,
+ "boundary_category": "random small integers (exact sums)",
+ "expected_behavior": "D[:,j] = sum over the column of A_D (ms1 converted to Md[md]); result broadcast to every row of that column; integer: first element initialises, remaining consumed in ascending index order, wrap mod 2^32; FP: implementation-defined association tree, each node rounded to Md[md], NO semantic-zero term ([-0]*4 -> -0)",
+ "oracle_method": "FP_ASSOC_SET",
+ "coverpoints": [
+  "CP-REDUCE-PER_LINE_DIFF",
+  "CP-REDUCE-DTYPE",
+  "CP-REDUCE-DIR_PAIR",
+  "CP-REDUCE-FP_ORDER_INDEP",
+  "CP-REDUCE-PACKED_SQ1"
+ ],
+ "legality": "LEGAL",
+ "priority": "P1",
+ "status": "DESIGNED",
+ "family": "reduce",
+ "inputs": {
+  "dst": [
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559
+  ],
+  "src": [
+   1207976448,
+   1275084800,
+   19456,
+   939542272,
+   1006649856,
+   1191233280,
+   872432128,
+   3087022080,
+   939541760,
+   1207972864,
+   1140901632,
+   3305129728,
+   3254799360,
+   1157677056,
+   3305160704,
+   3087021056
+  ]
+ },
+ "shift": null,
+ "chain": [],
+ "note": "",
+ "category": "random",
+ "negative": false,
+ "out_shape": {
+  "n_out": 1,
+  "n_words_out": 16,
+  "order": [
+   "src"
+  ]
+ }
+}

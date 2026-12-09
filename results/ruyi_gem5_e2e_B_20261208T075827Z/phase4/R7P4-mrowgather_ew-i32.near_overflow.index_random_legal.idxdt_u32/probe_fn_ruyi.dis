@@ -1,0 +1,15 @@
+
+0000000080000b9e <probe_mrowgather_ew>:
+80000b9e: 400006b7     	lui	a3, 0x40000
+80000ba2: 02068693     	addi	a3, a3, 0x20
+80000ba6: a236802b     	msettyp	m0, a3
+80000baa: a386002b     	mls.rm	m0, a2
+80000bae: a23680ab     	msettyp	m1, a3
+80000bb2: a38500ab     	mls.rm	m1, a0
+80000bb6: 02000513     	li	a0, 0x20
+80000bba: a235012b     	msettyp	m2, a0
+80000bbe: a385812b     	mls.rm	m2, a1
+80000bc2: 6c20802b     	mrowgather.ew	m0, m1, m2
+80000bc6: a3b6002b     	mss.rm	m0, a2
+80000bca: 8082         	ret
+

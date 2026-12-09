@@ -1,0 +1,16 @@
+
+0000000080000e36 <probe_mrowunzip_ew>:
+80000e36: 40000837     	lui	a6, 0x40000
+80000e3a: 02080813     	addi	a6, a6, 0x20
+80000e3e: a238002b     	msettyp	m0, a6
+80000e42: a385002b     	mls.rm	m0, a0
+80000e46: a23800ab     	msettyp	m1, a6
+80000e4a: a38580ab     	mls.rm	m1, a1
+80000e4e: c610002b     	mrowunzip.ew	m0, m1
+80000e52: a3b6002b     	mss.rm	m0, a2
+80000e56: a3b680ab     	mss.rm	m1, a3
+80000e5a: 7010002b     	mrowzip.ew	m0, m1
+80000e5e: a3b7002b     	mss.rm	m0, a4
+80000e62: a3b780ab     	mss.rm	m1, a5
+80000e66: 8082         	ret
+

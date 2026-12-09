@@ -1,0 +1,77 @@
+{
+ "case_id": "R7-mrowzip_ew-f32.rt_zu",
+ "instruction": "mrowzip.ew",
+ "spec_section": "\u00a76.111 (p.149)",
+ "operand_contract": "ms1(src+dst), ms2(src+dst)",
+ "dtype": "f32",
+ "index_dtype": "n/a",
+ "shape": "4x4 (N=4, AME_NELEM=16, unit=32)",
+ "layout": "row-major logical square",
+ "input_generation_policy": "directed pattern",
+ "seed": null,
+ "boundary_category": "round-trip mrowzip.ew then mrowunzip.ew",
+ "expected_behavior": "after mrowzip.ew followed by mrowunzip.ew the two squares equal the ORIGINAL inputs (A, B) bit-for-bit",
+ "oracle_method": "EXACT_BITWISE",
+ "coverpoints": [
+  "CP-ZIP-RT_ZIP_UNZIP",
+  "CP-ZIP-SRC_SPLIT",
+  "CP-ZIP-DTYPE"
+ ],
+ "legality": "LEGAL",
+ "priority": "P1",
+ "status": "DESIGNED",
+ "family": "zip",
+ "inputs": {
+  "dst0": [
+   1065353216,
+   1073741824,
+   1077936128,
+   1082130432,
+   1084227584,
+   1086324736,
+   1088421888,
+   1090519040,
+   1091567616,
+   1092616192,
+   1093664768,
+   1094713344,
+   1095761920,
+   1096810496,
+   1097859072,
+   1098907648
+  ],
+  "dst1": [
+   3267887104,
+   3268018176,
+   3268149248,
+   3268280320,
+   3268411392,
+   3268542464,
+   3268673536,
+   3268804608,
+   3268935680,
+   3269066752,
+   3269197824,
+   3269328896,
+   3269459968,
+   3269591040,
+   3269722112,
+   3269853184
+  ]
+ },
+ "shift": null,
+ "chain": [
+  "mrowunzip.ew"
+ ],
+ "note": "",
+ "category": "directed",
+ "negative": false,
+ "out_shape": {
+  "n_out": 4,
+  "n_words_out": 16,
+  "order": [
+   "dst0",
+   "dst1"
+  ]
+ }
+}

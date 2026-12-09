@@ -1,0 +1,122 @@
+{
+ "admission_B_satisfied": true,
+ "all_pass": true,
+ "case_id": "R7P4-mcolshift_ew_x-f32.mixed_extremes.s_out",
+ "checks": {
+  "T1_driver_identity": true,
+  "T2_source_identity": true,
+  "T3_object_custody": true,
+  "T4_linker_inputs_exact": true,
+  "T5_code_reproducible": true,
+  "T6_probe_from_shared_ir": true,
+  "T7_elf_arch_pure_xame": true,
+  "T8a_dut_in_static_disasm": true,
+  "T8b_dut_executed_once": true,
+  "T8c_dut_pc_matches_static": true,
+  "T9_not_buddy_elf": true
+ },
+ "config": "B",
+ "config_name": "FULL_NEW_RUYI_XAME",
+ "detail": {
+  "buddy_elf_sha256_same_case": "b3c7b720acba463f0e15e2e3795e94a6fbf321ff84bdecb2f4cd03e065788c93",
+  "dut_static_pcs": [
+   "0x80000a80"
+  ],
+  "dut_trace_pcs": [
+   "0x80000a80"
+  ],
+  "elf_arch_attr": "rv64i2p1_m2p0_a2p1_f2p2_d2p2_c2p0_zicsr2p0_zifencei2p0_zmmul1p0_zaamo1p0_zalrsc1p0_zca1p0_zcd1p0_xame0p6",
+  "elf_sha256": "32c2e698b086e34820b284c0c0c5e172da41ac1dcde5f8d287c0ed151534c12f",
+  "glue_rebuild": {
+   "check.o": {
+    "differing_sections": [],
+    "driver_returncode": 0,
+    "identical_sections": 6,
+    "sections_kept": 6,
+    "sections_rebuilt": 6,
+    "source": "/home/dw/AME_Dialect_verification_v2/tests/dtype/stress_v1/cases/gather_id_shift/R7P4-mcolshift_ew_x-f32.mixed_extremes.s_out/check.c"
+   },
+   "crt0.o": {
+    "differing_sections": [],
+    "driver_returncode": 0,
+    "identical_sections": 1,
+    "sections_kept": 1,
+    "sections_rebuilt": 1,
+    "source": "/home/dw/AME_gem5-ztt/example/common/crt0.S"
+   },
+   "main.o": {
+    "differing_sections": [],
+    "driver_returncode": 0,
+    "identical_sections": 4,
+    "sections_kept": 4,
+    "sections_rebuilt": 4,
+    "source": "/home/dw/AME_Dialect_testing/isa/main.c"
+   },
+   "runtime.o": {
+    "differing_sections": [],
+    "driver_returncode": 0,
+    "identical_sections": 17,
+    "sections_kept": 17,
+    "sections_rebuilt": 17,
+    "source": "/home/dw/AME_gem5-ztt/example/common/runtime.c"
+   },
+   "trap.o": {
+    "differing_sections": [],
+    "driver_returncode": 0,
+    "identical_sections": 1,
+    "sections_kept": 1,
+    "sections_rebuilt": 1,
+    "source": "/home/dw/AME_Dialect_testing/isa/trap.S"
+   }
+  },
+  "glue_sources_recorded": 8,
+  "ld_lld": "/home/dw/AME_Dialect_env/ruyi-xame/build/bin/ld.lld",
+  "ld_lld_inputs": [
+   "crt0.o",
+   "runtime.o",
+   "main.o",
+   "trap.o",
+   "check.o",
+   "ruyi.o"
+  ],
+  "objects": {
+   "check.o": {
+    "ok": true,
+    "recorded": "aa0ca231ffb63237753f487d3d20262be9c5c6a15554dace950a67852ec98755",
+    "sha256": "aa0ca231ffb63237753f487d3d20262be9c5c6a15554dace950a67852ec98755"
+   },
+   "crt0.o": {
+    "ok": true,
+    "recorded": "8b26c87c04f5c21a1c699a04b6c969cbda2d38132566a877140f39576af1a423",
+    "sha256": "8b26c87c04f5c21a1c699a04b6c969cbda2d38132566a877140f39576af1a423"
+   },
+   "main.o": {
+    "ok": true,
+    "recorded": "d920eadb17aeb59fefd8df55d26ca099da2508c41f28605a7ed7ec5f2a9a226d",
+    "sha256": "d920eadb17aeb59fefd8df55d26ca099da2508c41f28605a7ed7ec5f2a9a226d"
+   },
+   "runtime.o": {
+    "ok": true,
+    "recorded": "8e177aefaaf77304ccee1875d8ef8f35977bcf20afd71b958dd8069578c9ee12",
+    "sha256": "8e177aefaaf77304ccee1875d8ef8f35977bcf20afd71b958dd8069578c9ee12"
+   },
+   "ruyi.o": {
+    "ok": true,
+    "recorded": "1da941ab1d596e5d3be3b0d5dfa967d8db72b79513559fff7caf88fb957aeca6",
+    "sha256": "1da941ab1d596e5d3be3b0d5dfa967d8db72b79513559fff7caf88fb957aeca6"
+   },
+   "trap.o": {
+    "ok": true,
+    "recorded": "a57d23f914de3683e7534d8519ab15a418dc90598e33d054b2f8ca833ce67ae3",
+    "sha256": "a57d23f914de3683e7534d8519ab15a418dc90598e33d054b2f8ca833ce67ae3"
+   }
+  },
+  "probe": {
+   "llvm_ir_sha256": "8616b92fba44a63ae557cd29b88102453072adf3ac6d64393ffd311bab73f307",
+   "object_sha256": "1da941ab1d596e5d3be3b0d5dfa967d8db72b79513559fff7caf88fb957aeca6",
+   "rebuilt_sha256": "1da941ab1d596e5d3be3b0d5dfa967d8db72b79513559fff7caf88fb957aeca6"
+  },
+  "probe_object_arch_attr": "rv64i2p1_m2p0_a2p1_f2p2_d2p2_c2p0_zicsr2p0_zifencei2p0_zmmul1p0_zaamo1p0_zalrsc1p0_zca1p0_zcd1p0_xame0p6"
+ },
+ "failed_checks": []
+}

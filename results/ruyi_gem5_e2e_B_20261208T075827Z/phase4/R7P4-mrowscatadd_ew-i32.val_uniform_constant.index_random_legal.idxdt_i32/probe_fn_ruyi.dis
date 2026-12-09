@@ -1,0 +1,14 @@
+
+0000000080000caa <probe_mrowscatadd_ew>:
+80000caa: 40000737     	lui	a4, 0x40000
+80000cae: 02070713     	addi	a4, a4, 0x20
+80000cb2: a237002b     	msettyp	m0, a4
+80000cb6: a385002b     	mls.rm	m0, a0
+80000cba: a23700ab     	msettyp	m1, a4
+80000cbe: a38580ab     	mls.rm	m1, a1
+80000cc2: a237012b     	msettyp	m2, a4
+80000cc6: a386012b     	mls.rm	m2, a2
+80000cca: 7220802b     	mrowscatadd.ew	m0, m1, m2
+80000cce: a3b6802b     	mss.rm	m0, a3
+80000cd2: 8082         	ret
+

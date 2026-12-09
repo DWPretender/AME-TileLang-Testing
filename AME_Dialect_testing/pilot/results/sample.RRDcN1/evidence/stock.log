@@ -1,0 +1,36 @@
+'+buddyext' is not a recognized feature for this target (ignoring feature)
+'+buddyext' is not a recognized feature for this target (ignoring feature)
+'+buddyext' is not a recognized feature for this target (ignoring feature)
+LLVM ERROR: Cannot select: intrinsic %llvm.riscv.buddy.mma.w.mm
+PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.
+Stack dump:
+0.	Program arguments: /home/dw/AME_Dialect_env/buddy-v0.1.4/bin/buddy-llc /home/dw/AME_Dialect_testing/pilot/results/sample.RRDcN1/evidence/buddy.ll -filetype=asm -mtriple=riscv64 -target-abi=lp64d -mattr=+m,+v,+buddyext -o /home/dw/AME_Dialect_testing/pilot/results/sample.RRDcN1/evidence/stock.s
+1.	Running pass 'Function Pass Manager' on module '/home/dw/AME_Dialect_testing/pilot/results/sample.RRDcN1/evidence/buddy.ll'.
+2.	Running pass 'RISC-V DAG->DAG Pattern Instruction Selection' on function '@ame_case'
+ #0 0x00000000007ea0aa llvm::sys::PrintStackTrace(llvm::raw_ostream&, int) (/home/dw/AME_Dialect_env/buddy-v0.1.4/bin/buddy-llc+0x7ea0aa)
+ #1 0x00000000007e6d86 SignalHandler(int, siginfo_t*, void*) Signals.cpp:0:0
+ #2 0x00007c99f1845cb0 (/usr/lib/x86_64-linux-gnu/libc.so.6+0x45cb0)
+ #3 0x00007c99f18a616c pthread_kill (/usr/lib/x86_64-linux-gnu/libc.so.6+0xa616c)
+ #4 0x00007c99f1845b7e raise (/usr/lib/x86_64-linux-gnu/libc.so.6+0x45b7e)
+ #5 0x00007c99f18288ec abort (/usr/lib/x86_64-linux-gnu/libc.so.6+0x288ec)
+ #6 0x00000000007234cb llvm::report_fatal_error(llvm::Twine const&, bool) (.cold) ErrorHandling.cpp:0:0
+ #7 0x00000000022756d9 llvm::SelectionDAGISel::CannotYetSelect(llvm::SDNode*) (/home/dw/AME_Dialect_env/buddy-v0.1.4/bin/buddy-llc+0x22756d9)
+ #8 0x000000000227c9f2 llvm::SelectionDAGISel::SelectCodeCommon(llvm::SDNode*, unsigned char const*, unsigned int, unsigned char const*) (/home/dw/AME_Dialect_env/buddy-v0.1.4/bin/buddy-llc+0x227c9f2)
+ #9 0x0000000000a91a4e llvm::RISCVDAGToDAGISel::Select(llvm::SDNode*) (/home/dw/AME_Dialect_env/buddy-v0.1.4/bin/buddy-llc+0xa91a4e)
+#10 0x0000000002273cc9 llvm::SelectionDAGISel::DoInstructionSelection() (/home/dw/AME_Dialect_env/buddy-v0.1.4/bin/buddy-llc+0x2273cc9)
+#11 0x0000000002281975 llvm::SelectionDAGISel::CodeGenAndEmitDAG() (/home/dw/AME_Dialect_env/buddy-v0.1.4/bin/buddy-llc+0x2281975)
+#12 0x0000000002283c90 llvm::SelectionDAGISel::SelectAllBasicBlocks(llvm::Function const&) (/home/dw/AME_Dialect_env/buddy-v0.1.4/bin/buddy-llc+0x2283c90)
+#13 0x0000000002285712 llvm::SelectionDAGISel::runOnMachineFunction(llvm::MachineFunction&) (/home/dw/AME_Dialect_env/buddy-v0.1.4/bin/buddy-llc+0x2285712)
+#14 0x00000000022738e9 llvm::SelectionDAGISelLegacy::runOnMachineFunction(llvm::MachineFunction&) (/home/dw/AME_Dialect_env/buddy-v0.1.4/bin/buddy-llc+0x22738e9)
+#15 0x00000000025ec293 llvm::MachineFunctionPass::runOnFunction(llvm::Function&) (/home/dw/AME_Dialect_env/buddy-v0.1.4/bin/buddy-llc+0x25ec293)
+#16 0x0000000003ea62a9 llvm::FPPassManager::runOnFunction(llvm::Function&) (/home/dw/AME_Dialect_env/buddy-v0.1.4/bin/buddy-llc+0x3ea62a9)
+#17 0x0000000003ea66fc llvm::FPPassManager::runOnModule(llvm::Module&) (/home/dw/AME_Dialect_env/buddy-v0.1.4/bin/buddy-llc+0x3ea66fc)
+#18 0x0000000003ea728e (anonymous namespace)::MPPassManager::runOnModule(llvm::Module&) LegacyPassManager.cpp:0:0
+#19 0x0000000003ea7bbc llvm::legacy::PassManagerImpl::run(llvm::Module&) (/home/dw/AME_Dialect_env/buddy-v0.1.4/bin/buddy-llc+0x3ea7bbc)
+#20 0x00000000008a18de compileModule(char**, llvm::SmallVectorImpl<llvm::PassPlugin>&, llvm::LLVMContext&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>&) llcdriver.cpp:0:0
+#21 0x00000000008a297b llcMain (/home/dw/AME_Dialect_env/buddy-v0.1.4/bin/buddy-llc+0x8a297b)
+#22 0x0000000000778ebb main (/home/dw/AME_Dialect_env/buddy-v0.1.4/bin/buddy-llc+0x778ebb)
+#23 0x00007c99f182a601 (/usr/lib/x86_64-linux-gnu/libc.so.6+0x2a601)
+#24 0x00007c99f182a718 __libc_start_main (/usr/lib/x86_64-linux-gnu/libc.so.6+0x2a718)
+#25 0x00000000007c6d3e _start (/home/dw/AME_Dialect_env/buddy-v0.1.4/bin/buddy-llc+0x7c6d3e)
+stock_exit=134

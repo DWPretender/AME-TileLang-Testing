@@ -1,0 +1,4 @@
+/home/dw/AME_Dialect_testing/Negative_AME_Dialect_Probes/mlir/N22_shift_matrix_as_scalar.mlir:29:15: error: 'ame.mcolshift.ew.x' op operand #1 must be 8-bit signless integer or 16-bit signless integer or 32-bit signless integer or 64-bit signless integer, but got '!llvm.target<"riscv.ztt.matrix", i32, 4, 4>'
+    %result = ame.mcolshift.ew.x %dst, %idx, %src :
+              ^
+/home/dw/AME_Dialect_testing/Negative_AME_Dialect_Probes/mlir/N22_shift_matrix_as_scalar.mlir:29:15: note: see current operation: %10 = "ame.mcolshift.ew.x"(%3, %9, %6) : (!llvm.target<"riscv.ztt.matrix", i32, 4, 4>, !llvm.target<"riscv.ztt.matrix", i32, 4, 4>, !llvm.target<"riscv.ztt.matrix", i32, 4, 4>) -> !llvm.target<"riscv.ztt.matrix", i32, 4, 4>

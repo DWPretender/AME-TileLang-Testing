@@ -1,0 +1,270 @@
+
+Discarded input sections
+
+ .text          0x0000000000000000        0x0 /tmp/cck1qWpD.o
+ .data          0x0000000000000000        0x0 /tmp/cck1qWpD.o
+ .bss           0x0000000000000000        0x0 /tmp/cck1qWpD.o
+ .text          0x0000000000000000        0x0 /tmp/ccK8gZgX.o
+ .data          0x0000000000000000        0x0 /tmp/ccK8gZgX.o
+ .bss           0x0000000000000000        0x0 /tmp/ccK8gZgX.o
+ .text.memcpy   0x0000000000000000       0x18 /tmp/ccK8gZgX.o
+ .text.memset   0x0000000000000000       0x14 /tmp/ccK8gZgX.o
+ .text.memcmp   0x0000000000000000       0x28 /tmp/ccK8gZgX.o
+ .text.strlen   0x0000000000000000       0x18 /tmp/ccK8gZgX.o
+ .text.fopen    0x0000000000000000       0xba /tmp/ccK8gZgX.o
+ .text.fclose   0x0000000000000000       0x6c /tmp/ccK8gZgX.o
+ .text.fputc    0x0000000000000000       0x38 /tmp/ccK8gZgX.o
+ .bss.file_buffers
+                0x0000000000000000   0x200000 /tmp/ccK8gZgX.o
+ .bss.files     0x0000000000000000       0xa0 /tmp/ccK8gZgX.o
+ .comment       0x0000000000000000       0x34 /tmp/ccK8gZgX.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 /tmp/ccK8gZgX.o
+ .text          0x0000000000000000        0x0 /tmp/ccf1YPQe.o
+ .data          0x0000000000000000        0x0 /tmp/ccf1YPQe.o
+ .bss           0x0000000000000000        0x0 /tmp/ccf1YPQe.o
+ .comment       0x0000000000000000       0x34 /tmp/ccf1YPQe.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 /tmp/ccf1YPQe.o
+ .data          0x0000000000000000        0x0 /tmp/ccDmV8i5.o
+ .bss           0x0000000000000000        0x0 /tmp/ccDmV8i5.o
+ .bss           0x0000000000000000        0x0 /tmp/cccBhvIe.o
+ .text          0x0000000000000000        0x0 /tmp/ccIQvVct.o
+ .data          0x0000000000000000        0x0 /tmp/ccIQvVct.o
+ .bss           0x0000000000000000        0x0 /tmp/ccIQvVct.o
+ .comment       0x0000000000000000       0x34 /tmp/ccIQvVct.o
+ .note.GNU-stack
+                0x0000000000000000        0x0 /tmp/ccIQvVct.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+ram              0x0000000080000000 0x0000000008000000 xrw
+*default*        0x0000000000000000 0xffffffffffffffff
+
+Linker script and memory map
+
+LOAD /tmp/cck1qWpD.o
+LOAD /tmp/ccK8gZgX.o
+LOAD /tmp/ccf1YPQe.o
+LOAD /tmp/ccDmV8i5.o
+LOAD /tmp/cccBhvIe.o
+LOAD /tmp/ccIQvVct.o
+                0x0000000080000000                . = ORIGIN (ram)
+
+.text           0x0000000080000000      0x924
+ *(.text.init)
+ .text.init     0x0000000080000000       0x3e /tmp/cck1qWpD.o
+                0x0000000080000000                _start
+ *(.text .text.*)
+ .text.semihost_call
+                0x000000008000003e       0x16 /tmp/ccK8gZgX.o
+ .text.put_unsigned
+                0x0000000080000054       0xac /tmp/ccK8gZgX.o
+ .text.write_stream.part.0
+                0x0000000080000100       0x8a /tmp/ccK8gZgX.o
+ .text.vfprintf_impl
+                0x000000008000018a      0x2e8 /tmp/ccK8gZgX.o
+ .text.fprintf  0x0000000080000472       0x22 /tmp/ccK8gZgX.o
+                0x0000000080000472                fprintf
+ .text.ztt_baremetal_start
+                0x0000000080000494      0x12a /tmp/ccK8gZgX.o
+                0x0000000080000494                ztt_baremetal_start
+ .text.exit_from_trap
+                0x00000000800005be       0x2e /tmp/ccf1YPQe.o
+ .text.ztt_report_trap
+                0x00000000800005ec       0x80 /tmp/ccf1YPQe.o
+                0x00000000800005ec                ztt_report_trap
+ .text.startup.main
+                0x000000008000066c       0x88 /tmp/ccf1YPQe.o
+                0x000000008000066c                main
+ *fill*         0x00000000800006f4        0x0 
+ .text          0x00000000800006f4       0x10 /tmp/ccDmV8i5.o
+                0x00000000800006f4                ztt_trap_entry
+ .text          0x0000000080000704       0xc0 /tmp/cccBhvIe.o
+                0x0000000080000704                ztt_generated
+                0x0000000080000784                ztt_target
+ .text.verify_generated
+                0x00000000800007c4      0x160 /tmp/ccIQvVct.o
+                0x00000000800007c4                verify_generated
+
+.rodata         0x0000000080000930      0x2a8
+ *(.rodata .rodata.*)
+ .rodata.vfprintf_impl.str1.8
+                0x0000000080000930      0x1ab /tmp/ccK8gZgX.o
+                                          0xd (size before relaxing)
+ *fill*         0x0000000080000adb        0x1 
+ .rodata.vfprintf_impl
+                0x0000000080000adc       0xb0 /tmp/ccK8gZgX.o
+ .rodata.ztt_report_trap.str1.8
+                0x0000000080000b8c        0x0 /tmp/ccf1YPQe.o
+                                         0x66 (size before relaxing)
+ .rodata.main.str1.8
+                0x0000000080000b8c        0x0 /tmp/ccf1YPQe.o
+                                         0x45 (size before relaxing)
+ .rodata.verify_generated.str1.8
+                0x0000000080000b8c        0x0 /tmp/ccIQvVct.o
+                                         0xf3 (size before relaxing)
+ *fill*         0x0000000080000b8c        0x4 
+ .rodata.want_0
+                0x0000000080000b90       0x40 /tmp/ccIQvVct.o
+ *(.srodata .srodata.*)
+ .srodata.ztt_expected_mcause
+                0x0000000080000bd0        0x8 /tmp/ccIQvVct.o
+                0x0000000080000bd0                ztt_expected_mcause
+
+.rela.dyn       0x0000000080000bd8        0x0
+ .rela.text.init
+                0x0000000080000bd8        0x0 /tmp/cck1qWpD.o
+
+.data           0x0000000080000be0      0x148
+                0x0000000080000be0                __data_start = .
+                0x00000000800013e0                PROVIDE (__global_pointer$ = (. + 0x800))
+ *(.data .data.*)
+ .data.stderr_file
+                0x0000000080000be0       0x28 /tmp/ccK8gZgX.o
+ *fill*         0x0000000080000c08        0x8 
+ .data          0x0000000080000c10      0x110 /tmp/cccBhvIe.o
+                0x0000000080000c10                input_0
+                0x0000000080000c50                input_1
+                0x0000000080000c90                input_2
+                0x0000000080000cd0                ztt_initial_status
+                0x0000000080000cd8                state_1
+                0x0000000080000ce0                output_0
+ *(.sdata .sdata.*)
+ .sdata.stderr  0x0000000080000d20        0x8 /tmp/ccK8gZgX.o
+                0x0000000080000d20                stderr
+                0x0000000080000d28                __data_end = .
+
+.bss            0x0000000080000d30      0x800
+                0x0000000080000d30                __bss_start = .
+ *(.bss .bss.*)
+ .bss.command.0
+                0x0000000080000d30      0x800 /tmp/ccK8gZgX.o
+ *(.sbss .sbss.*)
+ *(COMMON)
+                0x0000000080001530                . = ALIGN (0x10)
+                0x0000000080001530                __bss_end = .
+
+.stack          0x0000000080001530   0x400000
+                0x0000000080001530                __stack_bottom = .
+                0x0000000080401530                . = (. + 0x400000)
+ *fill*         0x0000000080001530   0x400000 
+                0x0000000080401530                __stack_top = .
+
+/DISCARD/
+ *(.comment)
+ *(.note .note.*)
+ *(.eh_frame .eh_frame.*)
+OUTPUT(/home/dw/AME_Dialect_testing/isa/results/gcc-r7-batch.20261125-062253/reports/gcc.yDfyDe/probe.elf elf64-littleriscv)
+
+.riscv.attributes
+                0x0000000000000000       0xce
+ .riscv.attributes
+                0x0000000000000000       0xcc /tmp/cck1qWpD.o
+ .riscv.attributes
+                0x00000000000000cc       0xce /tmp/ccK8gZgX.o
+ .riscv.attributes
+                0x000000000000019a       0xce /tmp/ccf1YPQe.o
+ .riscv.attributes
+                0x0000000000000268       0xcc /tmp/ccDmV8i5.o
+ .riscv.attributes
+                0x0000000000000334       0xcc /tmp/cccBhvIe.o
+ .riscv.attributes
+                0x0000000000000400       0xca /tmp/ccIQvVct.o
+
+.debug_line     0x0000000000000000     0x1d91
+ .debug_line    0x0000000000000000       0x96 /tmp/cck1qWpD.o
+ .debug_line    0x0000000000000096     0x1608 /tmp/ccK8gZgX.o
+ .debug_line    0x000000000000169e      0x285 /tmp/ccf1YPQe.o
+ .debug_line    0x0000000000001923       0x5e /tmp/ccDmV8i5.o
+ .debug_line    0x0000000000001981      0x15a /tmp/cccBhvIe.o
+ .debug_line    0x0000000000001adb      0x2b6 /tmp/ccIQvVct.o
+
+.debug_line_str
+                0x0000000000000000      0x211
+ .debug_line_str
+                0x0000000000000000      0x211 /tmp/cck1qWpD.o
+                                         0x4d (size before relaxing)
+ .debug_line_str
+                0x0000000000000211        0x0 /tmp/ccK8gZgX.o
+                                        0x117 (size before relaxing)
+ .debug_line_str
+                0x0000000000000211        0x0 /tmp/ccf1YPQe.o
+                                         0xd6 (size before relaxing)
+ .debug_line_str
+                0x0000000000000211        0x0 /tmp/ccDmV8i5.o
+                                         0x49 (size before relaxing)
+ .debug_line_str
+                0x0000000000000211        0x0 /tmp/cccBhvIe.o
+                                         0x81 (size before relaxing)
+ .debug_line_str
+                0x0000000000000211        0x0 /tmp/ccIQvVct.o
+                                        0x175 (size before relaxing)
+
+.debug_info     0x0000000000000000     0x1a6f
+ .debug_info    0x0000000000000000       0x39 /tmp/cck1qWpD.o
+ .debug_info    0x0000000000000039     0x1214 /tmp/ccK8gZgX.o
+ .debug_info    0x000000000000124d      0x374 /tmp/ccf1YPQe.o
+ .debug_info    0x00000000000015c1       0x39 /tmp/ccDmV8i5.o
+ .debug_info    0x00000000000015fa       0x29 /tmp/cccBhvIe.o
+ .debug_info    0x0000000000001623      0x44c /tmp/ccIQvVct.o
+
+.debug_abbrev   0x0000000000000000      0x849
+ .debug_abbrev  0x0000000000000000       0x28 /tmp/cck1qWpD.o
+ .debug_abbrev  0x0000000000000028      0x471 /tmp/ccK8gZgX.o
+ .debug_abbrev  0x0000000000000499      0x1b5 /tmp/ccf1YPQe.o
+ .debug_abbrev  0x000000000000064e       0x28 /tmp/ccDmV8i5.o
+ .debug_abbrev  0x0000000000000676       0x14 /tmp/cccBhvIe.o
+ .debug_abbrev  0x000000000000068a      0x1bf /tmp/ccIQvVct.o
+
+.debug_aranges  0x0000000000000000      0x200
+ .debug_aranges
+                0x0000000000000000       0x30 /tmp/cck1qWpD.o
+ .debug_aranges
+                0x0000000000000030       0xf0 /tmp/ccK8gZgX.o
+ .debug_aranges
+                0x0000000000000120       0x50 /tmp/ccf1YPQe.o
+ .debug_aranges
+                0x0000000000000170       0x30 /tmp/ccDmV8i5.o
+ .debug_aranges
+                0x00000000000001a0       0x30 /tmp/cccBhvIe.o
+ .debug_aranges
+                0x00000000000001d0       0x30 /tmp/ccIQvVct.o
+
+.debug_str      0x0000000000000000      0x60c
+ .debug_str     0x0000000000000000      0x60c /tmp/cck1qWpD.o
+                                         0x60 (size before relaxing)
+ .debug_str     0x000000000000060c        0x0 /tmp/ccK8gZgX.o
+                                        0x49c (size before relaxing)
+ .debug_str     0x000000000000060c        0x0 /tmp/ccf1YPQe.o
+                                        0x2ae (size before relaxing)
+ .debug_str     0x000000000000060c        0x0 /tmp/ccDmV8i5.o
+                                         0x64 (size before relaxing)
+ .debug_str     0x000000000000060c        0x0 /tmp/cccBhvIe.o
+                                         0x8d (size before relaxing)
+ .debug_str     0x000000000000060c        0x0 /tmp/ccIQvVct.o
+                                        0x2b1 (size before relaxing)
+
+.debug_loclists
+                0x0000000000000000     0x142b
+ .debug_loclists
+                0x0000000000000000     0x117d /tmp/ccK8gZgX.o
+ .debug_loclists
+                0x000000000000117d      0x110 /tmp/ccf1YPQe.o
+ .debug_loclists
+                0x000000000000128d      0x19e /tmp/ccIQvVct.o
+
+.debug_rnglists
+                0x0000000000000000      0x2e5
+ .debug_rnglists
+                0x0000000000000000      0x252 /tmp/ccK8gZgX.o
+ .debug_rnglists
+                0x0000000000000252       0x2d /tmp/ccf1YPQe.o
+ .debug_rnglists
+                0x000000000000027f       0x66 /tmp/ccIQvVct.o
+
+.debug_frame    0x0000000000000000      0x380
+ .debug_frame   0x0000000000000000      0x260 /tmp/ccK8gZgX.o
+ .debug_frame   0x0000000000000260       0x90 /tmp/ccf1YPQe.o
+ .debug_frame   0x00000000000002f0       0x90 /tmp/ccIQvVct.o

@@ -1,0 +1,74 @@
+{
+ "case_id": "R7-mreducemax_row-i32.all_neg",
+ "instruction": "mreducemax.row",
+ "spec_section": "\u00a76.103 (p.141)",
+ "operand_contract": "md, ms1",
+ "dtype": "i32",
+ "index_dtype": "n/a",
+ "shape": "4x4 (N=4, AME_NELEM=16, unit=32)",
+ "layout": "row-major logical square",
+ "input_generation_policy": "directed pattern",
+ "seed": null,
+ "boundary_category": "all_neg",
+ "expected_behavior": "D[i,:] = max over the row of A_D (ms1 converted to Md[md]); result broadcast to every column of that row; FP: first element seeds the fold, ascending order, comparisons in the destination domain; any NaN -> canonical quiet NaN; -0/+0 tie -> +0",
+ "oracle_method": "EXACT_BITWISE",
+ "coverpoints": [
+  "CP-REDUCE-ALL_NEG",
+  "CP-REDUCE-DTYPE",
+  "CP-REDUCE-DIR_PAIR"
+ ],
+ "legality": "LEGAL",
+ "priority": "P1",
+ "status": "DESIGNED",
+ "family": "reduce",
+ "inputs": {
+  "dst": [
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559
+  ],
+  "src": [
+   4294967286,
+   4294967283,
+   4294967280,
+   4294967277,
+   4294967279,
+   4294967276,
+   4294967273,
+   4294967270,
+   4294967272,
+   4294967269,
+   4294967266,
+   4294967263,
+   4294967265,
+   4294967262,
+   4294967259,
+   4294967256
+  ]
+ },
+ "shift": null,
+ "chain": [],
+ "note": "all_neg",
+ "category": "directed",
+ "negative": false,
+ "out_shape": {
+  "n_out": 1,
+  "n_words_out": 16,
+  "order": [
+   "src"
+  ]
+ }
+}

@@ -1,0 +1,13 @@
+0000000000000000 <ame_matmul>:
+       0: a235002b     	msettyp	m0, a0
+       4: a23500ab     	msettyp	m1, a0
+       8: a235012b     	msettyp	m2, a0
+       c: a215802b     	asettyp	acc0, a1
+      10: a386002b     	mls.rm	m0, a2
+      14: a38680ab     	mls.rm	m1, a3
+      18: a387012b     	mls.rm	m2, a4
+      1c: a3d1002b     	mmov.a.m	acc0, m2
+      20: 9410002b     	mmulacc.2d	acc0, m0, m1
+      24: a3c0012b     	mmov.m.a	m2, acc0
+      28: a3b7012b     	mss.rm	m2, a4
+      2c: 00008067     	ret

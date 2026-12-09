@@ -1,0 +1,29 @@
+note: hard-float 'd' ABI can't be used for a target that doesn't support the D instruction set extension (ignoring target-abi)
+LLVM ERROR: ZTT matrix shape does not match the selected xame profile
+PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.
+Stack dump:
+0.	Program arguments: /home/dw/AME_Dialect_env/buddy-v0.1.8/bin/buddy-llc /home/dw/AME_Dialect_testing/results/negative-dialect-r7.20261127-101307/05.N05/buddy.ll -filetype=asm -mtriple=riscv64 -target-abi=lp64d -mattr=+m,+xame,+xame-gem5 -o /home/dw/AME_Dialect_testing/results/negative-dialect-r7.20261127-101307/05.N05/out.s
+1.	Running pass 'Function Pass Manager' on module '/home/dw/AME_Dialect_testing/results/negative-dialect-r7.20261127-101307/05.N05/buddy.ll'.
+2.	Running pass 'RISC-V DAG->DAG Pattern Instruction Selection' on function '@probe_mcolgather_ew'
+Stack dump without symbol names (ensure you have llvm-symbolizer in your PATH or set the environment var `LLVM_SYMBOLIZER_PATH` to point to it):
+0  buddy-llc 0x00000000007ee3aa llvm::sys::PrintStackTrace(llvm::raw_ostream&, int) + 42
+1  buddy-llc 0x00000000007eb086
+2  libc.so.6 0x0000732694c45cb0
+3  libc.so.6 0x0000732694ca616c pthread_kill + 284
+4  libc.so.6 0x0000732694c45b7e gsignal + 30
+5  libc.so.6 0x0000732694c288ec abort + 39
+6  buddy-llc 0x00000000007274cb
+7  buddy-llc 0x0000000000811e08
+8  buddy-llc 0x0000000000aa5a0f
+9  buddy-llc 0x000000000228b8a9 llvm::SelectionDAGISelLegacy::runOnMachineFunction(llvm::MachineFunction&) + 393
+10 buddy-llc 0x0000000002609113 llvm::MachineFunctionPass::runOnFunction(llvm::Function&) + 291
+11 buddy-llc 0x0000000003ee48a9 llvm::FPPassManager::runOnFunction(llvm::Function&) + 2041
+12 buddy-llc 0x0000000003ee4cfc llvm::FPPassManager::runOnModule(llvm::Module&) + 44
+13 buddy-llc 0x0000000003ee588e
+14 buddy-llc 0x0000000003ee61bc llvm::legacy::PassManagerImpl::run(llvm::Module&) + 188
+15 buddy-llc 0x00000000008a619e
+16 buddy-llc 0x00000000008a723b llcMain + 2427
+17 buddy-llc 0x000000000077cefb main + 59
+18 libc.so.6 0x0000732694c2a601
+19 libc.so.6 0x0000732694c2a718 __libc_start_main + 136
+20 buddy-llc 0x00000000007cb03e _start + 46

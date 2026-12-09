@@ -1,0 +1,1 @@
+/home/dw/AME_gem5-ztt/toolchain/install/bin/llvm-objdump -d --mattr=+boscztt,+boscztt-ame-gem5 /home/dw/AME_Dialect_verification_v2/results/ruyi_gem5_isolation_B_phase2_20261208T075017Z/R7-mcolgather_ew-i32.idx_perm_2_0/probe_ruyi.elf

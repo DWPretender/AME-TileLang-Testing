@@ -593,3 +593,14 @@
 - 主语料中的 `stages.tsv:link` 是回退后的出口状态；首次 Buddy 链接失败按 `result.json:stages` 独立统计。§14.3 四档值由已有 `DIFF_FUNC` 函数长度及归档反汇编推导，保持历史比较器记录和修复后运行独立。
 - 缺少的历史日志、guard、时间明细、未运行用例标出限制，不检查性补写。R7-003/004 只确认复现的编译阶段和形状；R7-005/006 只确认无诊断接受，不宣称运行时错编。
 - 四个 §19 包装器改为独立维护的入口，输出必须是允许的 results 父目录下的新目录。模拟验证命令、失败日志和工件，不重跑 gem5 或工具链。未改历史 runner、比较器和工作区原始测试数据。
+
+## D-061 — Phase 9 shape/profile 盘点的判定口径（用户确认，2026-12-08）
+
+- **背景**：Phase 9 研究不同矩阵规模（N ∈ {2,4,8,16}）下 20 条 R7 指令的编译 / 代码生成 / 运行正确性。所有新代码与结果只在 `src/phase9_shape/`、`tests/phase9_shape/`、`records/phase9_shape/`、`results/phase9_shape_<UTC>/` 下；历史 Phase 0–8 结果、`baseline_snapshot/`、Phase 2/4 生成器、工具链均不修改。
+- **(a) 8×8 的 SPEC_LEGAL = YES**。Ztt v0.6 §4.1 要求 AME_NELEM 为 4 的幂；N=8 时 AME_NELEM = 64 = 4³，满足要求。**更正**：盘点初期 OpenCode 曾误判 64 不是 4 的幂（写成"4²·4^0.5"），用户指出算术错误后更正；4 的幂序列为 1, 4, 16, 64, 256，四个候选 N（2,4,8,16 → 4,16,64,256）全部规范允许。报告中不得把 8×8 标为 ILLEGAL。
+- **(b) 8×8 做 COMPILE_ONLY**：使用 Buddy/Ruyi 默认 XAME profile（`TileSide=8`，不带 `+xame-gem5`），执行 dialect verify / lower / translate / Buddy 后端 / Ruyi 后端 / 汇编器；保存命令、日志、机器码、sha256。`GEM5_PROFILE_MATCH = NO`，`GEM5_RUNTIME = NOT_RUN`（原因 = 模拟器 profile 不匹配，不是规范不支持）。不得用 4×4 gem5 强行执行 8×8 ELF。
+- **(c) gem5 端到端仅对 4×4 执行**，并使用 Phase 9 目录内独立的 `main.c` 副本（动态校验 `amenlen == N`），不修改历史 `/home/dw/AME_Dialect_testing/isa/main.c`（它硬编码 `len != 4` 即拒绝）。
+- **(d) 崩溃规模的处理**：若 2×2 / 16×16 在某阶段 SIGSEGV / SIGABRT，仍对 20 条指令**逐一**运行到崩溃阶段，逐指令记录失败阶段与日志；崩溃不得当作"正常的 shape 不支持"，不修改工具链，不继续该规模的 gem5。
+- **(e) 后续扩展**：调查现有 gem5 是否可通过配置支持 AME_NELEM=64 / amenlen=8；若需改 gem5，只能在独立副本进行，不得改现有 4×4 基准环境，不得重建模拟器。
+- **(f) 记录**：Phase 9 结束后追加 `records/WORKLOG.md` 与本 decisions 文件，执行前后做历史项目 sha256 复核；**不做 git 提交**（由用户审阅后决定）。
+- 决策人：用户。日期：2026-12-08。状态：CLOSED。

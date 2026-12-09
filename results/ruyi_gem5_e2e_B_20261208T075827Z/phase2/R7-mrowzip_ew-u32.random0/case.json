@@ -1,0 +1,75 @@
+{
+ "case_id": "R7-mrowzip_ew-u32.random0",
+ "instruction": "mrowzip.ew",
+ "spec_section": "\u00a76.111 (p.149)",
+ "operand_contract": "ms1(src+dst), ms2(src+dst)",
+ "dtype": "u32",
+ "index_dtype": "n/a",
+ "shape": "4x4 (N=4, AME_NELEM=16, unit=32)",
+ "layout": "row-major logical square",
+ "input_generation_policy": "constraint-based random (seeded; final bytes saved)",
+ "seed": 2026121950,
+ "boundary_category": "random 32-bit bit patterns (f32: incl. NaN/Inf payloads)",
+ "expected_behavior": "ms1[2i,j] = A[i,j]; ms1[2i+1,j] = B[i,j]; ms2[2i,j] = A[i+N/2,j]; ms2[2i+1,j] = B[i+N/2,j] (row zip); every element is copied bit-for-bit in the common datatype representation (NaN payloads and signed zeros preserved)",
+ "oracle_method": "EXACT_BITWISE",
+ "coverpoints": [
+  "CP-ZIP-SRC_SPLIT",
+  "CP-ZIP-DTYPE",
+  "CP-ZIP-DIR_PAIR"
+ ],
+ "legality": "LEGAL",
+ "priority": "P1",
+ "status": "DESIGNED",
+ "family": "zip",
+ "inputs": {
+  "dst0": [
+   1314429313,
+   49081763,
+   3521348044,
+   2540321856,
+   3843888928,
+   478767467,
+   932138109,
+   2625860316,
+   141985753,
+   1930680864,
+   2308316637,
+   3004386229,
+   2990617437,
+   2754092270,
+   4053279993,
+   3189733146
+  ],
+  "dst1": [
+   1198103603,
+   1732191463,
+   345907453,
+   1805870120,
+   1214547171,
+   148961107,
+   3258281497,
+   2544107426,
+   3825857760,
+   462465752,
+   4281751193,
+   541686009,
+   3141469836,
+   3220382304,
+   4173599115,
+   1309575280
+  ]
+ },
+ "shift": null,
+ "chain": [],
+ "note": "",
+ "category": "random",
+ "negative": false,
+ "out_shape": {
+  "n_out": 2,
+  "n_words_out": 16,
+  "order": [
+   "dst0",
+   "dst1"
+  ]
+ }
+}

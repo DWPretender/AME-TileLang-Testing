@@ -1,0 +1,13 @@
+
+0000000080000d02 <probe_mrowscatadd_ew>:
+80000d02: 02000713     	li	a4, 0x20
+80000d06: a237002b     	msettyp	m0, a4
+80000d0a: a385002b     	mls.rm	m0, a0
+80000d0e: a23700ab     	msettyp	m1, a4
+80000d12: a38580ab     	mls.rm	m1, a1
+80000d16: a237012b     	msettyp	m2, a4
+80000d1a: a386012b     	mls.rm	m2, a2
+80000d1e: 7220802b     	mrowscatadd.ew	m0, m1, m2
+80000d22: a3b6802b     	mss.rm	m0, a3
+80000d26: 8082         	ret
+

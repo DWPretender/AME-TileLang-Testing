@@ -1,0 +1,31 @@
+'+buddyext' is not a recognized feature for this target (ignoring feature)
+'+buddyext' is not a recognized feature for this target (ignoring feature)
+'+buddyext' is not a recognized feature for this target (ignoring feature)
+LLVM ERROR: ZTT matrix values require xame
+PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.
+Stack dump:
+0.	Program arguments: /home/dw/AME_Dialect_env/buddy-v0.1.8/bin/buddy-llc results/mcolgather_lower_01/buddy.ll -filetype=asm -mtriple=riscv64 -target-abi=lp64d -mattr=+m,+v,+buddyext -o results/mcolgather_lower_01/stock.s
+1.	Running pass 'Function Pass Manager' on module 'results/mcolgather_lower_01/buddy.ll'.
+2.	Running pass 'RISC-V DAG->DAG Pattern Instruction Selection' on function '@probe_mcolgather_ew'
+ #0 0x00000000007ee3aa llvm::sys::PrintStackTrace(llvm::raw_ostream&, int) (/home/dw/AME_Dialect_env/buddy-v0.1.8/bin/buddy-llc+0x7ee3aa)
+ #1 0x00000000007eb086 SignalHandler(int, siginfo_t*, void*) Signals.cpp:0:0
+ #2 0x00007170c4645cb0 (/usr/lib/x86_64-linux-gnu/libc.so.6+0x45cb0)
+ #3 0x00007170c46a616c pthread_kill (/usr/lib/x86_64-linux-gnu/libc.so.6+0xa616c)
+ #4 0x00007170c4645b7e raise (/usr/lib/x86_64-linux-gnu/libc.so.6+0x45b7e)
+ #5 0x00007170c46288ec abort (/usr/lib/x86_64-linux-gnu/libc.so.6+0x288ec)
+ #6 0x00000000007274cb llvm::report_fatal_error(llvm::Twine const&, bool) (.cold) ErrorHandling.cpp:0:0
+ #7 0x0000000000811e08 (/home/dw/AME_Dialect_env/buddy-v0.1.8/bin/buddy-llc+0x811e08)
+ #8 0x0000000000aa5a3f llvm::RISCVDAGToDAGISel::runOnMachineFunction(llvm::MachineFunction&) (/home/dw/AME_Dialect_env/buddy-v0.1.8/bin/buddy-llc+0xaa5a3f)
+ #9 0x000000000228b8a9 llvm::SelectionDAGISelLegacy::runOnMachineFunction(llvm::MachineFunction&) (/home/dw/AME_Dialect_env/buddy-v0.1.8/bin/buddy-llc+0x228b8a9)
+#10 0x0000000002609113 llvm::MachineFunctionPass::runOnFunction(llvm::Function&) (/home/dw/AME_Dialect_env/buddy-v0.1.8/bin/buddy-llc+0x2609113)
+#11 0x0000000003ee48a9 llvm::FPPassManager::runOnFunction(llvm::Function&) (/home/dw/AME_Dialect_env/buddy-v0.1.8/bin/buddy-llc+0x3ee48a9)
+#12 0x0000000003ee4cfc llvm::FPPassManager::runOnModule(llvm::Module&) (/home/dw/AME_Dialect_env/buddy-v0.1.8/bin/buddy-llc+0x3ee4cfc)
+#13 0x0000000003ee588e (anonymous namespace)::MPPassManager::runOnModule(llvm::Module&) LegacyPassManager.cpp:0:0
+#14 0x0000000003ee61bc llvm::legacy::PassManagerImpl::run(llvm::Module&) (/home/dw/AME_Dialect_env/buddy-v0.1.8/bin/buddy-llc+0x3ee61bc)
+#15 0x00000000008a619e compileModule(char**, llvm::SmallVectorImpl<llvm::PassPlugin>&, llvm::LLVMContext&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>&) llcdriver.cpp:0:0
+#16 0x00000000008a723b llcMain (/home/dw/AME_Dialect_env/buddy-v0.1.8/bin/buddy-llc+0x8a723b)
+#17 0x000000000077cefb main (/home/dw/AME_Dialect_env/buddy-v0.1.8/bin/buddy-llc+0x77cefb)
+#18 0x00007170c462a601 (/usr/lib/x86_64-linux-gnu/libc.so.6+0x2a601)
+#19 0x00007170c462a718 __libc_start_main (/usr/lib/x86_64-linux-gnu/libc.so.6+0x2a718)
+#20 0x00000000007cb03e _start (/home/dw/AME_Dialect_env/buddy-v0.1.8/bin/buddy-llc+0x7cb03e)
+stock_exit=134

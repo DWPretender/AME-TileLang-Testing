@@ -1,0 +1,15 @@
+
+0000000080000c50 <probe_mrowscatmax_ew>:
+80000c50: 40000737     	lui	a4, 0x40000
+80000c54: 02070713     	addi	a4, a4, 0x20
+80000c58: a237002b     	msettyp	m0, a4
+80000c5c: a385002b     	mls.rm	m0, a0
+80000c60: a23700ab     	msettyp	m1, a4
+80000c64: a38580ab     	mls.rm	m1, a1
+80000c68: 02000513     	li	a0, 0x20
+80000c6c: a235012b     	msettyp	m2, a0
+80000c70: a386012b     	mls.rm	m2, a2
+80000c74: 7620802b     	mrowscatmax.ew	m0, m1, m2
+80000c78: a3b6802b     	mss.rm	m0, a3
+80000c7c: 8082         	ret
+

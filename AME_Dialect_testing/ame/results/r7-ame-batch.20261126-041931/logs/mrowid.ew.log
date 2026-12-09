@@ -1,0 +1,42 @@
+Artifacts: /home/dw/AME_Dialect_testing/ame/results/ame.BlqIlE
+@llvm.riscv.ztt.ame.acquire.i64
+@llvm.riscv.ztt.ame.release
+@llvm.riscv.ztt.mls.rm.triscv.ztt.matrix
+@llvm.riscv.ztt.mrowid.ew.triscv.ztt.matrix
+@llvm.riscv.ztt.msettyp.triscv.ztt.matrix
+@llvm.riscv.ztt.mss.rm.triscv.ztt.matrix
+LLVM (http://llvm.org/):
+  LLVM version 24.0.0git
+clang version 24.0.0git (https://github.com/RuyiAI-Stack/llvm-project.git 4c96d4ccc681202e1c845f5b65b73fc12c3e9d89)
+0x80000920
+/home/dw/AME_gem5-ztt/build/RISCV/gem5.opt -d /home/dw/AME_Dialect_testing/ame/results/ame.BlqIlE/m5out --debug-flags=Exec --debug-file=exec.log /home/dw/AME_gem5-ztt/example/ame_config.py --cpu minor --mem-size 128MiB --cmd /home/dw/AME_Dialect_testing/ame/results/ame.BlqIlE/program.elf 
+Global frequency set at 1000000000000 ticks per second
+warn: No dot file generated. Please install pydot to generate the dot file and pdf.
+src/mem/dram_interface.cc:691: warn: DRAM device capacity (8192 Mbytes) does not match the address range assigned (128 Mbytes)
+src/arch/generic/semihosting.cc:130: info: Semihosting: Shifting elapsed ticks by 8 bits.
+warn: RISC-V profile RVA23S64 has mandatory extensions not implemented/reportable by this gem5 configuration: H, Za64rs, Zawrs, Zcmop, Ziccamoa, Ziccif, Zicclsm, Ziccrse, Zihintntl, Zimop, Zkt, Zvbb, Zvkt, Sha, Shgatpa, Shtvala, Shvsatpa, Shvstvala, Ss1p13, Ssccptr, Sscofpmf, Ssnpm, Ssstateen, Sstc, Supm, Svade, Svinval, Svpbmt
+src/arch/riscv/isa.cc:347: info: RISC-V vector extension enabled, VLEN = 256 bits, ELEN = 64 bits
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+src/base/statistics.hh:279: warn: One of the stats is a legacy stat. Legacy stat is a stat that does not belong to any statistics::Group. Legacy stat is deprecated.
+system.platform.terminal: Listening for connections on port 3456
+system.remote_gdb: Listening for connections on port 7000
+gem5 Simulator System.  https://www.gem5.org
+gem5 is copyrighted software; use the --copyright option for details.
+
+gem5 version 25.1.1.1-dev
+gem5 compiled Nov 18 2026 03:44:44
+gem5 started Nov 26 2026 04:19:57
+gem5 executing on tilelang, pid 4071081
+command line: /home/dw/AME_gem5-ztt/build/RISCV/gem5.opt -d /home/dw/AME_Dialect_testing/ame/results/ame.BlqIlE/m5out --debug-flags=Exec --debug-file=exec.log /home/dw/AME_gem5-ztt/example/ame_config.py --cpu minor --mem-size 128MiB --cmd /home/dw/AME_Dialect_testing/ame/results/ame.BlqIlE/program.elf
+
+N=4 UDS=32 owner=0 MS=1
+src/dev/isa_fake.cc:59: warn: Device system.membus.badaddr_responder accessed by read to address 0x18 size=8. Access message: warn
+ACTUAL amestatus 0x0
+ACTUAL amestatus 0x0
+ACTUAL m0 0x00000000 0x00000000 0x00000000 0x00000000 0x00000001 0x00000001 0x00000001 0x00000001 0x00000002 0x00000002 0x00000002 0x00000002 0x00000003 0x00000003 0x00000003 0x00000003
+PASS case
+gem5 exit: semi:ADP_Stopped_ApplicationExit at tick 189832000
+Target address: 0x80000920
+59891000: system.cpu: T0 : 0x80000920 @ame_case+32    : ztt_mrowid_ew              : Matrix :  D={[00000000_00000000_00000000_00000000],[01000000_01000000_01000000_01000000],[02000000_02000000_02000000_02000000],[03000000_03000000_03000000_03000000],[00000000_00000000_00000000_00000000],[00000000_00000000_00000000_00000000],[00000000_00000000_00000000_00000000],[00000000_00000000_00000000_00000000],[00000000_00000000_00000000_00000000],[00000000_00000000_00000000_00000000],[00000000_00000000_00000000_00000000],[00000000_00000000_00000000_00000000],[00000000_00000000_00000000_00000000],[00000000_00000000_00000000_00000000],[00000000_00000000_00000000_00000000],[00000000_00000000_00000000_00000000],}
+gem5_exit=0
+case_exit=0

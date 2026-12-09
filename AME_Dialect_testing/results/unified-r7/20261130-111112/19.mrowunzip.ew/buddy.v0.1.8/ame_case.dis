@@ -1,0 +1,15 @@
+800009bc: a490072b     	ame.acquire	a4, zero
+800009c0: 00177793     	andi	a5, a4, 0x1
+800009c4: cb8d         	beqz	a5, 0x800009f6 <.LBB0_2>
+800009c6: 40000737     	lui	a4, 0x40000
+800009ca: 02070713     	addi	a4, a4, 0x20
+800009ce: 80001073     	csrw	amestatus, zero
+800009d2: a237002b     	msettyp	m0, a4
+800009d6: a385002b     	mls.rm	m0, a0
+800009da: a23700ab     	msettyp	m1, a4
+800009de: a38580ab     	mls.rm	m1, a1
+800009e2: c610002b     	mrowunzip.ew	m0, m1
+800009e6: a3b6002b     	mss.rm	m0, a2
+800009ea: a3b680ab     	mss.rm	m1, a3
+800009ee: 80002773     	csrr	a4, amestatus
+800009f2: a4a0002b     	ame.release

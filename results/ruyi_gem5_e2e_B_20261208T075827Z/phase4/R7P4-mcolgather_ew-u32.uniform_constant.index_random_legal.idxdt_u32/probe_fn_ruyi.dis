@@ -1,0 +1,13 @@
+
+0000000080000b8c <probe_mcolgather_ew>:
+80000b8c: 02000693     	li	a3, 0x20
+80000b90: a236802b     	msettyp	m0, a3
+80000b94: a386002b     	mls.rm	m0, a2
+80000b98: a23680ab     	msettyp	m1, a3
+80000b9c: a38500ab     	mls.rm	m1, a0
+80000ba0: a236812b     	msettyp	m2, a3
+80000ba4: a385812b     	mls.rm	m2, a1
+80000ba8: 6620802b     	mcolgather.ew	m0, m1, m2
+80000bac: a3b6002b     	mss.rm	m0, a2
+80000bb0: 8082         	ret
+

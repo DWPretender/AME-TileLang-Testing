@@ -1,0 +1,15 @@
+
+0000000080000e36 <probe_mcolunzip_ew>:
+80000e36: 02000813     	li	a6, 0x20
+80000e3a: a238002b     	msettyp	m0, a6
+80000e3e: a385002b     	mls.rm	m0, a0
+80000e42: a23800ab     	msettyp	m1, a6
+80000e46: a38580ab     	mls.rm	m1, a1
+80000e4a: c210002b     	mcolunzip.ew	m0, m1
+80000e4e: a3b6002b     	mss.rm	m0, a2
+80000e52: a3b680ab     	mss.rm	m1, a3
+80000e56: c410002b     	mcolzip.ew	m0, m1
+80000e5a: a3b7002b     	mss.rm	m0, a4
+80000e5e: a3b780ab     	mss.rm	m1, a5
+80000e62: 8082         	ret
+

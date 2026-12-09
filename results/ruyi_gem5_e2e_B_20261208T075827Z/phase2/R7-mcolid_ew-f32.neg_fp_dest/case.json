@@ -1,0 +1,52 @@
+{
+ "case_id": "R7-mcolid_ew-f32.neg_fp_dest",
+ "instruction": "mcolid.ew",
+ "spec_section": "\u00a76.26 (p.64)",
+ "operand_contract": "md",
+ "dtype": "f32",
+ "index_dtype": "n/a",
+ "shape": "4x4 (N=4, AME_NELEM=16, unit=32)",
+ "layout": "row-major logical square",
+ "input_generation_policy": "directed pattern",
+ "seed": null,
+ "boundary_category": "negative: FP destination",
+ "expected_behavior": "SPEC \u00a76.26/6.108: 'The destination datatype must be a supported integer datatype in which the largest index N-1 is exactly representable; otherwise [unsupported datatype tuple]' -> amestatus.UN = 1, md NOT written; NO exception",
+ "oracle_method": "AMESTATUS_ONLY",
+ "coverpoints": [
+  "CP-ID-NEG_FP_DEST"
+ ],
+ "legality": "ILLEGAL",
+ "priority": "P2",
+ "status": "DESIGNED",
+ "family": "id",
+ "inputs": {
+  "dst": [
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559,
+   3735928559
+  ]
+ },
+ "shift": null,
+ "chain": [],
+ "note": "",
+ "category": "directed",
+ "negative": true,
+ "out_shape": {
+  "n_out": 1,
+  "n_words_out": 16,
+  "order": []
+ }
+}
