@@ -23,7 +23,7 @@ HELP
 defaults() {
     : "${AME_GEM5:?Set AME_GEM5 to the fixed AME_gem5 checkout}"
     export AME_GEM5
-    BUDDY_BIN=${BUDDY_BIN:-/home/dw/AME_Dialect_env/buddy-v0.1.8/bin}
+    BUDDY_BIN=${BUDDY_BIN:-/home/dw/AME_Dialect_env/buddy-v0.1.9/bin}
     RUYI_CLANG=${RUYI_CLANG:-/home/dw/AME_Dialect_env/ruyi-build/bin/clang}
     export BUDDY_BIN RUYI_CLANG
     for tool in "$BUDDY_BIN/buddy-opt" "$BUDDY_BIN/buddy-translate" "$BUDDY_BIN/buddy-llc" "$RUYI_CLANG"; do

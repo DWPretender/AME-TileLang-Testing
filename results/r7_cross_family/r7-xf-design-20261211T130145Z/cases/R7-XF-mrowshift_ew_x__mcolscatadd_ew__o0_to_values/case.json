@@ -1,0 +1,241 @@
+{
+  "bindings": [
+    {
+      "from_step": 0,
+      "input": "values",
+      "output": 0,
+      "to_step": 1
+    }
+  ],
+  "case_id": "R7-XF-mrowshift_ew_x__mcolscatadd_ew__o0_to_values",
+  "description": "Type-safe two-instruction cross-family SSA composition",
+  "dtype": "i32",
+  "external_inputs": {
+    "s0_src": [
+      1580,
+      1581,
+      1582,
+      1583,
+      1584,
+      1585,
+      1586,
+      1587,
+      1588,
+      1589,
+      1590,
+      1591,
+      1592,
+      1593,
+      1594,
+      1595
+    ],
+    "s1_dst": [
+      2977,
+      2978,
+      2979,
+      2980,
+      2981,
+      2982,
+      2983,
+      2984,
+      2985,
+      2986,
+      2987,
+      2988,
+      2989,
+      2990,
+      2991,
+      2992
+    ],
+    "s1_indices": [
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "families": [
+    "shift",
+    "scatter"
+  ],
+  "index_dtype": "i32",
+  "inputs": {
+    "s0_src": [
+      1580,
+      1581,
+      1582,
+      1583,
+      1584,
+      1585,
+      1586,
+      1587,
+      1588,
+      1589,
+      1590,
+      1591,
+      1592,
+      1593,
+      1594,
+      1595
+    ],
+    "s1_dst": [
+      2977,
+      2978,
+      2979,
+      2980,
+      2981,
+      2982,
+      2983,
+      2984,
+      2985,
+      2986,
+      2987,
+      2988,
+      2989,
+      2990,
+      2991,
+      2992
+    ],
+    "s1_indices": [
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "instruction": "mrowshift.ew.x",
+  "instruction_sequence": [
+    "mrowshift.ew.x",
+    "mcolscatadd.ew"
+  ],
+  "legality": "LEGAL",
+  "oracle": {
+    "dtype": "i32",
+    "final_outputs": [
+      [
+        2977,
+        2978,
+        2979,
+        2980,
+        4561,
+        4563,
+        4565,
+        4567,
+        4569,
+        4571,
+        4573,
+        4575,
+        4577,
+        4579,
+        4581,
+        4583
+      ]
+    ],
+    "method": "src/reference/ame_model.py:evaluate, sequential composition",
+    "step_outputs": [
+      {
+        "instruction": "mrowshift.ew.x",
+        "lines": null,
+        "outputs": [
+          [
+            0,
+            0,
+            0,
+            0,
+            1580,
+            1581,
+            1582,
+            1583,
+            1584,
+            1585,
+            1586,
+            1587,
+            1588,
+            1589,
+            1590,
+            1591
+          ]
+        ],
+        "step": 0
+      },
+      {
+        "instruction": "mcolscatadd.ew",
+        "lines": null,
+        "outputs": [
+          [
+            2977,
+            2978,
+            2979,
+            2980,
+            4561,
+            4563,
+            4565,
+            4567,
+            4569,
+            4571,
+            4573,
+            4575,
+            4577,
+            4579,
+            4581,
+            4583
+          ]
+        ],
+        "step": 1
+      }
+    ]
+  },
+  "seed": 20261692,
+  "shape": [
+    4,
+    4
+  ],
+  "shifts": {
+    "0": -1
+  },
+  "status": "DESIGNED",
+  "step_inputs": [
+    {
+      "src": {
+        "external": "s0_src"
+      }
+    },
+    {
+      "dst": {
+        "external": "s1_dst"
+      },
+      "indices": {
+        "external": "s1_indices"
+      },
+      "values": {
+        "from_step": 0,
+        "output": 0
+      }
+    }
+  ],
+  "unit_bits": 32
+}

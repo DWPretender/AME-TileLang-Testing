@@ -1,0 +1,220 @@
+{
+  "bindings": [
+    {
+      "from_step": 0,
+      "input": "src",
+      "output": 0,
+      "to_step": 1
+    }
+  ],
+  "case_id": "R7-XF-mrowzip_ew__mcolshift_ew_x__o0_to_src",
+  "description": "Type-safe two-instruction cross-family SSA composition",
+  "dtype": "i32",
+  "external_inputs": {
+    "s0_dst0": [
+      1940,
+      1941,
+      1942,
+      1943,
+      1944,
+      1945,
+      1946,
+      1947,
+      1948,
+      1949,
+      1950,
+      1951,
+      1952,
+      1953,
+      1954,
+      1955
+    ],
+    "s0_dst1": [
+      1010,
+      1011,
+      1012,
+      1013,
+      1014,
+      1015,
+      1016,
+      1017,
+      1018,
+      1019,
+      1020,
+      1021,
+      1022,
+      1023,
+      1024,
+      1025
+    ]
+  },
+  "families": [
+    "zip",
+    "shift"
+  ],
+  "index_dtype": "i32",
+  "inputs": {
+    "s0_dst0": [
+      1940,
+      1941,
+      1942,
+      1943,
+      1944,
+      1945,
+      1946,
+      1947,
+      1948,
+      1949,
+      1950,
+      1951,
+      1952,
+      1953,
+      1954,
+      1955
+    ],
+    "s0_dst1": [
+      1010,
+      1011,
+      1012,
+      1013,
+      1014,
+      1015,
+      1016,
+      1017,
+      1018,
+      1019,
+      1020,
+      1021,
+      1022,
+      1023,
+      1024,
+      1025
+    ]
+  },
+  "instruction": "mrowzip.ew",
+  "instruction_sequence": [
+    "mrowzip.ew",
+    "mcolshift.ew.x"
+  ],
+  "legality": "LEGAL",
+  "oracle": {
+    "dtype": "i32",
+    "final_outputs": [
+      [
+        0,
+        1940,
+        1941,
+        1942,
+        0,
+        1010,
+        1011,
+        1012,
+        0,
+        1944,
+        1945,
+        1946,
+        0,
+        1014,
+        1015,
+        1016
+      ]
+    ],
+    "method": "src/reference/ame_model.py:evaluate, sequential composition",
+    "step_outputs": [
+      {
+        "instruction": "mrowzip.ew",
+        "lines": null,
+        "outputs": [
+          [
+            1940,
+            1941,
+            1942,
+            1943,
+            1010,
+            1011,
+            1012,
+            1013,
+            1944,
+            1945,
+            1946,
+            1947,
+            1014,
+            1015,
+            1016,
+            1017
+          ],
+          [
+            1948,
+            1949,
+            1950,
+            1951,
+            1018,
+            1019,
+            1020,
+            1021,
+            1952,
+            1953,
+            1954,
+            1955,
+            1022,
+            1023,
+            1024,
+            1025
+          ]
+        ],
+        "step": 0
+      },
+      {
+        "instruction": "mcolshift.ew.x",
+        "lines": null,
+        "outputs": [
+          [
+            0,
+            1940,
+            1941,
+            1942,
+            0,
+            1010,
+            1011,
+            1012,
+            0,
+            1944,
+            1945,
+            1946,
+            0,
+            1014,
+            1015,
+            1016
+          ]
+        ],
+        "step": 1
+      }
+    ]
+  },
+  "seed": 20261782,
+  "shape": [
+    4,
+    4
+  ],
+  "shifts": {
+    "1": -1
+  },
+  "status": "DESIGNED",
+  "step_inputs": [
+    {
+      "dst0": {
+        "external": "s0_dst0"
+      },
+      "dst1": {
+        "external": "s0_dst1"
+      }
+    },
+    {
+      "src": {
+        "from_step": 0,
+        "output": 0
+      }
+    }
+  ],
+  "unit_bits": 32
+}

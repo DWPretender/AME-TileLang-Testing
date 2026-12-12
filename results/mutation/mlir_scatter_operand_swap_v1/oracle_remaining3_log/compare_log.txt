@@ -1,0 +1,12 @@
+oracle ame-oracle/1.0 / policy oracle-policy/1.0
+manifest: results/mutation/mlir_scatter_operand_swap_v1/manifests/mutant_remaining3.jsonl (3 cases)
+status counts: {'FAIL': 3}
+
+  mcolscatadd.ew     EXACT_BITWISE              FAIL         1
+  mcolscatmax.ew     EXACT_BITWISE              FAIL         1
+  mrowscatmax.ew     EXACT_BITWISE              FAIL         1
+
+non-PASS cases: 3
+  R7-mcolscatadd_ew-i32.idx_dup_pair.dst_mixed_sign  FAIL         1 output register(s) differ
+  R7-mrowscatmax_ew-i32.idx_dup_pair.dst_mixed_sign  FAIL         1 output register(s) differ
+  R7-mcolscatmax_ew-i32.idx_dup_pair.dst_mixed_sign  FAIL         1 output register(s) differ

@@ -1,0 +1,257 @@
+{
+  "bindings": [
+    {
+      "from_step": 0,
+      "input": "src",
+      "output": 1,
+      "to_step": 1
+    }
+  ],
+  "case_id": "R7-XF-mcolunzip_ew__mcolgather_ew__o1_to_src",
+  "description": "Type-safe two-instruction cross-family SSA composition",
+  "dtype": "i32",
+  "external_inputs": {
+    "s0_dst0": [
+      1940,
+      1941,
+      1942,
+      1943,
+      1944,
+      1945,
+      1946,
+      1947,
+      1948,
+      1949,
+      1950,
+      1951,
+      1952,
+      1953,
+      1954,
+      1955
+    ],
+    "s0_dst1": [
+      1010,
+      1011,
+      1012,
+      1013,
+      1014,
+      1015,
+      1016,
+      1017,
+      1018,
+      1019,
+      1020,
+      1021,
+      1022,
+      1023,
+      1024,
+      1025
+    ],
+    "s1_indices": [
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "families": [
+    "zip",
+    "gather"
+  ],
+  "index_dtype": "i32",
+  "inputs": {
+    "s0_dst0": [
+      1940,
+      1941,
+      1942,
+      1943,
+      1944,
+      1945,
+      1946,
+      1947,
+      1948,
+      1949,
+      1950,
+      1951,
+      1952,
+      1953,
+      1954,
+      1955
+    ],
+    "s0_dst1": [
+      1010,
+      1011,
+      1012,
+      1013,
+      1014,
+      1015,
+      1016,
+      1017,
+      1018,
+      1019,
+      1020,
+      1021,
+      1022,
+      1023,
+      1024,
+      1025
+    ],
+    "s1_indices": [
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "instruction": "mcolunzip.ew",
+  "instruction_sequence": [
+    "mcolunzip.ew",
+    "mcolgather.ew"
+  ],
+  "legality": "LEGAL",
+  "oracle": {
+    "dtype": "i32",
+    "final_outputs": [
+      [
+        1941,
+        1943,
+        1011,
+        1013,
+        1945,
+        1947,
+        1015,
+        1017,
+        1949,
+        1951,
+        1019,
+        1021,
+        1953,
+        1955,
+        1023,
+        1025
+      ]
+    ],
+    "method": "src/reference/ame_model.py:evaluate, sequential composition",
+    "step_outputs": [
+      {
+        "instruction": "mcolunzip.ew",
+        "lines": null,
+        "outputs": [
+          [
+            1940,
+            1942,
+            1010,
+            1012,
+            1944,
+            1946,
+            1014,
+            1016,
+            1948,
+            1950,
+            1018,
+            1020,
+            1952,
+            1954,
+            1022,
+            1024
+          ],
+          [
+            1941,
+            1943,
+            1011,
+            1013,
+            1945,
+            1947,
+            1015,
+            1017,
+            1949,
+            1951,
+            1019,
+            1021,
+            1953,
+            1955,
+            1023,
+            1025
+          ]
+        ],
+        "step": 0
+      },
+      {
+        "instruction": "mcolgather.ew",
+        "lines": null,
+        "outputs": [
+          [
+            1941,
+            1943,
+            1011,
+            1013,
+            1945,
+            1947,
+            1015,
+            1017,
+            1949,
+            1951,
+            1019,
+            1021,
+            1953,
+            1955,
+            1023,
+            1025
+          ]
+        ],
+        "step": 1
+      }
+    ]
+  },
+  "seed": 20261304,
+  "shape": [
+    4,
+    4
+  ],
+  "shifts": {},
+  "status": "DESIGNED",
+  "step_inputs": [
+    {
+      "dst0": {
+        "external": "s0_dst0"
+      },
+      "dst1": {
+        "external": "s0_dst1"
+      }
+    },
+    {
+      "indices": {
+        "external": "s1_indices"
+      },
+      "src": {
+        "from_step": 0,
+        "output": 1
+      }
+    }
+  ],
+  "unit_bits": 32
+}

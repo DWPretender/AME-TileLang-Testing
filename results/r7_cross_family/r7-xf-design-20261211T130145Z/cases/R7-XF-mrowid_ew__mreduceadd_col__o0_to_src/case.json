@@ -1,0 +1,134 @@
+{
+  "bindings": [
+    {
+      "from_step": 0,
+      "input": "src",
+      "output": 0,
+      "to_step": 1
+    }
+  ],
+  "case_id": "R7-XF-mrowid_ew__mreduceadd_col__o0_to_src",
+  "description": "Type-safe two-instruction cross-family SSA composition",
+  "dtype": "i32",
+  "external_inputs": {},
+  "families": [
+    "id",
+    "reduce"
+  ],
+  "index_dtype": "i32",
+  "inputs": {},
+  "instruction": "mrowid.ew",
+  "instruction_sequence": [
+    "mrowid.ew",
+    "mreduceadd.col"
+  ],
+  "legality": "LEGAL",
+  "oracle": {
+    "dtype": "i32",
+    "final_outputs": [
+      [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ]
+    ],
+    "method": "src/reference/ame_model.py:evaluate, sequential composition",
+    "step_outputs": [
+      {
+        "instruction": "mrowid.ew",
+        "lines": null,
+        "outputs": [
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3
+          ]
+        ],
+        "step": 0
+      },
+      {
+        "instruction": "mreduceadd.col",
+        "lines": [
+          [
+            [
+              6
+            ],
+            [
+              6
+            ],
+            [
+              6
+            ],
+            [
+              6
+            ]
+          ]
+        ],
+        "outputs": [
+          [
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6
+          ]
+        ],
+        "step": 1
+      }
+    ]
+  },
+  "seed": 20261645,
+  "shape": [
+    4,
+    4
+  ],
+  "shifts": {},
+  "status": "DESIGNED",
+  "step_inputs": [
+    {},
+    {
+      "src": {
+        "from_step": 0,
+        "output": 0
+      }
+    }
+  ],
+  "unit_bits": 32
+}

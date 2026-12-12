@@ -1,0 +1,196 @@
+{
+  "bindings": [
+    {
+      "from_step": 0,
+      "input": "dst0",
+      "output": 0,
+      "to_step": 1
+    }
+  ],
+  "case_id": "R7-XF-mcolid_ew__mcolzip_ew__o0_to_dst0",
+  "description": "Type-safe two-instruction cross-family SSA composition",
+  "dtype": "i32",
+  "external_inputs": {
+    "s1_dst1": [
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ]
+  },
+  "families": [
+    "id",
+    "zip"
+  ],
+  "index_dtype": "i32",
+  "inputs": {
+    "s1_dst1": [
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ]
+  },
+  "instruction": "mcolid.ew",
+  "instruction_sequence": [
+    "mcolid.ew",
+    "mcolzip.ew"
+  ],
+  "legality": "LEGAL",
+  "oracle": {
+    "dtype": "i32",
+    "final_outputs": [
+      [
+        0,
+        2010,
+        1,
+        2011,
+        0,
+        2014,
+        1,
+        2015,
+        0,
+        2018,
+        1,
+        2019,
+        0,
+        2022,
+        1,
+        2023
+      ],
+      [
+        2,
+        2012,
+        3,
+        2013,
+        2,
+        2016,
+        3,
+        2017,
+        2,
+        2020,
+        3,
+        2021,
+        2,
+        2024,
+        3,
+        2025
+      ]
+    ],
+    "method": "src/reference/ame_model.py:evaluate, sequential composition",
+    "step_outputs": [
+      {
+        "instruction": "mcolid.ew",
+        "lines": null,
+        "outputs": [
+          [
+            0,
+            1,
+            2,
+            3,
+            0,
+            1,
+            2,
+            3,
+            0,
+            1,
+            2,
+            3,
+            0,
+            1,
+            2,
+            3
+          ]
+        ],
+        "step": 0
+      },
+      {
+        "instruction": "mcolzip.ew",
+        "lines": null,
+        "outputs": [
+          [
+            0,
+            2010,
+            1,
+            2011,
+            0,
+            2014,
+            1,
+            2015,
+            0,
+            2018,
+            1,
+            2019,
+            0,
+            2022,
+            1,
+            2023
+          ],
+          [
+            2,
+            2012,
+            3,
+            2013,
+            2,
+            2016,
+            3,
+            2017,
+            2,
+            2020,
+            3,
+            2021,
+            2,
+            2024,
+            3,
+            2025
+          ]
+        ],
+        "step": 1
+      }
+    ]
+  },
+  "seed": 20261245,
+  "shape": [
+    4,
+    4
+  ],
+  "shifts": {},
+  "status": "DESIGNED",
+  "step_inputs": [
+    {},
+    {
+      "dst0": {
+        "from_step": 0,
+        "output": 0
+      },
+      "dst1": {
+        "external": "s1_dst1"
+      }
+    }
+  ],
+  "unit_bits": 32
+}

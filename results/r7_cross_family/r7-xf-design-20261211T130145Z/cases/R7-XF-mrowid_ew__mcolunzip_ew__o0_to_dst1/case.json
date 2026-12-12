@@ -1,0 +1,196 @@
+{
+  "bindings": [
+    {
+      "from_step": 0,
+      "input": "dst1",
+      "output": 0,
+      "to_step": 1
+    }
+  ],
+  "case_id": "R7-XF-mrowid_ew__mcolunzip_ew__o0_to_dst1",
+  "description": "Type-safe two-instruction cross-family SSA composition",
+  "dtype": "i32",
+  "external_inputs": {
+    "s1_dst0": [
+      2940,
+      2941,
+      2942,
+      2943,
+      2944,
+      2945,
+      2946,
+      2947,
+      2948,
+      2949,
+      2950,
+      2951,
+      2952,
+      2953,
+      2954,
+      2955
+    ]
+  },
+  "families": [
+    "id",
+    "zip"
+  ],
+  "index_dtype": "i32",
+  "inputs": {
+    "s1_dst0": [
+      2940,
+      2941,
+      2942,
+      2943,
+      2944,
+      2945,
+      2946,
+      2947,
+      2948,
+      2949,
+      2950,
+      2951,
+      2952,
+      2953,
+      2954,
+      2955
+    ]
+  },
+  "instruction": "mrowid.ew",
+  "instruction_sequence": [
+    "mrowid.ew",
+    "mcolunzip.ew"
+  ],
+  "legality": "LEGAL",
+  "oracle": {
+    "dtype": "i32",
+    "final_outputs": [
+      [
+        2940,
+        2942,
+        0,
+        0,
+        2944,
+        2946,
+        1,
+        1,
+        2948,
+        2950,
+        2,
+        2,
+        2952,
+        2954,
+        3,
+        3
+      ],
+      [
+        2941,
+        2943,
+        0,
+        0,
+        2945,
+        2947,
+        1,
+        1,
+        2949,
+        2951,
+        2,
+        2,
+        2953,
+        2955,
+        3,
+        3
+      ]
+    ],
+    "method": "src/reference/ame_model.py:evaluate, sequential composition",
+    "step_outputs": [
+      {
+        "instruction": "mrowid.ew",
+        "lines": null,
+        "outputs": [
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3
+          ]
+        ],
+        "step": 0
+      },
+      {
+        "instruction": "mcolunzip.ew",
+        "lines": null,
+        "outputs": [
+          [
+            2940,
+            2942,
+            0,
+            0,
+            2944,
+            2946,
+            1,
+            1,
+            2948,
+            2950,
+            2,
+            2,
+            2952,
+            2954,
+            3,
+            3
+          ],
+          [
+            2941,
+            2943,
+            0,
+            0,
+            2945,
+            2947,
+            1,
+            1,
+            2949,
+            2951,
+            2,
+            2,
+            2953,
+            2955,
+            3,
+            3
+          ]
+        ],
+        "step": 1
+      }
+    ]
+  },
+  "seed": 20261642,
+  "shape": [
+    4,
+    4
+  ],
+  "shifts": {},
+  "status": "DESIGNED",
+  "step_inputs": [
+    {},
+    {
+      "dst0": {
+        "external": "s1_dst0"
+      },
+      "dst1": {
+        "from_step": 0,
+        "output": 0
+      }
+    }
+  ],
+  "unit_bits": 32
+}

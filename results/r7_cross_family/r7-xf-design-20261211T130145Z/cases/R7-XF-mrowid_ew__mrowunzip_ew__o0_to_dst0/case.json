@@ -1,0 +1,196 @@
+{
+  "bindings": [
+    {
+      "from_step": 0,
+      "input": "dst0",
+      "output": 0,
+      "to_step": 1
+    }
+  ],
+  "case_id": "R7-XF-mrowid_ew__mrowunzip_ew__o0_to_dst0",
+  "description": "Type-safe two-instruction cross-family SSA composition",
+  "dtype": "i32",
+  "external_inputs": {
+    "s1_dst1": [
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ]
+  },
+  "families": [
+    "id",
+    "zip"
+  ],
+  "index_dtype": "i32",
+  "inputs": {
+    "s1_dst1": [
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ]
+  },
+  "instruction": "mrowid.ew",
+  "instruction_sequence": [
+    "mrowid.ew",
+    "mrowunzip.ew"
+  ],
+  "legality": "LEGAL",
+  "oracle": {
+    "dtype": "i32",
+    "final_outputs": [
+      [
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        2,
+        2,
+        2010,
+        2011,
+        2012,
+        2013,
+        2018,
+        2019,
+        2020,
+        2021
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        3,
+        2014,
+        2015,
+        2016,
+        2017,
+        2022,
+        2023,
+        2024,
+        2025
+      ]
+    ],
+    "method": "src/reference/ame_model.py:evaluate, sequential composition",
+    "step_outputs": [
+      {
+        "instruction": "mrowid.ew",
+        "lines": null,
+        "outputs": [
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3
+          ]
+        ],
+        "step": 0
+      },
+      {
+        "instruction": "mrowunzip.ew",
+        "lines": null,
+        "outputs": [
+          [
+            0,
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            2,
+            2010,
+            2011,
+            2012,
+            2013,
+            2018,
+            2019,
+            2020,
+            2021
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            3,
+            3,
+            3,
+            3,
+            2014,
+            2015,
+            2016,
+            2017,
+            2022,
+            2023,
+            2024,
+            2025
+          ]
+        ],
+        "step": 1
+      }
+    ]
+  },
+  "seed": 20261654,
+  "shape": [
+    4,
+    4
+  ],
+  "shifts": {},
+  "status": "DESIGNED",
+  "step_inputs": [
+    {},
+    {
+      "dst0": {
+        "from_step": 0,
+        "output": 0
+      },
+      "dst1": {
+        "external": "s1_dst1"
+      }
+    }
+  ],
+  "unit_bits": 32
+}

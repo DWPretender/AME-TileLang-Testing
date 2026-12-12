@@ -1,0 +1,35 @@
+// R7-XF-mrowid_ew__mreducemax_row__o0_to_src
+// Generated type-safe two-instruction cross-family composition.
+// SSA bindings: [{"from_step": 0, "input": "src", "output": 0, "to_step": 1}]
+!m = !llvm.target<"riscv.ztt.matrix", i32, 4, 4>
+
+module {
+  func.func @probe_r7_xf_mrowid_ew_mreducemax_row_o0_to_src(
+      %out_s0_0_ptr: !llvm.ptr,
+      %out_s1_0_ptr: !llvm.ptr
+  ) {
+    %desc = arith.constant 1073741856 : i64  // Int32 0x40000020
+    %dst_s0_u = llvm.mlir.undef : !m
+    %dst_s0_t = ame.msettyp %dst_s0_u, %desc : (!m, i64) -> !m
+    %dst_s0 = ame.mls.rm %dst_s0_t, %out_s0_0_ptr : (!m, !llvm.ptr) -> !m
+    %result_s0_0 = ame.mrowid.ew %dst_s0 : (!m) -> !m
+    ame.mss.rm %result_s0_0, %out_s0_0_ptr : (!m, !llvm.ptr) -> ()
+    %dst_s1_u = llvm.mlir.undef : !m
+    %dst_s1_t = ame.msettyp %dst_s1_u, %desc : (!m, i64) -> !m
+    %dst_s1 = ame.mls.rm %dst_s1_t, %out_s1_0_ptr : (!m, !llvm.ptr) -> !m
+    %result_s1_0 = ame.mreducemax.row %dst_s1, %result_s0_0 : (!m, !m) -> !m
+    ame.mss.rm %result_s1_0, %out_s1_0_ptr : (!m, !llvm.ptr) -> ()
+    return
+  }
+
+  func.func @ame_test_acquire() -> i64 {
+    %zero = arith.constant 0 : i64
+    %owner = ame.acquire %zero : (i64) -> i64
+    return %owner : i64
+  }
+
+  func.func @ame_test_release() {
+    ame.release : () -> ()
+    return
+  }
+}

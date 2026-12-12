@@ -1,0 +1,70 @@
+{
+ "method": "raw bytes of every SHF_EXECINSTR section of buddy.o vs ruyi.o (ELF64 parsed in Python; .eh_frame/CFI and non-alloc metadata excluded); unit split: low 2 bits == 11 => 32-bit, else 16-bit",
+ "method_functions": "per STT_FUNC symbol (st_size bytes, i.e. WITHOUT inter-function alignment padding): Buddy-llc aligns functions to 4 bytes (2-byte nop), Ruyi to 2 bytes -> section-level DIFF_SIZE can be alignment only (D-039)",
+ "probes": 3,
+ "verdicts": {
+  "DIFF_SIZE": 3
+ },
+ "function_verdicts": {
+  "IDENTICAL": 3
+ },
+ "buddy_objdump": "old-Ruyi /home/dw/AME_gem5-ztt/toolchain/install/bin/llvm-objdump -d --mattr=+boscztt,+boscztt-ame-gem5 (only disassembler accepting both objects; evidence only)",
+ "old_objdump_sha256": "9317cb20af954baf6181d6a2b63d110b770f6cd8492b28111b94c5b173cdc025",
+ "words_files_status": {
+  "ok": 6
+ },
+ "self_test": {
+  "identical_inputs": true,
+  "single_flipped_word": true,
+  "length_change": true,
+  "missing_section": true,
+  "extra_section": true,
+  "compressed_vs_wide_ret": true,
+  "compressed_vs_wide_same_size": true,
+  "unit_split_16_32": true,
+  "unit_split_of_real_code": true,
+  "real_obj_only_text": true,
+  "real_obj_copy_is_identical": true,
+  "real_obj_flipped_word_detected": true
+ },
+ "self_test_all_pass": true,
+ "self_test_real_obj": "results/mutation/mlir_scatter_operand_swap_v1/run_remaining3/R7-mcolscatadd_ew-i32.idx_dup_pair.dst_mixed_sign/buddy.o",
+ "entries": [
+  [
+   "R7-mcolscatadd_ew-i32.idx_dup_pair.dst_mixed_sign",
+   "DIFF_SIZE",
+   ".text:size 58 vs 54",
+   "IDENTICAL",
+   "3 functions byte-identical: ame_test_acquire(6), ame_test_release(6), probe_mcolscatadd_ew(42)",
+   {
+    "buddy_o_sha256": "82ebd4ec8ce8d972be4f097a30d83474fb4498eee3631a9bc29e16b46015339d",
+    "ruyi_o_sha256": "faca99f5a62cc482fe2dad7faa25d995486c51d552bb486353ad27fddcbf2425",
+    "ll_sha256": "ef0ac373d55f6409ec5436791bb42b0b4aaec73016fe6103586b2aa809f67701"
+   }
+  ],
+  [
+   "R7-mrowscatmax_ew-i32.idx_dup_pair.dst_mixed_sign",
+   "DIFF_SIZE",
+   ".text:size 58 vs 54",
+   "IDENTICAL",
+   "3 functions byte-identical: ame_test_acquire(6), ame_test_release(6), probe_mrowscatmax_ew(42)",
+   {
+    "buddy_o_sha256": "0f4303aa331085b268ab26014643807ae92f41dae769bd631c18234018f42443",
+    "ruyi_o_sha256": "79e1e923736597fba3d01921ba8a1cb72b18166f4575621f4ccf29d63d365667",
+    "ll_sha256": "9fd3cd65e30d4d60a3b9a3c2df8ff279ebb11c73e50a9465a5144bb6d0087175"
+   }
+  ],
+  [
+   "R7-mcolscatmax_ew-i32.idx_dup_pair.dst_mixed_sign",
+   "DIFF_SIZE",
+   ".text:size 58 vs 54",
+   "IDENTICAL",
+   "3 functions byte-identical: ame_test_acquire(6), ame_test_release(6), probe_mcolscatmax_ew(42)",
+   {
+    "buddy_o_sha256": "b08b2fbeeec0965e0e46673e506e0e08f0741b2112ca939bdb7da26ebc224a44",
+    "ruyi_o_sha256": "7f1099b5e3f85523f0f758e8872b5e3c1301fed25890c9d5f374786a10cd40ee",
+    "ll_sha256": "b11db50c86a4c42c9bdcb339a9a19cc6da2a50318b7363a322944b7a819e691d"
+   }
+  ]
+ ]
+}

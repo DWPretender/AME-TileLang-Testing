@@ -1,0 +1,215 @@
+{
+  "bindings": [
+    {
+      "from_step": 0,
+      "input": "src",
+      "output": 0,
+      "to_step": 1
+    }
+  ],
+  "case_id": "R7-XF-mcolgather_ew__mreducemax_row__o0_to_src",
+  "description": "Type-safe two-instruction cross-family SSA composition",
+  "dtype": "i32",
+  "external_inputs": {
+    "s0_indices": [
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3
+    ],
+    "s0_src": [
+      1580,
+      1581,
+      1582,
+      1583,
+      1584,
+      1585,
+      1586,
+      1587,
+      1588,
+      1589,
+      1590,
+      1591,
+      1592,
+      1593,
+      1594,
+      1595
+    ]
+  },
+  "families": [
+    "gather",
+    "reduce"
+  ],
+  "index_dtype": "i32",
+  "inputs": {
+    "s0_indices": [
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3
+    ],
+    "s0_src": [
+      1580,
+      1581,
+      1582,
+      1583,
+      1584,
+      1585,
+      1586,
+      1587,
+      1588,
+      1589,
+      1590,
+      1591,
+      1592,
+      1593,
+      1594,
+      1595
+    ]
+  },
+  "instruction": "mcolgather.ew",
+  "instruction_sequence": [
+    "mcolgather.ew",
+    "mreducemax.row"
+  ],
+  "legality": "LEGAL",
+  "oracle": {
+    "dtype": "i32",
+    "final_outputs": [
+      [
+        1583,
+        1583,
+        1583,
+        1583,
+        1587,
+        1587,
+        1587,
+        1587,
+        1591,
+        1591,
+        1591,
+        1591,
+        1595,
+        1595,
+        1595,
+        1595
+      ]
+    ],
+    "method": "src/reference/ame_model.py:evaluate, sequential composition",
+    "step_outputs": [
+      {
+        "instruction": "mcolgather.ew",
+        "lines": null,
+        "outputs": [
+          [
+            1580,
+            1581,
+            1582,
+            1583,
+            1584,
+            1585,
+            1586,
+            1587,
+            1588,
+            1589,
+            1590,
+            1591,
+            1592,
+            1593,
+            1594,
+            1595
+          ]
+        ],
+        "step": 0
+      },
+      {
+        "instruction": "mreducemax.row",
+        "lines": [
+          [
+            [
+              1583
+            ],
+            [
+              1587
+            ],
+            [
+              1591
+            ],
+            [
+              1595
+            ]
+          ]
+        ],
+        "outputs": [
+          [
+            1583,
+            1583,
+            1583,
+            1583,
+            1587,
+            1587,
+            1587,
+            1587,
+            1591,
+            1591,
+            1591,
+            1591,
+            1595,
+            1595,
+            1595,
+            1595
+          ]
+        ],
+        "step": 1
+      }
+    ]
+  },
+  "seed": 20261220,
+  "shape": [
+    4,
+    4
+  ],
+  "shifts": {},
+  "status": "DESIGNED",
+  "step_inputs": [
+    {
+      "indices": {
+        "external": "s0_indices"
+      },
+      "src": {
+        "external": "s0_src"
+      }
+    },
+    {
+      "src": {
+        "from_step": 0,
+        "output": 0
+      }
+    }
+  ],
+  "unit_bits": 32
+}

@@ -1,0 +1,46 @@
+{
+ "method": "raw bytes of every SHF_EXECINSTR section of buddy.o vs ruyi.o (ELF64 parsed in Python; .eh_frame/CFI and non-alloc metadata excluded); unit split: low 2 bits == 11 => 32-bit, else 16-bit",
+ "method_functions": "per STT_FUNC symbol (st_size bytes, i.e. WITHOUT inter-function alignment padding): Buddy-llc aligns functions to 4 bytes (2-byte nop), Ruyi to 2 bytes -> section-level DIFF_SIZE can be alignment only (D-039)",
+ "probes": 1,
+ "verdicts": {
+  "DIFF_SIZE": 1
+ },
+ "function_verdicts": {
+  "IDENTICAL": 1
+ },
+ "buddy_objdump": "old-Ruyi /home/dw/AME_gem5-ztt/toolchain/install/bin/llvm-objdump -d --mattr=+boscztt,+boscztt-ame-gem5 (only disassembler accepting both objects; evidence only)",
+ "old_objdump_sha256": "9317cb20af954baf6181d6a2b63d110b770f6cd8492b28111b94c5b173cdc025",
+ "words_files_status": {
+  "ok": 2
+ },
+ "self_test": {
+  "identical_inputs": true,
+  "single_flipped_word": true,
+  "length_change": true,
+  "missing_section": true,
+  "extra_section": true,
+  "compressed_vs_wide_ret": true,
+  "compressed_vs_wide_same_size": true,
+  "unit_split_16_32": true,
+  "unit_split_of_real_code": true,
+  "real_obj_only_text": true,
+  "real_obj_copy_is_identical": true,
+  "real_obj_flipped_word_detected": true
+ },
+ "self_test_all_pass": true,
+ "self_test_real_obj": "results/mutation/mlir_scatter_operand_swap_v1/run_mrowscatadd/R7-mrowscatadd_ew-i32.idx_dup_pair.dst_mixed_sign/buddy.o",
+ "entries": [
+  [
+   "R7-mrowscatadd_ew-i32.idx_dup_pair.dst_mixed_sign",
+   "DIFF_SIZE",
+   ".text:size 58 vs 54",
+   "IDENTICAL",
+   "3 functions byte-identical: ame_test_acquire(6), ame_test_release(6), probe_mrowscatadd_ew(42)",
+   {
+    "buddy_o_sha256": "4190fa9fe1457cf82a88c6a5e8c27fa468bfdbe5a6e0085a08c4eae5e65c6ef4",
+    "ruyi_o_sha256": "846866285a984d99aded4c748a3d8cda8bc9e42a7b1bd66894f9996eedcc6aba",
+    "ll_sha256": "48dafd5a2816f8ad98ac310eccef68745016a73c8838779847308ba0bc0a17ad"
+   }
+  ]
+ ]
+}

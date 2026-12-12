@@ -1,0 +1,267 @@
+{
+  "bindings": [
+    {
+      "from_step": 0,
+      "input": "values",
+      "output": 0,
+      "to_step": 1
+    },
+    {
+      "from_step": 0,
+      "input": "dst",
+      "output": 1,
+      "to_step": 1
+    }
+  ],
+  "case_id": "R7-XF-mcolzip_ew__mcolscatadd_ew__o0_to_values__o1_to_dst",
+  "description": "Type-safe two-instruction cross-family SSA composition",
+  "dtype": "i32",
+  "external_inputs": {
+    "s0_dst0": [
+      1940,
+      1941,
+      1942,
+      1943,
+      1944,
+      1945,
+      1946,
+      1947,
+      1948,
+      1949,
+      1950,
+      1951,
+      1952,
+      1953,
+      1954,
+      1955
+    ],
+    "s0_dst1": [
+      1010,
+      1011,
+      1012,
+      1013,
+      1014,
+      1015,
+      1016,
+      1017,
+      1018,
+      1019,
+      1020,
+      1021,
+      1022,
+      1023,
+      1024,
+      1025
+    ],
+    "s1_indices": [
+      0,
+      1,
+      2,
+      3,
+      1,
+      2,
+      3,
+      0,
+      2,
+      3,
+      0,
+      1,
+      3,
+      0,
+      1,
+      2
+    ]
+  },
+  "families": [
+    "zip",
+    "scatter"
+  ],
+  "index_dtype": "i32",
+  "inputs": {
+    "s0_dst0": [
+      1940,
+      1941,
+      1942,
+      1943,
+      1944,
+      1945,
+      1946,
+      1947,
+      1948,
+      1949,
+      1950,
+      1951,
+      1952,
+      1953,
+      1954,
+      1955
+    ],
+    "s0_dst1": [
+      1010,
+      1011,
+      1012,
+      1013,
+      1014,
+      1015,
+      1016,
+      1017,
+      1018,
+      1019,
+      1020,
+      1021,
+      1022,
+      1023,
+      1024,
+      1025
+    ],
+    "s1_indices": [
+      0,
+      1,
+      2,
+      3,
+      1,
+      2,
+      3,
+      0,
+      2,
+      3,
+      0,
+      1,
+      3,
+      0,
+      1,
+      2
+    ]
+  },
+  "instruction": "mcolzip.ew",
+  "instruction_sequence": [
+    "mcolzip.ew",
+    "mcolscatadd.ew"
+  ],
+  "legality": "LEGAL",
+  "oracle": {
+    "dtype": "i32",
+    "final_outputs": [
+      [
+        3882,
+        2022,
+        3884,
+        2024,
+        2961,
+        2960,
+        2961,
+        2962,
+        3899,
+        2039,
+        3899,
+        2039,
+        2976,
+        2977,
+        2978,
+        2977
+      ]
+    ],
+    "method": "src/reference/ame_model.py:evaluate, sequential composition",
+    "step_outputs": [
+      {
+        "instruction": "mcolzip.ew",
+        "lines": null,
+        "outputs": [
+          [
+            1940,
+            1010,
+            1941,
+            1011,
+            1944,
+            1014,
+            1945,
+            1015,
+            1948,
+            1018,
+            1949,
+            1019,
+            1952,
+            1022,
+            1953,
+            1023
+          ],
+          [
+            1942,
+            1012,
+            1943,
+            1013,
+            1946,
+            1016,
+            1947,
+            1017,
+            1950,
+            1020,
+            1951,
+            1021,
+            1954,
+            1024,
+            1955,
+            1025
+          ]
+        ],
+        "step": 0
+      },
+      {
+        "instruction": "mcolscatadd.ew",
+        "lines": null,
+        "outputs": [
+          [
+            3882,
+            2022,
+            3884,
+            2024,
+            2961,
+            2960,
+            2961,
+            2962,
+            3899,
+            2039,
+            3899,
+            2039,
+            2976,
+            2977,
+            2978,
+            2977
+          ]
+        ],
+        "step": 1
+      }
+    ]
+  },
+  "seed": 20261425,
+  "shape": [
+    4,
+    4
+  ],
+  "shifts": {},
+  "status": "DESIGNED",
+  "step_inputs": [
+    {
+      "dst0": {
+        "external": "s0_dst0"
+      },
+      "dst1": {
+        "external": "s0_dst1"
+      }
+    },
+    {
+      "dst": {
+        "from_step": 0,
+        "output": 1
+      },
+      "indices": {
+        "external": "s1_indices"
+      },
+      "values": {
+        "from_step": 0,
+        "output": 0
+      }
+    }
+  ],
+  "unit_bits": 32
+}

@@ -1,0 +1,423 @@
+{
+  "case_id": "R7-XF-mrowshift_ew_x__mcolunzip_ew__o0_to_dst1",
+  "instruction_sequence": [
+    "mrowshift.ew.x",
+    "mcolunzip.ew"
+  ],
+  "bindings": [
+    {
+      "from_step": 0,
+      "input": "dst1",
+      "output": 0,
+      "to_step": 1
+    }
+  ],
+  "buddy": {
+    "phase2_result": {
+      "case_id": "R7-XF-mrowshift_ew_x__mcolunzip_ew__o0_to_dst1",
+      "instruction": "mrowshift.ew.x",
+      "dtype": "i32",
+      "index_dtype": "i32",
+      "legality": "LEGAL",
+      "stages": {
+        "lower": 0,
+        "translate": 0,
+        "llc": 0,
+        "assemble": 0,
+        "ruyi_ir": 0,
+        "ruyi_asm": 0,
+        "link_buddy": 0,
+        "gem5_buddy": 0,
+        "link": 0,
+        "gem5": 0
+      },
+      "mlir_sha256": "a8e71860bbf910533a8b0cb75572827d915c261f7f529f33d157c466e1537944",
+      "check_c_sha256": "f690c6f56c11492b46c207dd67b85e6ee686b1f3ddd9e8f6a50ab0f0fcefb8b7",
+      "inputs_json_sha256": "22610e7005ccd7bbf46f4a076861549ebeb62c8bf868cbbb32b342a604f565be",
+      "llvm_ir_sha256": "59d64ed40c86164c04a99d2762137c3fa0400db49cd49b344198cd7ff9a369c4",
+      "buddy_object_sha256": "263892cf5d7d98ab6fb6138a242978a18b41394d5aaaede8a4343dcf17787b4a",
+      "ruyi_object_sha256": "77fe5a8d350a1160db9fd1033400616e814b6da17ec1f909caef8f16da386f6d",
+      "buddy_compile_status": "OK",
+      "ruyi_compile_status": "OK",
+      "elf_buddy_sha256": "33fb352719e21bc781a65ea574bd757d6534db58e38a372969c65f4bf0e7e258",
+      "probe_dis_sha256_buddy": "ca338f5c954ca20e91d93d97642e9b29219d2426f3f493227616fdbe0e6fce4b",
+      "gem5_rc": 0,
+      "gem5_app_exit": "ADP_Stopped_ApplicationExit",
+      "gem5_profile_line": "N=4 UDS=32 owner=0 MS=1",
+      "amestatus": "0x0000000000000000",
+      "acquire_owner": "0x0000000000000001",
+      "ameown_after_release": "0x0000000000000000",
+      "release_done": true,
+      "trap": null,
+      "outs": [
+        [
+          1584,
+          1585,
+          1586,
+          1587,
+          1588,
+          1589,
+          1590,
+          1591,
+          1592,
+          1593,
+          1594,
+          1595,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          2940,
+          2942,
+          1584,
+          1586,
+          2944,
+          2946,
+          1588,
+          1590,
+          2948,
+          2950,
+          1592,
+          1594,
+          2952,
+          2954,
+          0,
+          0
+        ],
+        [
+          2941,
+          2943,
+          1585,
+          1587,
+          2945,
+          2947,
+          1589,
+          1591,
+          2949,
+          2951,
+          1593,
+          1595,
+          2953,
+          2955,
+          0,
+          0
+        ]
+      ],
+      "ins_after": [
+        [
+          "S0_SRC",
+          [
+            1580,
+            1581,
+            1582,
+            1583,
+            1584,
+            1585,
+            1586,
+            1587,
+            1588,
+            1589,
+            1590,
+            1591,
+            1592,
+            1593,
+            1594,
+            1595
+          ]
+        ],
+        [
+          "S1_DST0",
+          [
+            2940,
+            2941,
+            2942,
+            2943,
+            2944,
+            2945,
+            2946,
+            2947,
+            2948,
+            2949,
+            2950,
+            2951,
+            2952,
+            2953,
+            2954,
+            2955
+          ]
+        ]
+      ],
+      "exec_log_sha256": "b692c0c9be3f2c1754666eb906e44fa0da5b2374e777f16b267e1330679ae127",
+      "exec_log_bytes": 3485201,
+      "trace_dut_hits": 1,
+      "trace_dut_pcs": [
+        "0x80000d66"
+      ],
+      "trace_ame_counts": {
+        "ztt_ame_acquire": 1,
+        "ztt_msettyp": 3,
+        "ztt_mls_rm": 3,
+        "ztt_mrowshift_ew_x": 1,
+        "ztt_mss_rm": 3,
+        "ztt_mcolunzip_ew": 1,
+        "ztt_ame_release": 1
+      },
+      "trace_first_tick": "90695000",
+      "dut_pc_static": [
+        "0x80000d66"
+      ],
+      "trace_pc_matches_static": true,
+      "gem5_backend": "Buddy-LLVM",
+      "buddy_link_status": "OK",
+      "ruyi_link_status": "NOT_RUN (Buddy ELF ran; Ruyi object compared only)",
+      "owner_acquire_status": "OK",
+      "owner_release_status": "OK",
+      "owner_clear_after_release": true,
+      "input_integrity": true,
+      "status": "COMPILED_RUN",
+      "gem5_status": "EXECUTED_DUT_HIT"
+    },
+    "gem5_backend": "Buddy-LLVM",
+    "sequence_trace_checks": [
+      {
+        "instruction": "mrowshift.ew.x",
+        "hits": 1,
+        "pcs": [
+          "0x80000d66"
+        ],
+        "counts": {
+          "ztt_ame_acquire": 1,
+          "ztt_msettyp": 3,
+          "ztt_mls_rm": 3,
+          "ztt_mrowshift_ew_x": 1,
+          "ztt_mss_rm": 3,
+          "ztt_mcolunzip_ew": 1,
+          "ztt_ame_release": 1
+        },
+        "first_tick": "90695000",
+        "status": "PASS"
+      },
+      {
+        "instruction": "mcolunzip.ew",
+        "hits": 1,
+        "pcs": [
+          "0x80000d6e"
+        ],
+        "counts": {
+          "ztt_ame_acquire": 1,
+          "ztt_msettyp": 3,
+          "ztt_mls_rm": 3,
+          "ztt_mrowshift_ew_x": 1,
+          "ztt_mss_rm": 3,
+          "ztt_mcolunzip_ew": 1,
+          "ztt_ame_release": 1
+        },
+        "first_tick": "90896000",
+        "status": "PASS"
+      }
+    ],
+    "oracle_comparison": {
+      "status": "PASS",
+      "mismatches": []
+    },
+    "guest_checks": {
+      "amestatus_un": "PASS",
+      "ownership": {
+        "acquire": "PASS",
+        "release": "PASS",
+        "clear_after_release": "PASS"
+      },
+      "input_integrity": "PASS"
+    },
+    "functional_status": "PASS"
+  },
+  "ruyi_full_new": {
+    "status": "PASS",
+    "stages": {
+      "ruyi_ir": 0,
+      "ruyi_asm": 0,
+      "link": 0,
+      "gem5": 0
+    },
+    "configuration": "B_FULL_NEW_RUYI_XAME",
+    "ruyi_object_sha256": "77fe5a8d350a1160db9fd1033400616e814b6da17ec1f909caef8f16da386f6d",
+    "shared_llvm_ir_sha256": "59d64ed40c86164c04a99d2762137c3fa0400db49cd49b344198cd7ff9a369c4",
+    "elf_sha256": "6f3ecc3084519e95b3ed0865e9ad657c11ea59ad3c72bf86ede1800a9606f4d4",
+    "gem5_rc": 0,
+    "guest": {
+      "amestatus": "0x0000000000000000",
+      "acquire": "0x0000000000000001",
+      "own_after": "0x0000000000000000",
+      "release_done": true,
+      "outs": [
+        [
+          1584,
+          1585,
+          1586,
+          1587,
+          1588,
+          1589,
+          1590,
+          1591,
+          1592,
+          1593,
+          1594,
+          1595,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          2940,
+          2942,
+          1584,
+          1586,
+          2944,
+          2946,
+          1588,
+          1590,
+          2948,
+          2950,
+          1592,
+          1594,
+          2952,
+          2954,
+          0,
+          0
+        ],
+        [
+          2941,
+          2943,
+          1585,
+          1587,
+          2945,
+          2947,
+          1589,
+          1591,
+          2949,
+          2951,
+          1593,
+          1595,
+          2953,
+          2955,
+          0,
+          0
+        ]
+      ],
+      "ins": [
+        [
+          "S0_SRC",
+          [
+            1580,
+            1581,
+            1582,
+            1583,
+            1584,
+            1585,
+            1586,
+            1587,
+            1588,
+            1589,
+            1590,
+            1591,
+            1592,
+            1593,
+            1594,
+            1595
+          ]
+        ],
+        [
+          "S1_DST0",
+          [
+            2940,
+            2941,
+            2942,
+            2943,
+            2944,
+            2945,
+            2946,
+            2947,
+            2948,
+            2949,
+            2950,
+            2951,
+            2952,
+            2953,
+            2954,
+            2955
+          ]
+        ]
+      ],
+      "trap": null,
+      "app_exit": "ADP_Stopped_ApplicationExit",
+      "n4uds": "N=4 UDS=32 owner=0 MS=1"
+    },
+    "console_pass_marker": false,
+    "console_complete": true,
+    "profile_ok": true,
+    "trace_checks": [
+      {
+        "instruction": "mrowshift.ew.x",
+        "hits": 1,
+        "pcs": [
+          "0x80000da4"
+        ],
+        "counts": {
+          "ztt_ame_acquire": 1,
+          "ztt_msettyp": 3,
+          "ztt_mls_rm": 3,
+          "ztt_mrowshift_ew_x": 1,
+          "ztt_mss_rm": 3,
+          "ztt_mcolunzip_ew": 1,
+          "ztt_ame_release": 1
+        },
+        "first_tick": "93438000",
+        "status": "PASS"
+      },
+      {
+        "instruction": "mcolunzip.ew",
+        "hits": 1,
+        "pcs": [
+          "0x80000dac"
+        ],
+        "counts": {
+          "ztt_ame_acquire": 1,
+          "ztt_msettyp": 3,
+          "ztt_mls_rm": 3,
+          "ztt_mrowshift_ew_x": 1,
+          "ztt_mss_rm": 3,
+          "ztt_mcolunzip_ew": 1,
+          "ztt_ame_release": 1
+        },
+        "first_tick": "93894000",
+        "status": "PASS"
+      }
+    ],
+    "guest_checks": {
+      "amestatus_un": "PASS",
+      "amestatus_hex": "0x0000000000000000",
+      "ownership": {
+        "acquire": "PASS",
+        "release": "PASS",
+        "clear_after_release": "PASS"
+      },
+      "input_integrity": "PASS"
+    },
+    "oracle_comparison": {
+      "status": "PASS",
+      "mismatches": []
+    },
+    "trap": null
+  },
+  "backend_comparison": {
+    "verdict": "IDENTICAL",
+    "detail": "3 functions byte-identical: ame_test_acquire(6), ame_test_release(6), probe_r7_xf_mrowshift_ew_x_mcolunzip_ew_o0_to_dst1(56)",
+    "buddy_object_sha256": "263892cf5d7d98ab6fb6138a242978a18b41394d5aaaede8a4343dcf17787b4a",
+    "ruyi_object_sha256": "77fe5a8d350a1160db9fd1033400616e814b6da17ec1f909caef8f16da386f6d",
+    "shared_llvm_ir_sha256": "59d64ed40c86164c04a99d2762137c3fa0400db49cd49b344198cd7ff9a369c4"
+  },
+  "functional_status": "PASS"
+}

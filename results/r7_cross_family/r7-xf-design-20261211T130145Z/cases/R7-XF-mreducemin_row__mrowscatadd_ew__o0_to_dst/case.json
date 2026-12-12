@@ -1,0 +1,254 @@
+{
+  "bindings": [
+    {
+      "from_step": 0,
+      "input": "dst",
+      "output": 0,
+      "to_step": 1
+    }
+  ],
+  "case_id": "R7-XF-mreducemin_row__mrowscatadd_ew__o0_to_dst",
+  "description": "Type-safe two-instruction cross-family SSA composition",
+  "dtype": "i32",
+  "external_inputs": {
+    "s0_src": [
+      1580,
+      1581,
+      1582,
+      1583,
+      1584,
+      1585,
+      1586,
+      1587,
+      1588,
+      1589,
+      1590,
+      1591,
+      1592,
+      1593,
+      1594,
+      1595
+    ],
+    "s1_indices": [
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "s1_values": [
+      2649,
+      2650,
+      2651,
+      2652,
+      2653,
+      2654,
+      2655,
+      2656,
+      2657,
+      2658,
+      2659,
+      2660,
+      2661,
+      2662,
+      2663,
+      2664
+    ]
+  },
+  "families": [
+    "reduce",
+    "scatter"
+  ],
+  "index_dtype": "i32",
+  "inputs": {
+    "s0_src": [
+      1580,
+      1581,
+      1582,
+      1583,
+      1584,
+      1585,
+      1586,
+      1587,
+      1588,
+      1589,
+      1590,
+      1591,
+      1592,
+      1593,
+      1594,
+      1595
+    ],
+    "s1_indices": [
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "s1_values": [
+      2649,
+      2650,
+      2651,
+      2652,
+      2653,
+      2654,
+      2655,
+      2656,
+      2657,
+      2658,
+      2659,
+      2660,
+      2661,
+      2662,
+      2663,
+      2664
+    ]
+  },
+  "instruction": "mreducemin.row",
+  "instruction_sequence": [
+    "mreducemin.row",
+    "mrowscatadd.ew"
+  ],
+  "legality": "LEGAL",
+  "oracle": {
+    "dtype": "i32",
+    "final_outputs": [
+      [
+        12200,
+        12204,
+        1580,
+        1580,
+        1584,
+        1584,
+        12212,
+        12216,
+        1588,
+        1588,
+        1588,
+        1588,
+        1592,
+        1592,
+        1592,
+        1592
+      ]
+    ],
+    "method": "src/reference/ame_model.py:evaluate, sequential composition",
+    "step_outputs": [
+      {
+        "instruction": "mreducemin.row",
+        "lines": [
+          [
+            [
+              1580
+            ],
+            [
+              1584
+            ],
+            [
+              1588
+            ],
+            [
+              1592
+            ]
+          ]
+        ],
+        "outputs": [
+          [
+            1580,
+            1580,
+            1580,
+            1580,
+            1584,
+            1584,
+            1584,
+            1584,
+            1588,
+            1588,
+            1588,
+            1588,
+            1592,
+            1592,
+            1592,
+            1592
+          ]
+        ],
+        "step": 0
+      },
+      {
+        "instruction": "mrowscatadd.ew",
+        "lines": null,
+        "outputs": [
+          [
+            12200,
+            12204,
+            1580,
+            1580,
+            1584,
+            1584,
+            12212,
+            12216,
+            1588,
+            1588,
+            1588,
+            1588,
+            1592,
+            1592,
+            1592,
+            1592
+          ]
+        ],
+        "step": 1
+      }
+    ]
+  },
+  "seed": 20261598,
+  "shape": [
+    4,
+    4
+  ],
+  "shifts": {},
+  "status": "DESIGNED",
+  "step_inputs": [
+    {
+      "src": {
+        "external": "s0_src"
+      }
+    },
+    {
+      "dst": {
+        "from_step": 0,
+        "output": 0
+      },
+      "indices": {
+        "external": "s1_indices"
+      },
+      "values": {
+        "external": "s1_values"
+      }
+    }
+  ],
+  "unit_bits": 32
+}

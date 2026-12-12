@@ -1,0 +1,100 @@
+{
+ "cases": [
+  {
+   "case_id": "R7-mrowscatadd_ew-i32.idx_dup_pair.dst_mixed_sign",
+   "category": "directed",
+   "comparison_method": "EXACT_BITWISE",
+   "detail": {
+    "fp_special": {
+     "notes": [],
+     "ok": null
+    },
+    "mismatches": [
+     {
+      "first": [
+       [
+        0,
+        "00000032",
+        "0000009a"
+       ],
+       [
+        1,
+        "ffffffce",
+        "0000003a"
+       ],
+       [
+        3,
+        "ffffffd0",
+        "ffffffce"
+       ],
+       [
+        6,
+        "ffffffd0",
+        "0000003e"
+       ],
+       [
+        7,
+        "00000032",
+        "000000a6"
+       ],
+       [
+        11,
+        "ffffffd0",
+        "ffffffce"
+       ],
+       [
+        14,
+        "ffffffd0",
+        "ffffffce"
+       ]
+      ],
+      "n_diff_words": 7,
+      "out": 0
+     }
+    ]
+   },
+   "dtype": "i32",
+   "gem5_actual_match": false,
+   "gem5_backend": "Buddy-LLVM",
+   "index_dtype": "i32",
+   "input_hash": "65e12740e4105df616c574dfb957fdd303bda8125cbeb72ae0133abd5a26f38f",
+   "instruction": "mrowscatadd.ew",
+   "json_expected_match": "N/A_NO_NUMERIC_EXPECTED_IN_PHASE2",
+   "legality": "LEGAL",
+   "oracle_output": [
+    [
+     154,
+     58,
+     50,
+     4294967246,
+     4294967246,
+     50,
+     62,
+     166,
+     50,
+     4294967246,
+     50,
+     4294967246,
+     4294967246,
+     50,
+     4294967246,
+     50
+    ]
+   ],
+   "oracle_output_hash": "a325ce9d59bfecc51708fe7ffc62114ebc86ad2c83716abc3538bcc574df0479",
+   "oracle_version": "ame-oracle/1.0",
+   "phase2_status": "COMPILED_RUN",
+   "policy_version": "oracle-policy/1.0",
+   "reason": "1 output register(s) differ",
+   "seed": null,
+   "status": "FAIL",
+   "tolerance_policy": "NONE (bit-exact; spec defines the result exactly for this operation)"
+  }
+ ],
+ "counts": {
+  "FAIL": 1
+ },
+ "n": 1,
+ "oracle_version": "ame-oracle/1.0",
+ "policy_version": "oracle-policy/1.0"
+}

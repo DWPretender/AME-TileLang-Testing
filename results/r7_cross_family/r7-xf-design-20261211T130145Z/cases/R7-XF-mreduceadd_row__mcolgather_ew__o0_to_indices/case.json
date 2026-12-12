@@ -1,0 +1,215 @@
+{
+  "bindings": [
+    {
+      "from_step": 0,
+      "input": "indices",
+      "output": 0,
+      "to_step": 1
+    }
+  ],
+  "case_id": "R7-XF-mreduceadd_row__mcolgather_ew__o0_to_indices",
+  "description": "Type-safe two-instruction cross-family SSA composition",
+  "dtype": "i32",
+  "external_inputs": {
+    "s0_src": [
+      1580,
+      1581,
+      1582,
+      1583,
+      1584,
+      1585,
+      1586,
+      1587,
+      1588,
+      1589,
+      1590,
+      1591,
+      1592,
+      1593,
+      1594,
+      1595
+    ],
+    "s1_src": [
+      2580,
+      2581,
+      2582,
+      2583,
+      2584,
+      2585,
+      2586,
+      2587,
+      2588,
+      2589,
+      2590,
+      2591,
+      2592,
+      2593,
+      2594,
+      2595
+    ]
+  },
+  "families": [
+    "reduce",
+    "gather"
+  ],
+  "index_dtype": "i32",
+  "inputs": {
+    "s0_src": [
+      1580,
+      1581,
+      1582,
+      1583,
+      1584,
+      1585,
+      1586,
+      1587,
+      1588,
+      1589,
+      1590,
+      1591,
+      1592,
+      1593,
+      1594,
+      1595
+    ],
+    "s1_src": [
+      2580,
+      2581,
+      2582,
+      2583,
+      2584,
+      2585,
+      2586,
+      2587,
+      2588,
+      2589,
+      2590,
+      2591,
+      2592,
+      2593,
+      2594,
+      2595
+    ]
+  },
+  "instruction": "mreduceadd.row",
+  "instruction_sequence": [
+    "mreduceadd.row",
+    "mcolgather.ew"
+  ],
+  "legality": "LEGAL",
+  "oracle": {
+    "dtype": "i32",
+    "final_outputs": [
+      [
+        2582,
+        2582,
+        2582,
+        2582,
+        2586,
+        2586,
+        2586,
+        2586,
+        2590,
+        2590,
+        2590,
+        2590,
+        2594,
+        2594,
+        2594,
+        2594
+      ]
+    ],
+    "method": "src/reference/ame_model.py:evaluate, sequential composition",
+    "step_outputs": [
+      {
+        "instruction": "mreduceadd.row",
+        "lines": [
+          [
+            [
+              6326
+            ],
+            [
+              6342
+            ],
+            [
+              6358
+            ],
+            [
+              6374
+            ]
+          ]
+        ],
+        "outputs": [
+          [
+            6326,
+            6326,
+            6326,
+            6326,
+            6342,
+            6342,
+            6342,
+            6342,
+            6358,
+            6358,
+            6358,
+            6358,
+            6374,
+            6374,
+            6374,
+            6374
+          ]
+        ],
+        "step": 0
+      },
+      {
+        "instruction": "mcolgather.ew",
+        "lines": null,
+        "outputs": [
+          [
+            2582,
+            2582,
+            2582,
+            2582,
+            2586,
+            2586,
+            2586,
+            2586,
+            2590,
+            2590,
+            2590,
+            2590,
+            2594,
+            2594,
+            2594,
+            2594
+          ]
+        ],
+        "step": 1
+      }
+    ]
+  },
+  "seed": 20261481,
+  "shape": [
+    4,
+    4
+  ],
+  "shifts": {},
+  "status": "DESIGNED",
+  "step_inputs": [
+    {
+      "src": {
+        "external": "s0_src"
+      }
+    },
+    {
+      "indices": {
+        "from_step": 0,
+        "output": 0
+      },
+      "src": {
+        "external": "s1_src"
+      }
+    }
+  ],
+  "unit_bits": 32
+}

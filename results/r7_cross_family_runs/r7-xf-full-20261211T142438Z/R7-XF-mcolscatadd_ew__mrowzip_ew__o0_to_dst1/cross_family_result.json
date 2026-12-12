@@ -1,0 +1,507 @@
+{
+  "case_id": "R7-XF-mcolscatadd_ew__mrowzip_ew__o0_to_dst1",
+  "instruction_sequence": [
+    "mcolscatadd.ew",
+    "mrowzip.ew"
+  ],
+  "bindings": [
+    {
+      "from_step": 0,
+      "input": "dst1",
+      "output": 0,
+      "to_step": 1
+    }
+  ],
+  "buddy": {
+    "phase2_result": {
+      "case_id": "R7-XF-mcolscatadd_ew__mrowzip_ew__o0_to_dst1",
+      "instruction": "mcolscatadd.ew",
+      "dtype": "i32",
+      "index_dtype": "i32",
+      "legality": "LEGAL",
+      "stages": {
+        "lower": 0,
+        "translate": 0,
+        "llc": 0,
+        "assemble": 0,
+        "ruyi_ir": 0,
+        "ruyi_asm": 0,
+        "link_buddy": 0,
+        "gem5_buddy": 0,
+        "link": 0,
+        "gem5": 0
+      },
+      "mlir_sha256": "0dc83a62e60267ff1922a4d5eb927409d6e7353d37a2c753d71a5da9db405d0f",
+      "check_c_sha256": "c44b3637a34c24a5504fcdeb2418c055b15648b36358b1c32ab79320178e345a",
+      "inputs_json_sha256": "99004197258bad7dacc094a6b97bb35d01886d993be259159a1131d53965e3f2",
+      "llvm_ir_sha256": "85b37fcecfa41eda272f25efc5d80cdf6af36dcbcfdc0ed804f0acbe42112323",
+      "buddy_object_sha256": "fcfe87d3dcd6a6c9e38c03d8250b08d2e70383cf89233e109ae8e84c13ced7f9",
+      "ruyi_object_sha256": "1d8208fe515ded8228056fb6e814ab3a9d21583b8e8d6de8a00c30c95ce6cb4f",
+      "buddy_compile_status": "OK",
+      "ruyi_compile_status": "OK",
+      "elf_buddy_sha256": "4ce6a6e1929fb29e979788ec68006d655f9a8294f98fb18c6a973004e7ae7fd9",
+      "probe_dis_sha256_buddy": "65ded1e56dd2f129f972aabe9516fdf9759d744e990cff263044a6b8d143cb45",
+      "gem5_rc": 0,
+      "gem5_app_exit": "ADP_Stopped_ApplicationExit",
+      "gem5_profile_line": "N=4 UDS=32 owner=0 MS=1",
+      "amestatus": "0x0000000000000000",
+      "acquire_owner": "0x0000000000000001",
+      "ameown_after_release": "0x0000000000000000",
+      "release_done": true,
+      "trap": null,
+      "outs": [
+        [
+          1977,
+          8580,
+          1979,
+          1980,
+          1981,
+          8600,
+          1983,
+          1984,
+          1985,
+          8620,
+          1987,
+          1988,
+          1989,
+          8640,
+          1991,
+          1992
+        ],
+        [
+          2940,
+          2941,
+          2942,
+          2943,
+          1977,
+          8580,
+          1979,
+          1980,
+          2944,
+          2945,
+          2946,
+          2947,
+          1981,
+          8600,
+          1983,
+          1984
+        ],
+        [
+          2948,
+          2949,
+          2950,
+          2951,
+          1985,
+          8620,
+          1987,
+          1988,
+          2952,
+          2953,
+          2954,
+          2955,
+          1989,
+          8640,
+          1991,
+          1992
+        ]
+      ],
+      "ins_after": [
+        [
+          "S0_DST",
+          [
+            1977,
+            1978,
+            1979,
+            1980,
+            1981,
+            1982,
+            1983,
+            1984,
+            1985,
+            1986,
+            1987,
+            1988,
+            1989,
+            1990,
+            1991,
+            1992
+          ]
+        ],
+        [
+          "S0_VALUES",
+          [
+            1649,
+            1650,
+            1651,
+            1652,
+            1653,
+            1654,
+            1655,
+            1656,
+            1657,
+            1658,
+            1659,
+            1660,
+            1661,
+            1662,
+            1663,
+            1664
+          ]
+        ],
+        [
+          "S0_INDICES",
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ],
+        [
+          "S1_DST0",
+          [
+            2940,
+            2941,
+            2942,
+            2943,
+            2944,
+            2945,
+            2946,
+            2947,
+            2948,
+            2949,
+            2950,
+            2951,
+            2952,
+            2953,
+            2954,
+            2955
+          ]
+        ]
+      ],
+      "exec_log_sha256": "ff4597c8a0a7231d43495f151d82e45c75465bae2f620737e44265fc9269f45c",
+      "exec_log_bytes": 4671459,
+      "trace_dut_hits": 1,
+      "trace_dut_pcs": [
+        "0x80000f50"
+      ],
+      "trace_ame_counts": {
+        "ztt_ame_acquire": 1,
+        "ztt_msettyp": 4,
+        "ztt_mls_rm": 4,
+        "ztt_mcolscatadd_ew": 1,
+        "ztt_mss_rm": 3,
+        "ztt_mrowzip_ew": 1,
+        "ztt_ame_release": 1
+      },
+      "trace_first_tick": "90621000",
+      "dut_pc_static": [
+        "0x80000f50"
+      ],
+      "trace_pc_matches_static": true,
+      "gem5_backend": "Buddy-LLVM",
+      "buddy_link_status": "OK",
+      "ruyi_link_status": "NOT_RUN (Buddy ELF ran; Ruyi object compared only)",
+      "owner_acquire_status": "OK",
+      "owner_release_status": "OK",
+      "owner_clear_after_release": true,
+      "input_integrity": true,
+      "status": "COMPILED_RUN",
+      "gem5_status": "EXECUTED_DUT_HIT"
+    },
+    "gem5_backend": "Buddy-LLVM",
+    "sequence_trace_checks": [
+      {
+        "instruction": "mcolscatadd.ew",
+        "hits": 1,
+        "pcs": [
+          "0x80000f50"
+        ],
+        "counts": {
+          "ztt_ame_acquire": 1,
+          "ztt_msettyp": 4,
+          "ztt_mls_rm": 4,
+          "ztt_mcolscatadd_ew": 1,
+          "ztt_mss_rm": 3,
+          "ztt_mrowzip_ew": 1,
+          "ztt_ame_release": 1
+        },
+        "first_tick": "90621000",
+        "status": "PASS"
+      },
+      {
+        "instruction": "mrowzip.ew",
+        "hits": 1,
+        "pcs": [
+          "0x80000f58"
+        ],
+        "counts": {
+          "ztt_ame_acquire": 1,
+          "ztt_msettyp": 4,
+          "ztt_mls_rm": 4,
+          "ztt_mcolscatadd_ew": 1,
+          "ztt_mss_rm": 3,
+          "ztt_mrowzip_ew": 1,
+          "ztt_ame_release": 1
+        },
+        "first_tick": "90825000",
+        "status": "PASS"
+      }
+    ],
+    "oracle_comparison": {
+      "status": "PASS",
+      "mismatches": []
+    },
+    "guest_checks": {
+      "amestatus_un": "PASS",
+      "ownership": {
+        "acquire": "PASS",
+        "release": "PASS",
+        "clear_after_release": "PASS"
+      },
+      "input_integrity": "PASS"
+    },
+    "functional_status": "PASS"
+  },
+  "ruyi_full_new": {
+    "status": "PASS",
+    "stages": {
+      "ruyi_ir": 0,
+      "ruyi_asm": 0,
+      "link": 0,
+      "gem5": 0
+    },
+    "configuration": "B_FULL_NEW_RUYI_XAME",
+    "ruyi_object_sha256": "1d8208fe515ded8228056fb6e814ab3a9d21583b8e8d6de8a00c30c95ce6cb4f",
+    "shared_llvm_ir_sha256": "85b37fcecfa41eda272f25efc5d80cdf6af36dcbcfdc0ed804f0acbe42112323",
+    "elf_sha256": "26ff7841df5a3e9da4f42157269cb283cfdc3304960bec379737e80dc38b79b7",
+    "gem5_rc": 0,
+    "guest": {
+      "amestatus": "0x0000000000000000",
+      "acquire": "0x0000000000000001",
+      "own_after": "0x0000000000000000",
+      "release_done": true,
+      "outs": [
+        [
+          1977,
+          8580,
+          1979,
+          1980,
+          1981,
+          8600,
+          1983,
+          1984,
+          1985,
+          8620,
+          1987,
+          1988,
+          1989,
+          8640,
+          1991,
+          1992
+        ],
+        [
+          2940,
+          2941,
+          2942,
+          2943,
+          1977,
+          8580,
+          1979,
+          1980,
+          2944,
+          2945,
+          2946,
+          2947,
+          1981,
+          8600,
+          1983,
+          1984
+        ],
+        [
+          2948,
+          2949,
+          2950,
+          2951,
+          1985,
+          8620,
+          1987,
+          1988,
+          2952,
+          2953,
+          2954,
+          2955,
+          1989,
+          8640,
+          1991,
+          1992
+        ]
+      ],
+      "ins": [
+        [
+          "S0_DST",
+          [
+            1977,
+            1978,
+            1979,
+            1980,
+            1981,
+            1982,
+            1983,
+            1984,
+            1985,
+            1986,
+            1987,
+            1988,
+            1989,
+            1990,
+            1991,
+            1992
+          ]
+        ],
+        [
+          "S0_VALUES",
+          [
+            1649,
+            1650,
+            1651,
+            1652,
+            1653,
+            1654,
+            1655,
+            1656,
+            1657,
+            1658,
+            1659,
+            1660,
+            1661,
+            1662,
+            1663,
+            1664
+          ]
+        ],
+        [
+          "S0_INDICES",
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ],
+        [
+          "S1_DST0",
+          [
+            2940,
+            2941,
+            2942,
+            2943,
+            2944,
+            2945,
+            2946,
+            2947,
+            2948,
+            2949,
+            2950,
+            2951,
+            2952,
+            2953,
+            2954,
+            2955
+          ]
+        ]
+      ],
+      "trap": null,
+      "app_exit": "ADP_Stopped_ApplicationExit",
+      "n4uds": "N=4 UDS=32 owner=0 MS=1"
+    },
+    "console_pass_marker": false,
+    "console_complete": true,
+    "profile_ok": true,
+    "trace_checks": [
+      {
+        "instruction": "mcolscatadd.ew",
+        "hits": 1,
+        "pcs": [
+          "0x80000f90"
+        ],
+        "counts": {
+          "ztt_ame_acquire": 1,
+          "ztt_msettyp": 4,
+          "ztt_mls_rm": 4,
+          "ztt_mcolscatadd_ew": 1,
+          "ztt_mss_rm": 3,
+          "ztt_mrowzip_ew": 1,
+          "ztt_ame_release": 1
+        },
+        "first_tick": "93792000",
+        "status": "PASS"
+      },
+      {
+        "instruction": "mrowzip.ew",
+        "hits": 1,
+        "pcs": [
+          "0x80000f98"
+        ],
+        "counts": {
+          "ztt_ame_acquire": 1,
+          "ztt_msettyp": 4,
+          "ztt_mls_rm": 4,
+          "ztt_mcolscatadd_ew": 1,
+          "ztt_mss_rm": 3,
+          "ztt_mrowzip_ew": 1,
+          "ztt_ame_release": 1
+        },
+        "first_tick": "93996000",
+        "status": "PASS"
+      }
+    ],
+    "guest_checks": {
+      "amestatus_un": "PASS",
+      "amestatus_hex": "0x0000000000000000",
+      "ownership": {
+        "acquire": "PASS",
+        "release": "PASS",
+        "clear_after_release": "PASS"
+      },
+      "input_integrity": "PASS"
+    },
+    "oracle_comparison": {
+      "status": "PASS",
+      "mismatches": []
+    },
+    "trap": null
+  },
+  "backend_comparison": {
+    "verdict": "IDENTICAL",
+    "detail": "3 functions byte-identical: ame_test_acquire(6), ame_test_release(6), probe_r7_xf_mcolscatadd_ew_mrowzip_ew_o0_to_dst1(62)",
+    "buddy_object_sha256": "fcfe87d3dcd6a6c9e38c03d8250b08d2e70383cf89233e109ae8e84c13ced7f9",
+    "ruyi_object_sha256": "1d8208fe515ded8228056fb6e814ab3a9d21583b8e8d6de8a00c30c95ce6cb4f",
+    "shared_llvm_ir_sha256": "85b37fcecfa41eda272f25efc5d80cdf6af36dcbcfdc0ed804f0acbe42112323"
+  },
+  "functional_status": "PASS"
+}

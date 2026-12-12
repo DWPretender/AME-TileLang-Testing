@@ -1,317 +1,506 @@
-# AME Dialect Verification
+# AME Dialect R7 指令验证项目总结报告
 
-R7 AME Dialect 的自动化测试与验证项目，面向 Ztt v0.6 R7 矩阵指令，覆盖 Dialect 验证、Lowering、LLVM IR、RISC-V 后端代码生成、gem5 执行、独立 Oracle、dtype/压力测试和语义变异测试。
+## 一、项目总体概述
 
-项目围绕 20 条 R7 指令建立测试用例、参考模型、运行记录和结果统计。测试流程以可复现的 case manifest、独立 run ID、环境快照和阶段报告组织。
+本项目围绕 Ztt v0.6 中的 R7 矩阵指令，开展 AME Dialect
+的语义验证、编译链路验证、后端代码生成验证以及 gem5 仿真执行测试。
 
-## Overview
+项目以 Buddy MLIR 为 Dialect 前端，通过 Buddy LLVM 和 Ruyi LLVM XAME
+两条后端路径生成 RISC-V 目标程序，并在 AME-gem5
+环境中执行。通过建立独立的 Python
+参考模型（Oracle），对实际运行结果进行比较，从而形成从指令级验证到多指令组合验证的完整测试流程。
 
-### Tested instruction groups
+整个项目主要完成了以下工作：
 
-| Instruction group | Ztt specification | Instruction count |
-|---|---:|---:|
-| Column operations | §6.25–§6.29 | 5 |
-| Reduction operations | §6.100–§6.105 | 6 |
-| Row operations | §6.107–§6.111 | 5 |
-| Scatter operations | §6.113–§6.116 | 4 |
-| **Total** | — | **20** |
+1.  建立 R7 指令手写 Dialect 验证环境，打通 MLIR 到 gem5
+    的完整编译执行链路。
+2.  构建自动化单指令测试生成体系，覆盖不同输入模式、边界条件和数据类型。
+3.  实现独立 Python 参考模型，对指令语义和浮点运算规则进行建模与验证。
+4.  开展数据类型及压力测试，扩展不同数据格式下的指令验证范围。
+5.  建立 Zip/Unzip 多指令组合测试，验证连续操作的数据传递。
+6.  规划并实现 Cross-Family 最小指令子集，完成 720
+    条跨指令族两指令组合案例的双后端测试及证据审查。
+7.  建立 Buddy LLVM 与 Ruyi LLVM XAME
+    的机器码比较机制，分析两条后端路径生成代码的一致性。
 
-### Verification pipeline
+项目逐步从单条指令的独立执行验证，扩展到具有真实数据依赖的多指令组合验证。
 
-```text
-Test specification / manifest
-             |
-             v
-      MLIR test generation
-             |
-             v
-       buddy-opt verify
-             |
-             v
-        AME lowering
-             |
-             v
-  buddy-translate -> LLVM IR
-             |
-             v
- buddy-llc -> RISC-V assembly
-             |
-             v
-       AME LLVM / LLD
-             |
-             v
-          ELF image
-             |
-             v
-          AME-gem5
-             |
-             v
-  Oracle / CSR / memory comparison
-             |
-             v
-    Result manifest and report
+------------------------------------------------------------------------
+
+## 二、R7 单指令验证工作
+
+### 2.1 手写 Dialect 基线验证
+
+项目初期首先针对 R7 的 20 条代表性操作编写手写 MLIR 测试案例。
+
+通过手动构造 Dialect 程序，依次验证：
+
+-   Buddy MLIR 对 AME Dialect 的解析。
+-   AME Dialect 到 LLVM IR 的 Lowering。
+-   LLVM IR 到 RISC-V 汇编的转换。
+-   汇编和链接生成 ELF。
+-   AME-gem5 加载并执行目标程序。
+-   目标指令执行情况、输出数据及运行状态检查。
+
+同时在测试程序中加入 AME ownership 获取与释放逻辑，检查 AME
+资源管理及运行状态。
+
+**基线验证结果：**
+
+  测试项目             结果
+  ------------------ ------
+  手写 R7 指令案例       20
+  执行成功               20
+  执行失败                0
+
+该阶段的主要价值是确认手写 Dialect
+可以经过完整编译链路生成可执行程序，并在 gem5
+中完成目标指令执行，为后续自动化测试提供基础。
+
+### 2.2 自动化单指令测试
+
+在手写 Dialect
+验证完成后，进一步构建自动化测试生成器，围绕指令语义设计不同输入数据和测试场景。
+
+Phase 2 共生成 1258 条测试案例：
+
+  测试类型                          数量
+  ------------------------------- ------
+  Directed Cases                    1120
+  Constraint-based Random Cases      138
+  合法案例                          1238
+  负向案例                            20
+  覆盖点                              87
+
+测试主要覆盖：
+
+-   Gather：正序、逆序、重复索引及索引边界。
+-   ID：行列索引生成与目标矩阵写回。
+-   Shift：正负位移、零位移及标量解释。
+-   Zip/Unzip：数据交织、解交织和往返恢复。
+-   Reduction：整数边界、浮点特殊值及归约顺序。
+-   Scatter：重复索引、更新冲突及不同累加场景。
+
+通过自动化生成方式，将原本逐条手动编写的测试扩展为可批量构建、执行和统计的测试体系。
+
+### 2.3 独立 Oracle 建立
+
+为进一步验证指令语义，项目在 Phase 3 建立了独立 Python 参考模型。
+
+Oracle 根据 Ztt v0.6 中的 Operation
+描述实现，不直接依赖被测指令的执行结果生成预期输出。
+
+其主要组成包括：
+
+-   `ame_fp.py`：浮点数据格式、位级转换和舍入规则。
+-   `ame_model.py`：R7 指令语义参考实现。
+-   `compare_oracle.py`：预期结果生成及实际输出比较。
+
+参考模型覆盖当前 20 条 R7 操作，包括
+Gather、ID、Shift、Zip、Unzip、Reduction 和 Scatter 等。
+
+**Phase 3 验证结果：**
+
+  项目                     数量
+  ---------------------- ------
+  合法案例 Oracle 比较     1238
+  负向案例契约检查           20
+  FAIL                        0
+  INCONCLUSIVE                0
+
+同时针对 Oracle 自身开展了 Golden Samples、NumPy
+差分测试和比较器变异检测。
+
+其中：
+
+-   手工推导 Golden Samples：41/41 PASS。
+-   整数 NumPy 差分测试：40000 次，0 mismatch。
+-   FP32 NumPy 差分测试：20000 次，0 mismatch。
+-   FP16 NumPy 差分测试：20000 次，0 mismatch。
+-   BF16 NumPy 差分测试：20000 次，0 mismatch。
+-   比较器变异检测：5373 次，0 次漏检。
+
+独立 Oracle 是本项目的重要组成部分。它使测试不再仅仅依赖编译是否成功或
+gem5 是否正常退出，而是能够直接判断实际输出是否符合规范定义的操作语义。
+
+### 2.4 数据类型与压力测试
+
+在单指令语义验证基础上，Phase 4 进一步扩展数据类型和输入边界。
+
+主要涉及：
+
+-   i32、u32。
+-   FP16、BF16、FP32。
+-   整数边界和溢出。
+-   NaN、Inf、正负零及次正规数。
+-   浮点舍入和归约顺序。
+-   Scatter 重复索引及高碰撞场景。
+-   不同输入数据分布。
+
+**Phase 4 测试结果：**
+
+  检查项目                              结果
+  ----------------------------------- ------
+  测试案例                              2322
+  gem5 执行成功                         2322
+  Oracle PASS                           2322
+  Buddy/Ruyi 函数级机器码 IDENTICAL     2322
+  FAIL                                     0
+
+该阶段进一步扩展了 R7 指令在不同数据类型和边界条件下的测试范围。
+
+------------------------------------------------------------------------
+
+## 三、多指令组合验证工作
+
+### 3.1 Zip/Unzip 组合测试
+
+在完成单指令测试后，进一步开展连续指令执行验证。
+
+首先针对 Zip/Unzip
+指令设计多长度组合案例，重点检查不同操作之间的数据交织、解交织及连续输出传递。
+
+测试规模：
+
+  组合长度     案例数量
+  ---------- ----------
+  2 条指令           16
+  3 条指令           64
+  4 条指令          256
+  合计              336
+
+测试结果：
+
+-   Buddy 后端通过：336。
+-   Ruyi 后端通过：336。
+-   函数级机器码一致：336。
+-   比较错误：0。
+
+这一阶段将测试范围从单条指令扩展到了多条指令连续执行，为后续跨指令族组合验证提供了基础。
+
+### 3.2 Cross-Family 最小指令子集设计
+
+在前面的测试中，虽然已经覆盖了大量单指令案例及部分 Zip/Unzip
+组合，但不同指令族之间的组合关系仍需要进一步验证。
+
+因此，本阶段规划了 Cross-Family Composition 测试。
+
+当前选取参考模型已经覆盖的 20 条 R7 操作，按照四个指令族进行组合：
+
+1.  Column Operations。
+2.  Reduction Operations。
+3.  Row Operations。
+4.  Scatter Operations。
+
+采用受控测试配置：
+
+  项目       配置
+  ---------- ------------------------------------
+  指令数量   20
+  数据类型   i32
+  索引类型   i32
+  矩阵规模   4×4
+  组合长度   2 条指令
+  指令关系   不同指令族
+  数据依赖   后一条指令消费前一条指令的真实输出
+
+这里的最小子集主要用于建立跨指令族组合测试的基础，不代表完整 Ztt
+指令集的全部测试覆盖。
+
+### 3.3 自动化组合案例生成
+
+通过 `run_cross_family_batch.py`
+枚举不同指令族之间的合法有序指令对，并根据输入输出兼容关系建立数据绑定。
+
+例如：
+
+``` text
+mcolid.ew
+    |
+    | output[0]
+    v
+mcolshift.ew.x
 ```
 
-## Test Results
+第一条指令的输出直接传递给第二条指令，而不是由第二条指令重新读取一份独立构造的输入。
 
-The following results come from the recorded R7 test campaigns. The handwritten baseline, automated verification campaign and negative-input campaign are separate test sets and are reported independently.
+对于具有两个输出的 Zip/Unzip
+操作，还考虑了双输出向第二条指令不同输入位置传递的情况。
 
-| Test campaign | Scope | Result |
-|---|---|---:|
-| Handwritten Dialect baseline | 20 R7 instructions, 4×4 i32 | **20/20 PASS** |
-| Phase 2 directed/random tests | 1,258 cases, 87 coverpoints | 1,238 legal cases executed; 20 negative-contract cases checked |
-| Phase 3 independent Oracle | 3,580 positive/negative comparisons | **3,580 PASS, 0 FAIL, 0 INCONCLUSIVE** |
-| Phase 4 stress and dtype tests | 2,322 cases, 76 supported instruction/dtype combinations | **2,322/2,322 PASS** |
-| Model-level mutation | 388 valid mutants | **388/388 KILLED** |
-| MLIR descriptor mutation | 56 effective mutants | **56/56 KILLED** |
-| Backend comparison | 3,580 function-level comparisons | 3,577 IDENTICAL; 3 historical differences |
-| Phase 6 isolation and reproduction | 6 recorded test subjects | Reproduction and post-fix regression records generated |
-| Phase 7 report validation | 51 cross-source checks; 22 checklist items | 51 checks passed; 7 MET / 15 PARTIAL / 0 NOT_MET |
+最终生成：
 
-### Dtype coverage
+  项目               数量
+  ---------------- ------
+  不同有序指令对      284
+  组合案例            720
+  代表性 Pilot          5
 
-The dtype support matrix contains 106 instruction/dtype combinations:
+每个案例均包含指令序列、数据绑定、输入数据、MLIR 程序和 Oracle
+预期结果。
 
-| Specification status | Combinations |
-|---|---:|
-| `SPEC_SUPPORTED` | 76 |
-| `SPEC_UNSUPPORTED` | 30 |
-| **Total** | **106** |
+通过这种方式，能够批量构建具有明确数据依赖关系的组合测试案例。
 
-Phase 4 executes all 76 supported combinations. The 2,322 test cases cover:
+### 3.4 Pilot 验证
 
-| dtype | Cases |
-|---|---:|
-| i32 | 708 |
-| u32 | 628 |
-| f16 | 120 |
-| bf16 | 120 |
-| f32 | 746 |
-| **Total** | **2,322** |
+在执行全量案例前，首先选择五个具有代表性的组合：
 
-### Negative Dialect probes
+  案例   指令组合
+  ------ ------------------------------------
+  1      `mcolgather.ew` → `mreduceadd.col`
+  2      `mcolid.ew` → `mcolgather.ew`
+  3      `mcolshift.ew.x` → `mrowzip.ew`
+  4      `mcolzip.ew` → `mrowscatadd.ew`
+  5      `mrowscatmax.ew` → `mrowgather.ew`
 
-The separate negative-input campaign contains 20 hand-constructed invalid MLIR inputs.
+Pilot 结果：
 
-| Compile result | Cases |
-|---|---:|
-| Diagnostic rejection (`DIAG`) | 12 |
-| Compiler signal (`SIGNAL`) | 2 |
-| Accepted by the compile pipeline (`ACCEPT`) | 6 |
-| Timeout | 0 |
+  检查项目              结果
+  ------------------- ------
+  总案例                   5
+  Functional PASS          5
+  Buddy Oracle PASS        5
+  Ruyi Oracle PASS         5
+  Code IDENTICAL           5
 
-The six accepted inputs were also executed on gem5: 4 `GUEST_PASS`, 2 `GUEST_FAIL`.
+五个案例均通过，随后开展 720 条案例的全量测试。
 
-## Quick Start
+### 3.5 全量 Cross-Family 测试
 
-### Requirements
+全量测试采用相同 LLVM IR 输入，分别执行 Buddy LLVM 和 Ruyi LLVM
+两条后端路径，并在 AME-gem5 上运行。
 
-The test environment uses the following components:
+原始全量测试统计：
 
-| Component | Recorded version / configuration | Purpose |
-|---|---|---|
-| Host OS | Ubuntu 26.04.1 LTS | Test host |
-| Python | 3.12.14 | Test generation and result processing |
-| Buddy MLIR | `buddy-opt`, `buddy-translate`, `buddy-llc` | Dialect verification, lowering and backend compilation |
-| LLVM / AME LLVM | LLVM 24.0.0git; AME LLVM `ztt-v0.6` | Clang, LLD and disassembly |
-| AME-gem5 | 25.1.1.1-dev | RISC-V AME simulation |
-| RISC-V target | `riscv64-unknown-elf`, `lp64d` | Bare-metal compilation |
+  检查项目                        结果
+  ----------------------------- ------
+  总案例                           720
+  Buddy Oracle PASS                720
+  Ruyi Oracle PASS                 720
+  Code IDENTICAL                   720
+  Comparison Errors                  0
+  原始汇总 PASS                    704
+  原始汇总 FAIL_OR_INCOMPLETE       16
 
-The negative Dialect campaign used Buddy MLIR v0.1.9. The exact binary versions and hashes for each recorded campaign are stored in `records/environment_snapshot.json` and `records/environment_snapshot.sha256`. Use the snapshot associated with the campaign being reproduced.
+针对最后 16
+条案例，进一步检查发现，它们均属于无外部输入的数据依赖组合：第一条指令生成的数据直接传递给第二条指令。
 
-### Configure the toolchain
+原始验收逻辑要求必须存在输入回读记录，因此将这类案例错误归类为输入完整性失败。
 
-Set the paths for the local toolchain installation:
+随后调整验收规则：
 
-```bash
-export BUDDY_BIN=/path/to/buddy/bin
-export AME_GEM5=/path/to/AME_gem5-ztt
-export LLVM_ROOT="$AME_GEM5/toolchain/install"
-export GEM5_BIN="$AME_GEM5/build/RISCV/gem5.opt"
+-   有外部输入的案例，正常执行输入完整性检查。
+-   无外部输入的案例，标记为 `N/A_NO_INPUTS`。
+-   Buddy 和 Ruyi 两侧采用相同的适用性判定方式。
 
-export PATH="$BUDDY_BIN:$LLVM_ROOT/bin:$PATH"
+对原始运行记录进行离线证据审计后：
+
+``` text
+N/A CASES: 16
+EVIDENCE PASS: 16
+EVIDENCE FAIL: 0
+FAILED CASES: []
 ```
 
-Check that the required tools are available:
+最终 720 条案例均有对应的执行、Trace、Oracle、ownership 和后端比较证据。
 
-```bash
-for tool in buddy-opt buddy-translate buddy-llc; do
-    "$BUDDY_BIN/$tool" --version | head -2
-done
+需要说明，该结果是对原始运行记录按照修正后的验收规则进行复核，并非重新执行
+720 条 gem5 测试。
 
-"$LLVM_ROOT/bin/clang" --version
-"$LLVM_ROOT/bin/lld" --version
-"$GEM5_BIN" --build-info | head -3
-```
+------------------------------------------------------------------------
 
-The test scripts also use standard Linux utilities including `timeout`, `find`, `grep`, `tee`, `awk`, `sed` and `sha256sum`.
+## 四、Buddy LLVM 与 Ruyi LLVM 双后端验证
 
-## Running Tests
+本项目采用两条后端路径进行交叉验证。
 
-### 1. Handwritten R7 Dialect baseline
+### 4.1 Buddy LLVM 路径
 
-The handwritten baseline contains one MLIR test for each of the 20 R7 instructions. Each test runs through verification, AME lowering, LLVM IR translation, backend instruction selection, assembly, linking and gem5 execution.
+Buddy LLVM 负责 AME Dialect 前端处理及第一条后端验证路径。
 
-Run from the companion `AME_Dialect_testing` workspace:
+主要步骤：
 
-```bash
-./run_manual_dialect_gem5_r7.sh
-```
+1.  Buddy-opt 解析 MLIR。
+2.  执行 AME Dialect Lowering。
+3.  通过 Buddy-translate 生成 LLVM IR。
+4.  Buddy-llc 生成 RISC-V 汇编。
+5.  汇编、链接生成 ELF。
+6.  在 AME-gem5 上执行。
 
-Run selected instructions:
+### 4.2 Ruyi LLVM 路径
 
-```bash
-./run_manual_dialect_gem5_r7.sh mcolzip.ew
-./run_manual_dialect_gem5_r7.sh mrowshift.ew.x mcolzip.ew
-```
+Ruyi LLVM XAME 使用与 Buddy 路径相同的 LLVM IR，独立完成后端代码生成。
 
-Recorded result:
+主要步骤：
 
-```text
-results/manual-dialect-gem5-r7.20261127-042912/
-```
+1.  读取共享 LLVM IR。
+2.  使用 Ruyi Clang 生成 RISC-V 汇编。
+3.  完成目标文件生成。
+4.  使用 Ruyi 工具链进行链接。
+5.  在相同 AME-gem5 环境下执行。
 
-Expected summary:
+### 4.3 双后端比较方式
 
-```text
-Total:   20
-PASS:    20
-FAIL:    0
-MISSING: 0
-```
+采用相同 LLVM IR 作为输入，可以尽量减少前端转换差异对后端比较的影响。
 
-### 2. Negative Dialect tests
+重点检查：
 
-Run the compile-stage negative probes:
+-   两条后端是否能够正常生成目标程序。
+-   目标指令是否实际执行。
+-   两条后端的 gem5 输出是否符合独立 Oracle。
+-   目标函数机器码是否一致。
 
-```bash
-./run_negative_dialect_r7.sh
-```
+机器码一致性与语义正确性是两类不同证据。
 
-Run gem5 follow-up for inputs accepted by the compiler:
+机器码 IDENTICAL
+说明两条后端生成的目标函数代码一致，但最终语义仍需要通过 gem5
+实际输出与独立 Oracle 比较确认。
 
-```bash
-./run_negative_dialect_gem5_r7.sh
-```
+通过这套流程，项目能够同时观察编译器后端行为和目标程序的实际执行结果。
 
-Recorded result directories:
+------------------------------------------------------------------------
 
-```text
-results/negative-dialect-r7.20261209-010535/
-results/negative-dialect-gem5-r7.20261209-010659/
-```
+## 五、测试环境
 
-These two scripts are part of the companion `AME_Dialect_testing` workspace.
+项目主要在 Linux 服务器环境中开展。
 
-### 3. Automated Phase 2–5 campaigns
+  环境项目       配置
+  -------------- --------------------
+  OS             Ubuntu 26.04.1 LTS
+  Kernel         7.0.0-43-generic
+  Architecture   x86_64
+  CPU            Hygon C86-4G
+  CPU Cores      32
+  Python         3.12.14
+  NumPy          2.1.2
+  Buddy MLIR     v0.1.9
+  LLVM           24.0.0git
+  Ruyi LLVM      XAME 配置
+  AME-gem5       25.1.1.1-dev
+  RISC-V ABI     lp64d
 
-The automated verification workspace contains dedicated generators, runners and mutation tools.
+主要工具：
 
-| Stage | Entry point | Output / evidence |
-|---|---|---|
-| Phase 2 case generation | `src/generators/gen_cases.py` | `tests/phase2/cases/`, `data/test_case_manifest.jsonl` |
-| Phase 2 execution | `src/runner/run_phase2.py` | `results/phase2_runs/` |
-| Phase 4 stress generation | `src/generators/gen_stress_cases.py` | `tests/dtype/stress_v1/` |
-| Phase 4 execution | Phase runner and `results/phase4_runs/stress_v1/` | `data/stress_case_manifest.phase4.jsonl` |
-| Phase 5 model mutation | `src/mutation/run_campaign.py` | `data/mutant_summary.json`, `results/mutation/` |
-| Phase 5 MLIR mutation | `src/mutation/gen_mlir_dtype_mutants.py` and related judge/finalize scripts | `tests/mutation/mlir_dtype/`, `data/mutant_mlir_dtype_*` |
+-   `buddy-opt`
+-   `buddy-translate`
+-   `buddy-llc`
+-   Ruyi Clang
+-   RISC-V 汇编及链接工具
+-   AME-gem5
 
-The phase runners use the recorded manifests and run configuration. Keep the original `run_id` and output directory for historical results; create a new run directory for each new execution. Refer to the corresponding phase record for the invocation parameters and run configuration.
+测试运行前后均执行环境及历史工程哈希检查，以记录测试环境的一致性。
 
-### 4. Phase 6–7 reporting and validation
+------------------------------------------------------------------------
 
-After the campaign data is available, rebuild the final statistics and reports:
+## 六、项目阶段性成果汇总
 
-```bash
-python3 src/reporting/build_final_stats.py
-python3 src/reporting/render_final_report.py
-python3 src/reporting/build_deliverables.py
+### 6.1 主要测试成果
 
-python3 scripts/check_final_report.py
-python3 scripts/check_completion.py
-python3 scripts/check_phase_errata.py
-python3 scripts/check_phase5_closeout.py
-```
+  阶段           测试内容                 案例数量 主要结果
+  -------------- ---------------------- ---------- ------------------------------
+  手写 Dialect   R7 基础指令验证                20 全部执行成功
+  Phase 2        自动化单指令测试             1258 完成用例构建与执行
+  Phase 3        独立 Oracle 验证             1258 合法及负向案例均通过对应检查
+  Phase 4        数据类型及压力测试           2322 全部 Oracle PASS
+  Ruyi E2E       独立 Ruyi 端到端验证         3580 全部 PASS
+  Zip/Unzip      多指令组合测试                336 双后端通过
+  Cross-Family   跨指令族两指令组合            720 最终证据审查全部通过
 
-The statistics builder writes:
+注：上述批次具有不同的测试目的和案例范围，部分测试范围存在重叠，不能直接相加作为互不重复的测试案例总数。
 
-```text
-data/final_stats.json
-```
+### 6.2 主要技术成果
 
-The report renderer writes:
+**1. 建立 R7 指令验证链路**
 
-```text
-records/phase_reports/07_phase_report.md
-records/phase_reports/07_phase_report.en.md
-```
+完成手写 Dialect 到 AME-gem5
+的端到端验证，建立后续自动化测试的执行基础。
 
-The completion checker writes:
+**2. 建立独立参考模型**
 
-```text
-records/phase_reports/07_completion_checklist.md
-```
+通过 Python
+实现指令语义和浮点计算模型，为单指令及组合指令提供独立的预期结果。
 
-## Main Components
+**3. 建立自动化测试生成机制**
 
-| Area | Main entry points / artifacts |
-|---|---|
-| Instruction semantics | `docs/instruction_semantics.md` |
-| Test strategy | `docs/test_strategy.md` |
-| Independent reference model | `src/reference/` |
-| Test generation | `src/generators/` |
-| Phase execution | `src/runner/` |
-| Mutation testing | `src/mutation/` |
-| Reporting | `src/reporting/` |
-| Test cases | `tests/phase2/`, `tests/dtype/`, `tests/mutation/` |
-| Coverage and manifests | `data/coverage_matrix.csv`, `data/test_case_manifest.jsonl` |
-| Phase reports | `records/phase_reports/` |
-| Run results | `results/` |
-| Environment snapshot | `records/environment_snapshot.json`, `records/environment_snapshot.sha256` |
+实现针对不同指令、数据类型、边界条件和指令组合的案例生成，降低大规模测试的人工构建成本。
 
-## Result Interpretation
+**4. 实现双后端比较**
 
-- `PASS`: the observed DUT output satisfies the configured contract and independent Oracle.
-- `FAIL`: the observed output or state does not satisfy the configured check.
-- `INCONCLUSIVE`: the required comparison or execution evidence is unavailable.
-- `UNSUPPORTED`: the input combination is outside the declared support set.
-- `NOT_RUN`: the case was not executed.
+通过共享 LLVM IR 的方式对 Buddy LLVM 和 Ruyi LLVM
+进行独立后端测试，并对生成的目标函数机器码进行比较。
 
-Compile success, link success and simulator exit status are recorded separately from functional Oracle results. A successful compile or gem5 process exit alone is not a functional PASS.
+**5. 扩展跨指令族组合验证**
 
-Mutation scores are reported separately for model-level and MLIR-level campaigns. The denominators exclude mutants classified as equivalent or otherwise ineligible under the campaign rules.
+从单指令执行扩展到具有真实数据依赖的两指令组合，初步建立不同指令族之间的组合验证体系。
 
-## Reproducibility and Evidence
+------------------------------------------------------------------------
 
-Each campaign stores its run ID, case manifest, environment snapshot, per-case result, logs and summary. Important artifacts include:
+## 七、当前工作范围与后续计划
 
-```text
-data/
-  datatype_support_matrix.csv
-  coverage_matrix.csv
-  test_case_manifest.jsonl
-  stress_case_manifest.phase4.jsonl
-  mutant_manifest.jsonl
-  mutant_summary.json
+目前已经完成的测试主要集中在 R7 已建模的 20 条操作及其相关组合。
 
-records/
-  WORKLOG.md
-  decisions.md
-  phase_reports/
-  environment_snapshot.json
-  environment_snapshot.sha256
+Cross-Family 阶段采用 i32、4×4
+矩阵和两条不同指令族的组合配置，已经形成一套完整的案例生成、Oracle
+计算、双后端执行及结果审查流程。
 
-results/
-  phase2_runs/
-  phase4_runs/
-  phase6_isolation/
-  phase6_repro/
-  mutation/
-```
+后续可以从以下几个方向继续推进：
 
-Large simulator outputs may be stored separately according to repository policy. If a result directory is not committed, retain its manifest, SHA-256 hashes and archive location so that the run remains traceable.
+### 7.1 扩展数据类型
 
-## Citation
+在当前 i32 组合测试基础上，逐步增加：
 
-The test scope is based on the Ztt v0.6 R7 instruction definitions and the project test plans. See the phase reports and test strategy documents for instruction-level coverage and detailed evidence.
+-   u32。
+-   FP16。
+-   BF16。
+-   FP32。
+-   其他规范支持的数据类型组合。
 
+重点关注不同数据类型之间的输入输出兼容性、数据解释和浮点舍入行为。
+
+### 7.2 扩展矩阵规模
+
+从当前 4×4 矩阵逐步扩展到其他合法矩阵规模，重点检查：
+
+-   不同矩阵规模下的索引行为。
+-   数据搬运边界。
+-   行列方向操作。
+-   不同规模下的指令组合结果。
+
+### 7.3 扩展组合长度
+
+从两指令组合扩展到三条、四条甚至更长的指令序列，增加中间结果复用和多级数据依赖场景。
+
+### 7.4 增加复杂语义组合
+
+重点关注：
+
+-   Gather 与 Scatter 的组合。
+-   Reduction 与后续数据搬运操作的组合。
+-   Shift 与 Zip/Unzip 的组合。
+-   多输出指令与后续操作的组合。
+-   重复索引和特殊浮点数据在组合场景中的传播。
+
+### 7.5 持续完善自动化验收
+
+进一步完善输入输出完整性检查、Oracle 比较、Trace
+检查及双后端差异分析，确保测试结果能够通过原始运行记录进行复核。
+
+------------------------------------------------------------------------
+
+## 八、总结
+
+本项目围绕 AME Dialect R7 指令，逐步建立了从手写 Dialect
+基线验证、自动化单指令测试、独立 Oracle
+建模，到多指令组合测试和双后端比较的验证体系。
+
+在单指令层面，完成了 20 条 R7 操作的基础验证，并通过 Phase 2、Phase 3 和
+Phase 4 扩展了测试案例、语义判定和数据类型覆盖。
+
+在组合验证层面，完成了 Zip/Unzip 多长度组合测试，并进一步构建了覆盖 20
+条已建模操作、284 种不同有序指令对的 Cross-Family 测试设计，生成并执行了
+720 条两指令组合案例。
+
+在后端验证层面，通过共享 LLVM IR 对 Buddy LLVM 和 Ruyi LLVM XAME
+进行独立编译与 gem5 执行，并结合 Oracle、Instruction
+Trace、AMESTATUS、Ownership 和函数级机器码比较，形成了多维度的验证证据。
+
+整体而言，本项目已经从单条 R7
+指令的基础功能验证，推进到具有明确数据依赖关系的跨指令族组合验证，建立了可扩展的自动化测试框架，为后续增加数据类型、矩阵规模、组合长度及更复杂的指令交互场景提供了基础。

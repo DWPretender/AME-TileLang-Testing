@@ -1,0 +1,199 @@
+{
+  "bindings": [
+    {
+      "from_step": 0,
+      "input": "values",
+      "output": 0,
+      "to_step": 1
+    }
+  ],
+  "case_id": "R7-XF-mrowid_ew__mcolscatadd_ew__o0_to_values",
+  "description": "Type-safe two-instruction cross-family SSA composition",
+  "dtype": "i32",
+  "external_inputs": {
+    "s1_dst": [
+      2977,
+      2978,
+      2979,
+      2980,
+      2981,
+      2982,
+      2983,
+      2984,
+      2985,
+      2986,
+      2987,
+      2988,
+      2989,
+      2990,
+      2991,
+      2992
+    ],
+    "s1_indices": [
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  "families": [
+    "id",
+    "scatter"
+  ],
+  "index_dtype": "i32",
+  "inputs": {
+    "s1_dst": [
+      2977,
+      2978,
+      2979,
+      2980,
+      2981,
+      2982,
+      2983,
+      2984,
+      2985,
+      2986,
+      2987,
+      2988,
+      2989,
+      2990,
+      2991,
+      2992
+    ],
+    "s1_indices": [
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  "instruction": "mrowid.ew",
+  "instruction_sequence": [
+    "mrowid.ew",
+    "mcolscatadd.ew"
+  ],
+  "legality": "LEGAL",
+  "oracle": {
+    "dtype": "i32",
+    "final_outputs": [
+      [
+        2977,
+        2978,
+        2979,
+        2980,
+        2983,
+        2984,
+        2983,
+        2984,
+        2989,
+        2990,
+        2987,
+        2988,
+        2995,
+        2996,
+        2991,
+        2992
+      ]
+    ],
+    "method": "src/reference/ame_model.py:evaluate, sequential composition",
+    "step_outputs": [
+      {
+        "instruction": "mrowid.ew",
+        "lines": null,
+        "outputs": [
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3
+          ]
+        ],
+        "step": 0
+      },
+      {
+        "instruction": "mcolscatadd.ew",
+        "lines": null,
+        "outputs": [
+          [
+            2977,
+            2978,
+            2979,
+            2980,
+            2983,
+            2984,
+            2983,
+            2984,
+            2989,
+            2990,
+            2987,
+            2988,
+            2995,
+            2996,
+            2991,
+            2992
+          ]
+        ],
+        "step": 1
+      }
+    ]
+  },
+  "seed": 20261662,
+  "shape": [
+    4,
+    4
+  ],
+  "shifts": {},
+  "status": "DESIGNED",
+  "step_inputs": [
+    {},
+    {
+      "dst": {
+        "external": "s1_dst"
+      },
+      "indices": {
+        "external": "s1_indices"
+      },
+      "values": {
+        "from_step": 0,
+        "output": 0
+      }
+    }
+  ],
+  "unit_bits": 32
+}
