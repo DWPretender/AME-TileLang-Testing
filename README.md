@@ -231,13 +231,7 @@ $$
 
 模型层有效变异分母为 `388 - 0 - 0 - 0 = 388`，因此：
 
-$$
-MS_{\mathrm{model}}
-=
-\frac{388}{388}
-=
-1.0000
-$$
+MS_{\mathrm{model}} = \frac{388}{388} = 1.0000
 
 模型层测试使用 3,548 个真实测试输入，其中 Phase 2 输入 1,226 个、Phase 4 输入 2,322 个。
 
@@ -260,25 +254,17 @@ MLIR 层变异测试针对 `ame.msettyp` 操作中的 data descriptor 立即数�
 
 本轮 MLIR Descriptor 变异测试的有效变异分母计算如下：
 
-$$
 116 - 60 - 0 - 0 = 56
-$$
 
 其中依次扣除 `EQUIVALENT`、`STILLBORN` 和 `INCONCLUSIVE`。因此：
 
-$$
-MS_{\mathrm{MLIR}}
-=
-\frac{56}{56}
-=
-1.0000
-$$
+MS_{\mathrm{MLIR}} = \frac{56}{56} = 1.0000
 
 本次结果表示，针对本轮 `ame.msettyp` data descriptor 立即数所构造的 56 个有效变异，现有测试均成功检测到，没有出现 `SURVIVED`。60 个 `EQUIVALENT` mutant 均有对应等价性论证，因此不进入得分分母。
 
-\---
+---
 
-## 3\. 多指令组合验证工作
+## 3. 多指令组合验证工作
 
 ### 3.1 Zip/Unzip 组合测试
 
@@ -315,7 +301,7 @@ Zip/Unzip 组合测试用于检查多条数据搬运指令连续执行时的数�
 ```text
 mcolid.ew
     |
-    | output\[0]
+    | output[0]
     v
 mcolshift.ew.x
 ```
@@ -370,16 +356,16 @@ Pilot 结果：5/5 Functional PASS、Buddy Oracle PASS、Ruyi Oracle PASS、Code
 N/A CASES: 16
 EVIDENCE PASS: 16
 EVIDENCE FAIL: 0
-FAILED CASES: \[]
+FAILED CASES: []
 ```
 
 最终 720 条案例均有对应的执行、Trace、Oracle、ownership 和后端比较证据。
 
 
 
-\---
+---
 
-## 4\. Buddy LLVM 与 Ruyi LLVM 双后端比较
+## 4. Buddy LLVM 与 Ruyi LLVM 双后端比较
 
 本项目采用两条后端路径进行交叉验证。两条路径共享同一份 LLVM IR，分别完成目标代码生成和执行，再对编译结果、运行结果及函数级机器码进行比较。
 
@@ -548,8 +534,8 @@ Cross-Family 阶段的**720条案例都分别经过 Buddy LLVM 和 Ruyi LLVM 两
                           |
                           v
                   Shared LLVM IR
-                    /       \\
-                   /         \\
+                    /       \
+                   /         \
                   v           v
           Buddy LLVM       Ruyi LLVM
             buddy-llc       Ruyi Clang
@@ -597,9 +583,9 @@ Cross-Family 阶段的**720条案例都分别经过 Buddy LLVM 和 Ruyi LLVM 两
 
 其中 16 条无外部输入案例通过 `N/A_NO_INPUTS` 适用性规则完成离线证据复核，具体统计见第 3.3 节。
 
-\---
+---
 
-## 5\. 测试环境
+## 5. 测试环境
 
 项目主要在 Linux 服务器环境中开展。不同测试批次使用的工具版本以对应运行环境配置为准。
 
@@ -635,9 +621,9 @@ Ruyi LLVM:
 
 测试运行前后均执行环境及历史工程哈希检查，以记录测试环境的一致性。
 
-\---
+---
 
-## 6\. 负向测试、问题定位与 Enhancement 提交
+## 6. 负向测试、问题定位与 Enhancement 提交
 
 除正向语义验证外，项目还对 AME Dialect 的非法输入处理、矩阵配置检查和运行时状态检查开展了独立负向测试。
 
@@ -844,9 +830,9 @@ R7-001 采用单变量对照，比较默认 small code model 与显式 `--code-m
 
 R7-002 对 FP `mreduceadd` 的输出开展结合树比较，用于记录浮点归约结果与计算顺序之间的关系。相关观察作为独立测试记录，不与矩阵配置类 Enhancement 问题混为一类。
 
-\---
+---
 
-## 7\. 项目阶段性成果与后续计划
+## 7. 项目阶段性成果与后续计划
 
 ### 7.1 主要测试成果
 
@@ -917,9 +903,9 @@ R7-002 对 FP `mreduceadd` 的输出开展结合树比较，用于记录浮点�
 
 进一步完善输入输出完整性检查、Oracle 比较、Trace 检查及双后端差异分析，确保测试结果能够通过原始运行记录进行复核。
 
-\---
+---
 
-## 8\. 复现测试
+## 8. 复现测试
 
 以下命令以 Linux 服务器环境为例。执行前请根据实际安装位置设置工具链路径。
 
@@ -945,7 +931,7 @@ export PATH="$BUDDY_BIN:$PATH"
 进入负向测试脚本所在目录：
 
 ```bash
-cd \~/AME_Dialect_testing
+cd ~/AME_Dialect_testing
 ```
 
 设置环境：
@@ -981,9 +967,9 @@ results/negative-dialect-gem5-r7.20261209-010659/
 进入验证仓库：
 
 ```bash
-cd \~/gem5_verification
+cd ~/gem5_verification
 
-python3 -m py_compile scripts/cross_family/\*.py
+python3 -m py_compile scripts/cross_family/*.py
 python3 scripts/cross_family/test_cross_family_generator.py
 ```
 
@@ -992,13 +978,13 @@ python3 scripts/cross_family/test_cross_family_generator.py
 ### 8.4 生成 720 条组合案例
 
 ```bash
-cd \~/gem5_verification
+cd ~/gem5_verification
 
 DESIGN_RUN="r7-xf-design-$(date -u +%Y%m%dT%H%M%SZ)"
 
-python3 scripts/cross_family/run_cross_family_batch.py \\
-  --repo-root "$PWD" \\
-  --out "$PWD/results/r7_cross_family/$DESIGN_RUN" \\
+python3 scripts/cross_family/run_cross_family_batch.py \
+  --repo-root "$PWD" \
+  --out "$PWD/results/r7_cross_family/$DESIGN_RUN" \
   --seed 20261211
 ```
 
@@ -1013,10 +999,10 @@ results/r7_cross_family/<DESIGN_RUN>/
 ```bash
 PILOT_RUN="r7-xf-pilot-$(date -u +%Y%m%dT%H%M%SZ)"
 
-python3 scripts/cross_family/execute_cross_family_batch.py \\
-  --repo-root "$PWD" \\
-  --cases-root "$PWD/results/r7_cross_family/$DESIGN_RUN" \\
-  --run-root "$PWD/results/r7_cross_family_runs/$PILOT_RUN" \\
+python3 scripts/cross_family/execute_cross_family_batch.py \
+  --repo-root "$PWD" \
+  --cases-root "$PWD/results/r7_cross_family/$DESIGN_RUN" \
+  --run-root "$PWD/results/r7_cross_family_runs/$PILOT_RUN" \
   --pilot-only
 ```
 
@@ -1027,9 +1013,9 @@ python3 scripts/cross_family/execute_cross_family_batch.py \\
 ```bash
 FULL_RUN="r7-xf-full-$(date -u +%Y%m%dT%H%M%SZ)"
 
-python3 scripts/cross_family/execute_cross_family_batch.py \\
-  --repo-root "$PWD" \\
-  --cases-root "$PWD/results/r7_cross_family/$DESIGN_RUN" \\
+python3 scripts/cross_family/execute_cross_family_batch.py \
+  --repo-root "$PWD" \
+  --cases-root "$PWD/results/r7_cross_family/$DESIGN_RUN" \
   --run-root "$PWD/results/r7_cross_family_runs/$FULL_RUN"
 ```
 
@@ -1058,9 +1044,9 @@ git diff --check
 git status --short
 ```
 
-\---
+---
 
-## 9\. 结果判定与项目总结
+## 9. 结果判定与项目总结
 
 ### 9.1 结果判定
 
