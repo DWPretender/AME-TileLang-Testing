@@ -260,7 +260,9 @@ MLIR 层变异测试针对 `ame.msettyp` 操作中的 data descriptor 立即数�
 
 其中依次扣除 `EQUIVALENT`、`STILLBORN` 和 `INCONCLUSIVE`。因此：
 
+```math
 MS_{\mathrm{MLIR}} = \frac{56}{56} = 1.0000
+```
 
 本次结果表示，针对本轮 `ame.msettyp` data descriptor 立即数所构造的 56 个有效变异，现有测试均成功检测到，没有出现 `SURVIVED`。60 个 `EQUIVALENT` mutant 均有对应等价性论证，因此不进入得分分母。
 
