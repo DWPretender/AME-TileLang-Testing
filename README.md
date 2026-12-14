@@ -188,7 +188,7 @@ Phase 4 扩展不同数据类型和输入边界，覆盖 76 个规范支持的�
 |Buddy/Ruyi 函数级机器码 IDENTICAL|2,322|
 |FAIL|0|
 
-Phase 4 的 2,322 个用例覆盖全部 76 个规范支持组合。30 个 SPEC\_UNSUPPORTED 组合单独记录为规范不支持状态，不计入正向测试通过数量。
+Phase 4 的 2,322 个用例覆盖全部 76 个规范支持组合。30 个 SPEC_UNSUPPORTED 组合单独记录为规范不支持状态，不计入正向测试通过数量。
 
 ### 2.5 语义变异测试
 
@@ -232,7 +232,7 @@ $$
 模型层有效变异分母为 `388 - 0 - 0 - 0 = 388`，因此：
 
 $$
-\text{Mutation Score}_{\text{model}}
+MS_{\mathrm{model}}
 =
 \frac{388}{388}
 =
@@ -267,7 +267,7 @@ $$
 其中依次扣除 `EQUIVALENT`、`STILLBORN` 和 `INCONCLUSIVE`。因此：
 
 $$
-\text{Mutation Score}_{\text{MLIR}}
+MS_{\mathrm{MLIR}}
 =
 \frac{56}{56}
 =
@@ -356,12 +356,12 @@ Pilot 结果：5/5 Functional PASS、Buddy Oracle PASS、Ruyi Oracle PASS、Code
 |Code IDENTICAL|720|
 |Comparison Errors|0|
 |原始汇总 PASS|704|
-|原始汇总 FAIL\_OR\_INCOMPLETE|16|
+|原始汇总 FAIL_OR_INCOMPLETE|16|
 
 针对最后 16 条案例，进一步检查发现，它们均属于无外部输入的数据依赖组合：第一条指令生成的数据直接传递给第二条指令。原始验收逻辑要求必须存在输入回读记录，因此将这类案例归类为输入完整性失败。随后调整验收规则：
 
 * 有外部输入的案例，正常执行输入完整性检查。
-* 无外部输入的案例，标记为 `N/A\_NO\_INPUTS`。
+* 无外部输入的案例，标记为 `N/A_NO_INPUTS`。
 * Buddy 和 Ruyi 两侧采用相同的适用性判定方式。
 
 对原始运行记录进行离线证据审计后：
@@ -479,7 +479,7 @@ Guest Output / Trace / CSR
 Ruyi 后端使用启用 XAME 的工具链，目标配置包括：
 
 ```text
--march=rv64gc\_ztt
+-march=rv64gc_ztt
 -mabi=lp64d
 ```
 
@@ -513,9 +513,9 @@ Phase 2 与 Phase 4 共包含 3,580 条自动化案例。Buddy 与 Ruyi 对同�
 |函数级比较结果|数量|
 |-|-:|
 |IDENTICAL|3,577|
-|SAME\_INSNS\_DIFF\_WORDS|0|
-|SAME\_LENGTH\_DIFFERENT|3|
-|DIFFERENT\_LENGTH|0|
+|SAME_INSNS_DIFF_WORDS|0|
+|SAME_LENGTH_DIFFERENT|3|
+|DIFFERENT_LENGTH|0|
 |**合计**|**3,580**|
 
 其中 3 条历史差异归入 R7-001。采用 `--code-model=medium` 进行独立复测后，3 条案例的 Buddy 链接均成功，函数级机器码 3/3 IDENTICAL，Oracle 3/3 PASS。
@@ -595,7 +595,7 @@ Cross-Family 阶段的**720条案例都分别经过 Buddy LLVM 和 Ruyi LLVM 两
 
 需要区分的是，`IDENTICAL` 只说明本批次中两个后端生成的被测函数机器码一致；语义正确性由两侧各自与 Oracle 的比较结果确认。机器码一致本身不能替代 Oracle 验证。
 
-其中 16 条无外部输入案例通过 `N/A\_NO\_INPUTS` 适用性规则完成离线证据复核，具体统计见第 3.3 节。
+其中 16 条无外部输入案例通过 `N/A_NO_INPUTS` 适用性规则完成离线证据复核，具体统计见第 3.3 节。
 
 \---
 
@@ -607,7 +607,7 @@ Cross-Family 阶段的**720条案例都分别经过 Buddy LLVM 和 Ruyi LLVM 两
 |-|-|
 |OS|Ubuntu 26.04.1 LTS|
 |Kernel|7.0.0-43-generic|
-|Architecture|x86\_64|
+|Architecture|x86_64|
 |CPU|Hygon C86-4G|
 |CPU Cores|32|
 |Python|3.12.14|
@@ -629,7 +629,7 @@ Buddy LLVM:
 -mattr=+m,+xame,+xame-gem5
 
 Ruyi LLVM:
--march=rv64gc\_ztt
+-march=rv64gc_ztt
 -mabi=lp64d
 ```
 
@@ -665,14 +665,14 @@ Ruyi LLVM:
 
 |运行时结果|数量|
 |-|-:|
-|GUEST\_PASS|4|
-|GUEST\_FAIL|2|
+|GUEST_PASS|4|
+|GUEST_FAIL|2|
 |TRAP|0|
-|GEM5\_FAIL|0|
-|STAGE\_FAIL|0|
+|GEM5_FAIL|0|
+|STAGE_FAIL|0|
 |**Total**|**6**|
 
-GUEST\_FAIL 表示 guest checker 检测到 AMESTATUS 或矩阵输出与预期不符，guest 本身正常退出，并非 gem5 模拟器崩溃。
+GUEST_FAIL 表示 guest checker 检测到 AMESTATUS 或矩阵输出与预期不符，guest 本身正常退出，并非 gem5 模拟器崩溃。
 
 ### 6.2 矩阵形状与 XAME Profile 检查
 
@@ -805,22 +805,22 @@ Issue 使用 `enhancement` 和 `AME` 标签，覆盖以下内容：
 **相关复现文件：**
 
 ```text
-AME\_Dialect\_testing/
-└── Negative\_AME\_Dialect\_Probes/
+AME_Dialect_testing/
+└── Negative_AME_Dialect_Probes/
     ├── manifest.tsv
     └── mlir/
-        ├── N04\_elem\_i64.mlir
-        ├── N05\_shape\_8x8.mlir
-        ├── N06\_shape\_2x2.mlir
-        ├── N08\_load\_untyped.mlir
-        ├── N11\_mixed\_elem\_type.mlir
-        └── N20\_descriptor\_zero.mlir
+        ├── N04_elem_i64.mlir
+        ├── N05_shape_8x8.mlir
+        ├── N06_shape_2x2.mlir
+        ├── N08_load_untyped.mlir
+        ├── N11_mixed_elem_type.mlir
+        └── N20_descriptor_zero.mlir
 ```
 
 相关运行结果：
 
 ```text
-AME\_Dialect\_testing/results/
+AME_Dialect_testing/results/
 ├── negative-dialect-r7.20261209-010535/
 └── negative-dialect-gem5-r7.20261209-010659/
 ```
@@ -926,47 +926,47 @@ R7-002 对 FP `mreduceadd` 的输出开展结合树比较，用于记录浮点�
 ### 8.1 配置环境变量
 
 ```bash
-export BUDDY\_BIN="$HOME/AME\_Dialect\_env/buddy-v0.1.9/bin"
-export AME\_GEM5="$HOME/AME\_gem5-ztt"
+export BUDDY_BIN="$HOME/AME_Dialect_env/buddy-v0.1.9/bin"
+export AME_GEM5="$HOME/AME_gem5-ztt"
 
-export CLANG="$AME\_GEM5/toolchain/install/bin/clang"
-export LLVM\_OBJDUMP="$AME\_GEM5/toolchain/install/bin/llvm-objdump"
-export GEM5\_BIN="$AME\_GEM5/build/RISCV/gem5.opt"
+export CLANG="$AME_GEM5/toolchain/install/bin/clang"
+export LLVM_OBJDUMP="$AME_GEM5/toolchain/install/bin/llvm-objdump"
+export GEM5_BIN="$AME_GEM5/build/RISCV/gem5.opt"
 
-export RUYI\_CLANG="$HOME/AME\_Dialect\_env/ruyi-build/bin/clang"
+export RUYI_CLANG="$HOME/AME_Dialect_env/ruyi-build/bin/clang"
 
-export PATH="$BUDDY\_BIN:$PATH"
+export PATH="$BUDDY_BIN:$PATH"
 ```
 
-如果某个测试批次使用了不同版本的 Buddy 工具，请按该批次记录的环境配置调整 `BUDDY\_BIN`。
+如果某个测试批次使用了不同版本的 Buddy 工具，请按该批次记录的环境配置调整 `BUDDY_BIN`。
 
 ### 8.2 负向 Dialect 测试
 
 进入负向测试脚本所在目录：
 
 ```bash
-cd \~/AME\_Dialect\_testing
+cd \~/AME_Dialect_testing
 ```
 
 设置环境：
 
 ```bash
-export BUDDY\_BIN="$HOME/AME\_Dialect\_env/buddy-v0.1.9/bin"
-export AME\_GEM5="$HOME/AME\_gem5-ztt"
-export LLVM\_ROOT="$AME\_GEM5/toolchain/install"
-export GEM5\_BIN="$AME\_GEM5/build/RISCV/gem5.opt"
+export BUDDY_BIN="$HOME/AME_Dialect_env/buddy-v0.1.9/bin"
+export AME_GEM5="$HOME/AME_gem5-ztt"
+export LLVM_ROOT="$AME_GEM5/toolchain/install"
+export GEM5_BIN="$AME_GEM5/build/RISCV/gem5.opt"
 ```
 
 执行编译阶段负向测试：
 
 ```bash
-./run\_negative\_dialect\_r7.sh
+./run_negative_dialect_r7.sh
 ```
 
 对编译阶段接受的案例继续执行 gem5 运行时检查：
 
 ```bash
-./run\_negative\_dialect\_gem5\_r7.sh
+./run_negative_dialect_gem5_r7.sh
 ```
 
 结果目录：
@@ -981,10 +981,10 @@ results/negative-dialect-gem5-r7.20261209-010659/
 进入验证仓库：
 
 ```bash
-cd \~/gem5\_verification
+cd \~/gem5_verification
 
-python3 -m py\_compile scripts/cross\_family/\*.py
-python3 scripts/cross\_family/test\_cross\_family\_generator.py
+python3 -m py_compile scripts/cross_family/\*.py
+python3 scripts/cross_family/test_cross_family_generator.py
 ```
 
 生成器单元测试覆盖指令目录、有序指令组合数量、代表性 Pilot、MLIR ownership helper、跨步骤输出绑定，以及 C 函数参数数量与 MLIR 函数签名一致性。
@@ -992,31 +992,31 @@ python3 scripts/cross\_family/test\_cross\_family\_generator.py
 ### 8.4 生成 720 条组合案例
 
 ```bash
-cd \~/gem5\_verification
+cd \~/gem5_verification
 
-DESIGN\_RUN="r7-xf-design-$(date -u +%Y%m%dT%H%M%SZ)"
+DESIGN_RUN="r7-xf-design-$(date -u +%Y%m%dT%H%M%SZ)"
 
-python3 scripts/cross\_family/run\_cross\_family\_batch.py \\
+python3 scripts/cross_family/run_cross_family_batch.py \\
   --repo-root "$PWD" \\
-  --out "$PWD/results/r7\_cross\_family/$DESIGN\_RUN" \\
+  --out "$PWD/results/r7_cross_family/$DESIGN_RUN" \\
   --seed 20261211
 ```
 
 生成结果保存在：
 
 ```text
-results/r7\_cross\_family/<DESIGN\_RUN>/
+results/r7_cross_family/<DESIGN_RUN>/
 ```
 
 ### 8.5 执行 Pilot
 
 ```bash
-PILOT\_RUN="r7-xf-pilot-$(date -u +%Y%m%dT%H%M%SZ)"
+PILOT_RUN="r7-xf-pilot-$(date -u +%Y%m%dT%H%M%SZ)"
 
-python3 scripts/cross\_family/execute\_cross\_family\_batch.py \\
+python3 scripts/cross_family/execute_cross_family_batch.py \\
   --repo-root "$PWD" \\
-  --cases-root "$PWD/results/r7\_cross\_family/$DESIGN\_RUN" \\
-  --run-root "$PWD/results/r7\_cross\_family\_runs/$PILOT\_RUN" \\
+  --cases-root "$PWD/results/r7_cross_family/$DESIGN_RUN" \\
+  --run-root "$PWD/results/r7_cross_family_runs/$PILOT_RUN" \\
   --pilot-only
 ```
 
@@ -1025,18 +1025,18 @@ python3 scripts/cross\_family/execute\_cross\_family\_batch.py \\
 ### 8.6 执行全量组合测试
 
 ```bash
-FULL\_RUN="r7-xf-full-$(date -u +%Y%m%dT%H%M%SZ)"
+FULL_RUN="r7-xf-full-$(date -u +%Y%m%dT%H%M%SZ)"
 
-python3 scripts/cross\_family/execute\_cross\_family\_batch.py \\
+python3 scripts/cross_family/execute_cross_family_batch.py \\
   --repo-root "$PWD" \\
-  --cases-root "$PWD/results/r7\_cross\_family/$DESIGN\_RUN" \\
-  --run-root "$PWD/results/r7\_cross\_family\_runs/$FULL\_RUN"
+  --cases-root "$PWD/results/r7_cross_family/$DESIGN_RUN" \\
+  --run-root "$PWD/results/r7_cross_family_runs/$FULL_RUN"
 ```
 
 全量结果保存在：
 
 ```text
-results/r7\_cross\_family\_runs/<FULL\_RUN>/
+results/r7_cross_family_runs/<FULL_RUN>/
 ```
 
 主要结果文件：
@@ -1044,7 +1044,7 @@ results/r7\_cross\_family\_runs/<FULL\_RUN>/
 ```text
 summary.csv
 summary.json
-summary\_stats.json
+summary_stats.json
 ```
 
 每条案例还会保留独立的编译日志、gem5 运行记录、Trace、Oracle 比较结果及后端比较信息。
@@ -1052,7 +1052,7 @@ summary\_stats.json
 ### 8.7 检查代码变更
 
 ```bash
-python3 -m py\_compile scripts/cross\_family/execute\_cross\_family\_batch.py
+python3 -m py_compile scripts/cross_family/execute_cross_family_batch.py
 
 git diff --check
 git status --short
